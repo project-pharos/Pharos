@@ -1,0 +1,14 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Include steps, expected vs actual. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Pharos version / commit }
+  - type: textarea
+    id: env
+    attributes: { label: Environment, description: Host OS, Python, radio stick model. }

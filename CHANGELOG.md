@@ -1,0 +1,122 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/); this project uses semantic
+versioning.
+
+## [Unreleased]
+### Changed
+- `docs/ARCHITECTURE.md` describes the origin of Pharos, lists the image scripts
+  among the parts retained from 1.x and notes the licence of those parts. The
+  readme states the purpose of the project and its independence.
+### Fixed
+- Plant on its gateway, switched off: "off" was not told again at once after
+  every restart of the gateway, as the notes of alpha.8 said. It is now
+  repeated after a new connection, after an unanswered request and after any
+  break in the numbering, not only when the numbering jumps backwards.
+- The example of a sticker code in the setup assistant did not belong to the
+  serial number shown next to it (`4-123K` is right). A test now checks such
+  pairs wherever they appear.
+
+## [2.0.0-alpha.8]
+### Changed
+- Plant on its gateway: an "off" is told again every five minutes and at once
+  after a restart of the gateway (before: hourly). A break in the numbering of
+  the collected entries is followed instead of starting over, and the first
+  request no longer carries a special number.
+- Module details in the web interface show what the program really knows:
+  serial number, short ID, place in the radio network, firmware text.
+- The value that reserves slots for the star way of running modules during a
+  search is now called what it is (`star_blocks`, before `contention_groups`),
+  and `docs/PROTOCOL.md` says what the frame sent there is and that Pharos
+  only repeats it. Saved networks are read as before.
+- `docs/PROTOCOL.md` describes the sticker codes; `docs/ARCHITECTURE.md` says
+  which parts were taken over from Pharos 1.x; the readme lists what has been
+  tried on a real plant.
+### Fixed
+- The notices for the third-party code inside the two ready-built stick
+  firmware images were missing: `LICENSES/` is back, `THIRD_PARTY_NOTICES.md`
+  says which text belongs to which image, and the Debian package installs
+  them. A test checks every relative link in the documentation.
+- `LICENSE` carries the complete MIT text again; the disclaimer had been cut
+  short.
+
+## [2.0.0-alpha.7]
+### Changed
+- The coordinator keeps its seats by simpler rules of its own
+  (`air/roster.py`): a module is listed for two minutes after it was last
+  heard, its seat stays reserved for another 90 seconds, and a module that is
+  heard again in that time is listed again without having to join anew. With
+  more than eight modules the beacons take turns without repeating one.
+- Tag places of a beacon that are not needed now carry the coordinator's own
+  tag instead of whatever an earlier beacon had there.
+- The unused byte of a join reply is sent as 0.
+
+## [2.0.0-alpha.6]
+### Added
+- A gateway can be told to stop sending, so that the stick takes a plant over
+  without the gateway being unplugged (`/api/setup/gateway/passive`, button in
+  the setup assistant).
+### Changed
+- A stick that is meant to send but finds another gateway running the network
+  now waits and continues by itself once that gateway has fallen silent.
+
+## [2.0.0-alpha.5]
+### Added
+- A plant can stay on its gateway: Pharos fetches the measurements over the
+  RS485 line and switches through the gateway (`wired/session.py`,
+  `app/gateway.py`, third way in the setup assistant,
+  `/api/setup/gateway/use`).
+- Animated icon (`assets/icon.gif`, drawn by `assets/animate_icon.py`).
+### Changed
+- Reading a gateway is much faster: the serial line returns as soon as an
+  answer arrived, and silent addresses are given up after 0.4 s.
+
+## [2.0.0-alpha.4]
+### Changed
+- The software was rebuilt around the radio stick. New packages `wire`, `air`,
+  `wired`, `plant`, `system` and `app` replace `core` and `server`.
+- A gateway is read once for network identity and module list; after that the
+  stick runs the network. Running a plant through a gateway is gone.
+- Data is kept in plain files under `/var/lib/pharos` (`plant.json`,
+  `network.json`, `history.sqlite`, ...). Settings are in `/etc/pharos/pharos.toml`.
+- The setup assistant follows the new flow: stick, identity or old gateway,
+  modules, sending, search.
+- Switching sending off and installing an update need a confirmation in the API.
+### Added
+- `pharos import-v1` carries plant, identity, short ids and history over from
+  Pharos 1.x; the package does this on installation.
+- `docs/API.md`; diagnosis table with short id, depth and signal per module.
+### Removed
+- Expert settings, module parameters, anti-theft settings, gateway tuner and
+  the management of several gateways.
+- The interactive API page.
+
+## [2.0.0-alpha.3]
+### Added
+- Turnkey first start: inventory, network identity and connection are stored by
+  the setup wizard; the radio stick takes over the stored identity. The module
+  OUI is learned from the inventory (`PHAROS_OUI` still wins).
+- Wizard button to start/stop transmitting, with confirmation.
+- `pharos serve --real --host --port`.
+- Release files with fixed names and `SHA256SUMS`; self-update runs in its own unit.
+- Module prefix is also learned from the table of an existing gateway, and a key
+  read from the old gateway reaches a stick that had only heard the network.
+### Changed
+- README and provenance statement rewritten.
+### Removed
+- Module and gateway firmware update (code, API, UI) and the vendor update check.
+- Star mode (untested legacy radio mode) with its settings, views and actions.
+### Fixed
+- The web UI stopped initialising because of a missing script.
+- Bundled radio stick firmware was not found, so flashing from the wizard failed.
+- Server errors are reported as such instead of an empty success.
+
+## [2.0.0-alpha.2]
+### Added
+- Protocol contract (`docs/PROTOCOL.md`).
+- Test suite (`tests/`).
+- Project scaffolding, brand asset, community health files.
+- Implementation of the protocol core (`src/pharos/`): crc, framing,
+  messages, report, stick transport, mesh coordinator with safe-state fallback.
+- Package renamed to `pharos`; CI (pytest on 3.11–3.13).

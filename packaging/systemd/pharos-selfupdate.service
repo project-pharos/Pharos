@@ -1,0 +1,12 @@
+[Unit]
+Description=Pharos self-update (installs the verified .deb of a GitHub release)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Own unit: the package restarts pharos.service while it is being installed, the installer must survive that.
+Type=oneshot
+Environment=PYTHONPATH=/opt/pharos
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/opt/pharos
+ExecStart=/usr/bin/python3 -m pharos.system.update_worker

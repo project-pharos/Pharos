@@ -1,0 +1,41 @@
+name: Pi image
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the image to"
+        required: true
+        default: "v2.0.0-alpha.1"
+
+permissions:
+  contents: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Free disk space (pi-gen needs ~15 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force >/dev/null || true
+      - name: Build .deb
+        run: bash packaging/deb/build_deb.sh
+      - name: Build Pi image (pi-gen in Docker; registers its own qemu/binfmt)
+        run: image/pi-gen/build_image.sh dist/pharos_*_all.deb dist
+      - name: Attach image to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          cd dist
+          cp pharos_*_rpi-arm64.img.xz pharos_latest_rpi-arm64.img.xz
+          # keep the .deb checksums of the release, add the image
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -O sums.old || true
+          { grep -v 'img\.xz$' sums.old || true; sha256sum *_rpi-arm64.img.xz; } > SHA256SUMS
+          gh release upload "$TAG" *_rpi-arm64.img.xz SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber

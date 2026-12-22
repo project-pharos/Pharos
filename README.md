@@ -1,0 +1,153 @@
+<p align="center">
+  <img src="assets/icon.gif" width="96" alt="Pharos logo">
+</p>
+
+<h1 align="center">Pharos</h1>
+
+<p align="center">
+  Read and control module-level PV optimizers on their 2.4 GHz radio network,
+  locally, with a Raspberry Pi and a USB radio stick or the gateway you already have.
+  No cloud, no separate controller.
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-F2A50C.svg">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-18223F.svg">
+  <img alt="CI" src="https://github.com/project-pharos/Pharos/actions/workflows/ci.yml/badge.svg">
+</p>
+
+---
+
+## What it does
+
+- **Read**: power, voltages, current and temperature of every module, day
+  curves, energy, a map of the radio network and diagnostics.
+- **Control**: switch the module outputs off and on, always with confirmation.
+- **Set up**: an assistant for new plants, for moving a plant from its gateway to
+  the stick, and for plants that stay on their gateway.
+- **Integrate**: a JSON API, for example for Home Assistant.
+
+Pharos does not update the firmware of modules or gateways and does not change
+module parameters.
+
+## What you need
+
+- Raspberry Pi 3, 4, 5 or Zero 2 W (64 bit), or any Debian-based Linux with
+  Python 3.11 or newer
+- One of:
+  - a USB radio stick: Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P;
+    not the "-E" variant) or a Makerdiary nRF52840 MDK USB Dongle. The assistant
+    writes the bundled stick firmware.
+  - the gateway the plant already has, connected by RS485 (USB adapter, built-in
+    port or a network adapter for that line).
+- To move a plant from its gateway to the stick you need both once.
+
+## Install
+
+Files are on the [releases page](https://github.com/project-pharos/Pharos/releases).
+
+**Raspberry Pi image**: write `pharos_…_rpi-arm64.img.xz` to an SD card with
+Raspberry Pi Imager and boot. Open `http://pharos.local:8788`. SSH login is
+`root` / `pharos`; change it with `passwd`.
+
+**Debian package**:
+
+```bash
+sudo apt install ./pharos_*_all.deb
+```
+
+Open `http://<address>:8788`.
+
+The API has no login, so keep it on your home network.
+
+## Set up
+
+Without a stored plant Pharos opens the setup assistant.
+Details: [`docs/FIRST-RUN.md`](docs/FIRST-RUN.md).
+
+### New plant
+
+Enter the modules by serial number or sticker code. Pharos creates channel,
+network id and key, and the module search brings the modules into the network
+of the stick.
+
+### Moving a plant from its gateway to the stick
+
+The network key is stored in the gateway and cannot be picked up over the air.
+Connect the gateway by RS485 once. Pharos reads channel, network id, key and
+module list without changing anything on it. Then power the gateway off, or
+let Pharos tell it to stop sending; the stick continues the same network and
+the modules do not have to search.
+
+If the gateway cannot be read any more, set the plant up as a new one.
+
+### Keeping the gateway
+
+Leave the gateway in place and connect its RS485 line to the computer for good.
+The gateway keeps running the radio network; Pharos fetches the measurements
+from it and switches the plant through it. No stick is needed. New modules
+cannot be added this way: that needs the stick.
+
+## Safety
+
+Pharos switches power electronics.
+
+- Everything that switches, changes the network or deletes data needs a
+  confirmation, in the interface and in the API.
+- The stick sends only after you switched sending on, and never while another
+  gateway is heard in the same network.
+- Through a gateway Pharos only fetches values; it tells the gateway to switch
+  only when you ask for it. An "off" given through Pharos is repeated every
+  five minutes so that it survives a restart of the gateway.
+- Pharos is not a certified rapid-shutdown device and does not replace one.
+
+## Development
+
+```bash
+python3 -m pytest -q
+cd src && python3 -m pharos serve --demo --data /tmp/pharos-demo --host 127.0.0.1
+```
+
+| Path | Content |
+|------|---------|
+| `src/pharos/wire` | frame and packet formats |
+| `src/pharos/air` | the radio network over time, radio stick |
+| `src/pharos/wired` | a gateway on its serial line: reading it, running a plant through it |
+| `src/pharos/plant` | inventory, values, history |
+| `src/pharos/app` | service, HTTP API, program entry |
+| `webui` | web interface |
+| `firmware` | firmware of the radio sticks |
+| `packaging`, `image` | Debian package and Raspberry Pi image |
+| `docs` | [architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [API](docs/API.md), [first run](docs/FIRST-RUN.md) |
+
+## Status
+
+Version 2.0 is a pre-release. See the [changelog](CHANGELOG.md). What has been
+tried on a real plant with this version, and what only in tests:
+
+| | Real plant |
+|---|---|
+| Reading a gateway over RS485: identity and module list | yes |
+| Handing a network from its gateway to the stick, also by silencing the gateway | at night, with the modules asleep |
+| The same with the modules awake, and measurements over the stick | not yet |
+| Plant that stays on its gateway: fetching measurements | the exchange with the gateway; measurements in daylight not yet |
+| Module search of a new plant | not yet |
+| Switching the module outputs off and on | not yet |
+
+## Independence and interoperability
+
+Pharos is an independent open-source project for the local monitoring and
+control of compatible photovoltaic equipment. Its purpose is interoperability
+with existing hardware, so that users can operate their own equipment locally.
+
+The project is not affiliated with, sponsored by or endorsed by any equipment
+manufacturer. All trademarks and product names remain the property of their
+respective owners.
+
+How the project was developed and where its technical knowledge comes from is
+described under [Origin](docs/ARCHITECTURE.md#origin).
+
+## License
+
+[MIT](LICENSE) © The contributors. The stick firmware is GPL-3.0, see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

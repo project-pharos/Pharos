@@ -1,0 +1,11 @@
+{
+ "file": "pharos_radio_mdk.uf2",
+ "version": "0.4",
+ "board": "Makerdiary nRF52840 MDK USB Dongle (UF2-Bootloader)",
+ "family": "2886F00F",
+ "app_start": "0x23000",
+ "sha256": "b4c4352bdef30e7a0fbec164f8e5be73f3c15319abc79d66d9e5070c23ab0189",
+ "tinyusb": "0.17.0",
+ "tx": true,
+ "name": "Leuchtfeuer"
+}

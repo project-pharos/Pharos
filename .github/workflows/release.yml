@@ -1,0 +1,39 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m pip install -U pip pytest && python -m pytest -q
+      - name: Build .deb
+        run: bash packaging/deb/build_deb.sh
+      - name: Fixed names and checksums (download links, self-update)
+        run: |
+          cd dist
+          cp pharos_*_all.deb pharos_latest_all.deb
+          sha256sum *.deb > SHA256SUMS
+      - name: Publish release (assets straight to the Release)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Pharos $ver" \
+            $pre \
+            --notes "Automated release $GITHUB_REF_NAME. Debian package; the Raspberry Pi image is attached by its own workflow."

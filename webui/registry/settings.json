@@ -1,0 +1,978 @@
+{
+ "schema": 1,
+ "languages": [
+  "de",
+  "en"
+ ],
+ "groups": [
+  {
+   "id": "network",
+   "order": 70,
+   "icon": "wifi",
+   "label": {
+    "de": "Netzwerk & Zeit",
+    "en": "Network & time"
+   },
+   "description": {
+    "de": "Netzwerkverbindung (LAN und WLAN), Hostname, Zeitzone und Zeitabgleich.",
+    "en": "Network connection (wired and Wi-Fi), host name, time zone and time synchronisation."
+   },
+   "subgroups": [
+    {
+     "id": "ethernet",
+     "label": {
+      "de": "Kabel-Netzwerk",
+      "en": "Wired network"
+     }
+    },
+    {
+     "id": "time",
+     "label": {
+      "de": "Uhrzeit",
+      "en": "Clock"
+     }
+    },
+    {
+     "id": "wifi",
+     "label": {
+      "de": "WLAN",
+      "en": "Wi-Fi"
+     }
+    }
+   ]
+  },
+  {
+   "id": "system",
+   "order": 100,
+   "icon": "settings",
+   "label": {
+    "de": "System",
+    "en": "System"
+   },
+   "description": {
+    "de": "Gerätestatus, Fernzugang, Neustart und Zurücksetzen.",
+    "en": "Device status, remote access, restart and reset."
+   },
+   "subgroups": [
+    {
+     "id": "device",
+     "label": {
+      "de": "Gerät",
+      "en": "Device"
+     }
+    },
+    {
+     "id": "access",
+     "label": {
+      "de": "Zugang",
+      "en": "Access"
+     }
+    },
+    {
+     "id": "restart",
+     "label": {
+      "de": "Neustart und Zurücksetzen",
+      "en": "Restart and reset"
+     }
+    }
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "id": "network.dns_servers",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "dns_servers",
+   "type": "list",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "DNS-Server",
+    "en": "DNS servers"
+   },
+   "help": {
+    "de": "Server, die Internet-Namen in Adressen übersetzen; mehrere durch Leerzeichen trennen. Bei fester Adresse genügt meist die Router-Adresse, bei automatischer Adresse kommt der Wert vom Router.",
+    "en": "Servers that translate internet names into addresses; separate several with spaces. With a fixed address the router's address is usually enough; with an automatic address the router provides it."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false,
+   "visible_if": {
+    "id": "network.ipv4_mode",
+    "equals": "static"
+   },
+   "clearable": true
+  },
+  {
+   "id": "network.eth_enabled",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "eth_enabled",
+   "type": "bool01",
+   "default": "1",
+   "label": {
+    "de": "Kabelnetzwerk (LAN) aktiv",
+    "en": "Wired network (LAN) enabled"
+   },
+   "help": {
+    "de": "Schaltet die Netzwerkbuchse für das LAN-Kabel ein oder aus; Standard ist eingeschaltet. Nur ausschalten, wenn das Gerät ausschließlich über WLAN verbunden ist, sonst ist es danach womöglich nicht mehr erreichbar.",
+    "en": "Turns the socket for the network cable on or off; it is on by default. Only switch it off if the device is connected via Wi-Fi only, otherwise you may no longer be able to reach it."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true
+  },
+  {
+   "id": "network.hostname",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "hostname",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "Gerätename im Netzwerk",
+    "en": "Network device name"
+   },
+   "help": {
+    "de": "Unter diesem Namen erscheint das Gerät im Heimnetz, zum Beispiel in der Geräteliste des Routers. Erlaubt sind Buchstaben, Ziffern und Bindestriche; ändern muss man ihn nur, wenn zwei Geräte gleich heißen würden.",
+    "en": "The name this device shows up with on your home network, for example in your router's device list. Letters, digits and hyphens only; you only need to change it if two devices would otherwise share a name."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false
+  },
+  {
+   "id": "network.ipv4_address",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "ipv4_address",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "Feste IP-Adresse",
+    "en": "Fixed IP address"
+   },
+   "help": {
+    "de": "Die Adresse, unter der das Gerät im Heimnetz erreichbar sein soll, zum Beispiel 192.0.2.15. Sie muss zum Netz des Routers passen und darf von keinem anderen Gerät verwendet werden.",
+    "en": "The address the device should be reachable at on your home network, for example 192.0.2.15. It must match your router's network and must not be used by any other device."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false,
+   "visible_if": {
+    "id": "network.ipv4_mode",
+    "equals": "static"
+   }
+  },
+  {
+   "id": "network.ipv4_gateway",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "ipv4_gateway",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "Router-Adresse (Standard-Gateway)",
+    "en": "Router address (default gateway)"
+   },
+   "help": {
+    "de": "Die Adresse des Routers, über den das Gerät ins Internet kommt, oft so etwas wie 192.0.2.1. Ohne Eintrag erreicht das Gerät nur das eigene Heimnetz.",
+    "en": "The address of the router the device uses to reach the internet, often something like 192.0.2.1. Without it the device can only reach your home network."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false,
+   "visible_if": {
+    "id": "network.ipv4_mode",
+    "equals": "static"
+   },
+   "clearable": true
+  },
+  {
+   "id": "network.ipv4_mode",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "ipv4_mode",
+   "type": "enum",
+   "choices": [
+    {
+     "value": "dhcp",
+     "label": {
+      "de": "Automatisch (DHCP)",
+      "en": "Automatic (DHCP)"
+     }
+    },
+    {
+     "value": "static",
+     "label": {
+      "de": "Feste Adresse",
+      "en": "Fixed address"
+     }
+    }
+   ],
+   "default": "dhcp",
+   "label": {
+    "de": "IP-Adresse beziehen",
+    "en": "How to get an IP address"
+   },
+   "help": {
+    "de": "„Automatisch“ heißt: Der Router teilt dem Gerät eine Adresse zu – das passt fast immer und ist der Standard. Eine feste Adresse nur wählen, wenn sie mit dem Router bzw. der Netzwerkbetreuung abgesprochen ist, sonst drohen Adresskonflikte.",
+    "en": "'Automatic' means your router hands the device an address – this almost always works and is the default. Only choose a fixed address if it has been agreed with your router settings or network admin, otherwise address conflicts can occur."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false
+  },
+  {
+   "id": "network.ipv4_netmask",
+   "group": "network",
+   "subgroup": "ethernet",
+   "backend": "system",
+   "target": "ipv4_netmask",
+   "type": "host",
+   "maxlen": 64,
+   "default": "255.255.255.0",
+   "label": {
+    "de": "Subnetzmaske",
+    "en": "Subnet mask"
+   },
+   "help": {
+    "de": "Legt fest, welche Adressen zum eigenen Heimnetz gehören. In fast allen Heimnetzen ist das 255.255.255.0 (Standard).",
+    "en": "Defines which addresses belong to your own home network. In almost all home networks this is 255.255.255.0 (default)."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false,
+   "visible_if": {
+    "id": "network.ipv4_mode",
+    "equals": "static"
+   }
+  },
+  {
+   "id": "time.ntp",
+   "group": "network",
+   "subgroup": "time",
+   "backend": "system",
+   "target": "ntp",
+   "type": "bool01",
+   "default": "1",
+   "label": {
+    "de": "Uhrzeit automatisch stellen (NTP)",
+    "en": "Set clock automatically (NTP)"
+   },
+   "help": {
+    "de": "Gleicht die Uhr regelmäßig mit Zeitservern im Internet ab, damit alle Messwerte die richtige Uhrzeit tragen. Standard ist eingeschaltet; nur ohne Internetzugang ausschalten und die Uhr dann von Hand stellen.",
+    "en": "Regularly syncs the clock with time servers on the internet so all readings carry the correct time. On by default; only switch it off without internet access and then set the clock by hand."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "safe",
+   "advanced": false
+  },
+  {
+   "id": "time.ntp_servers",
+   "group": "network",
+   "subgroup": "time",
+   "backend": "system",
+   "target": "ntp_servers",
+   "type": "list",
+   "maxlen": 255,
+   "default": null,
+   "label": {
+    "de": "Zeitserver",
+    "en": "Time servers"
+   },
+   "help": {
+    "de": "Die Internet-Zeitserver, von denen die Uhrzeit geholt wird, mehrere durch Leerzeichen getrennt (zum Beispiel pool.ntp.org). Leer lassen, um die Voreinstellung des Systems zu verwenden.",
+    "en": "The internet time servers the clock is fetched from, several separated by spaces (for example pool.ntp.org). Leave empty to use the system's built-in default."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "safe",
+   "advanced": true,
+   "visible_if": {
+    "id": "time.ntp",
+    "equals": "1"
+   },
+   "clearable": true
+  },
+  {
+   "id": "time.timezone",
+   "group": "network",
+   "subgroup": "time",
+   "backend": "system",
+   "target": "timezone",
+   "type": "string",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "Zeitzone",
+    "en": "Time zone"
+   },
+   "help": {
+    "de": "Legt fest, nach welcher Ortszeit Messwerte, Tageserträge und Protokolle gestempelt werden, zum Beispiel Europe/Berlin. Nach dem Ändern werden die Datendienste kurz neu gestartet.",
+    "en": "Sets the local time used to stamp readings, daily yields and logs, for example Europe/Berlin. After a change the data services restart briefly."
+   },
+   "apply": {
+    "restart": [
+     "pharos"
+    ]
+   },
+   "risk": "caution",
+   "advanced": false
+  },
+  {
+   "id": "wifi.dns_servers",
+   "group": "network",
+   "subgroup": "wifi",
+   "backend": "system",
+   "target": "wifi_dns_servers",
+   "type": "list",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "WLAN: DNS-Server",
+    "en": "Wi-Fi: DNS servers"
+   },
+   "help": {
+    "de": "Nur bei fester WLAN-Adresse nötig; mehrere Server durch Leerzeichen trennen. Meist genügt die Router-Adresse.",
+    "en": "Only needed with a fixed Wi-Fi address; separate several servers with spaces. Your router's address is usually enough."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true,
+   "clearable": true
+  },
+  {
+   "id": "wifi.enabled",
+   "group": "network",
+   "subgroup": "wifi",
+   "backend": "system",
+   "target": "wifi_enabled",
+   "type": "bool01",
+   "default": "0",
+   "label": {
+    "de": "WLAN verwenden",
+    "en": "Use Wi-Fi"
+   },
+   "help": {
+    "de": "Schaltet die WLAN-Verbindung ein oder aus, ohne die gespeicherten Zugangsdaten zu löschen. Standard ist aus, bis ein WLAN eingerichtet wurde.",
+    "en": "Turns the Wi-Fi connection on or off without deleting the saved login details. It is off by default until a Wi-Fi network has been set up."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": false
+  },
+  {
+   "id": "wifi.ipv4_address",
+   "group": "network",
+   "subgroup": "wifi",
+   "backend": "system",
+   "target": "wifi_ipv4_address",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "WLAN: feste IP-Adresse",
+    "en": "Wi-Fi: fixed IP address"
+   },
+   "help": {
+    "de": "Nur ausfüllen, wenn das Gerät im WLAN immer dieselbe Adresse haben soll. Leer lassen bedeutet: Der Router vergibt die Adresse automatisch (Standard).",
+    "en": "Only fill this in if the device should always have the same address on Wi-Fi. Leave it empty to let the router assign the address automatically (default)."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true,
+   "clearable": true
+  },
+  {
+   "id": "wifi.ipv4_gateway",
+   "group": "network",
+   "subgroup": "wifi",
+   "backend": "system",
+   "target": "wifi_ipv4_gateway",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "WLAN: Router-Adresse",
+    "en": "Wi-Fi: router address"
+   },
+   "help": {
+    "de": "Nur bei fester WLAN-Adresse nötig: die Adresse des Routers, zum Beispiel 192.0.2.1.",
+    "en": "Only needed with a fixed Wi-Fi address: the address of your router, for example 192.0.2.1."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true,
+   "clearable": true
+  },
+  {
+   "id": "wifi.ipv4_netmask",
+   "group": "network",
+   "subgroup": "wifi",
+   "backend": "system",
+   "target": "wifi_ipv4_netmask",
+   "type": "host",
+   "maxlen": 64,
+   "default": null,
+   "label": {
+    "de": "WLAN: Subnetzmaske",
+    "en": "Wi-Fi: subnet mask"
+   },
+   "help": {
+    "de": "Nur bei fester WLAN-Adresse nötig. In Heimnetzen ist das meistens 255.255.255.0.",
+    "en": "Only needed with a fixed Wi-Fi address. In home networks this is usually 255.255.255.0."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true,
+   "clearable": true
+  },
+  {
+   "id": "system.ssh_enabled",
+   "group": "system",
+   "subgroup": "access",
+   "backend": "system",
+   "target": "ssh",
+   "type": "bool01",
+   "default": "1",
+   "label": {
+    "de": "SSH-Fernzugang (Kommandozeile)",
+    "en": "SSH remote access (command line)"
+   },
+   "help": {
+    "de": "Erlaubt Fachleuten die Anmeldung per SSH für Wartung und Fehlersuche. Ohne eigene Einstellung ist der Zugang eingeschaltet; wer ihn nicht braucht, schaltet ihn aus – das ist sicherer.",
+    "en": "Lets experts log in over SSH for maintenance and troubleshooting. It is on unless you change it; if you don't need it, switch it off – that is safer."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "caution",
+   "advanced": true
+  }
+ ],
+ "actions": [
+  {
+   "id": "network.connection_test",
+   "group": "network",
+   "subgroup": "ethernet",
+   "label": {
+    "de": "Verbindung testen",
+    "en": "Test connection"
+   },
+   "help": {
+    "de": "Prüft der Reihe nach Kabel, WLAN-Anmeldung, Router und Namensauflösung und zeigt, wo es hakt. Dabei wird nichts verändert.",
+    "en": "Checks cable, Wi-Fi login, router and name resolution one after another and shows where the problem is. Nothing is changed."
+   },
+   "risk": "safe",
+   "advanced": false,
+   "endpoint": "/api/action/network_connection_test",
+   "params": []
+  },
+  {
+   "id": "network.renew",
+   "group": "network",
+   "subgroup": "ethernet",
+   "label": {
+    "de": "Netzwerk neu verbinden",
+    "en": "Reconnect network"
+   },
+   "help": {
+    "de": "Wendet die Netzwerkeinstellungen neu an und holt bei automatischer Adresse eine frische Adresse vom Router. Hilft, wenn das Gerät zum Beispiel nach einem Router-Neustart nicht mehr erreichbar ist.",
+    "en": "Re-applies the network settings and, with an automatic address, fetches a fresh one from the router. Helps when the device is no longer reachable, for example after a router restart."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/network_renew",
+   "params": []
+  },
+  {
+   "id": "time.set_clock",
+   "group": "network",
+   "subgroup": "time",
+   "label": {
+    "de": "Uhrzeit von Hand stellen",
+    "en": "Set clock manually"
+   },
+   "help": {
+    "de": "Stellt die Geräteuhr auf die angegebene Zeit, etwa wenn kein Internet für die automatische Zeit vorhanden ist. Die Zeitzone bleibt dabei unverändert.",
+    "en": "Sets the device clock to the given time, for example when there is no internet for automatic time. The time zone stays unchanged."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/time_set_clock",
+   "params": [
+    {
+     "name": "unix_time",
+     "type": "integer",
+     "min": 1455840000,
+     "label": {
+      "de": "Uhrzeit (Unix-Zeitstempel)",
+      "en": "Time (Unix timestamp)"
+     },
+     "help": {
+      "de": "Sekunden seit 1.1.1970 (UTC); die Oberfläche kann die aktuelle Browser-Zeit vorschlagen.",
+      "en": "Seconds since 1 Jan 1970 (UTC); the page can suggest your browser's current time."
+     }
+    }
+   ]
+  },
+  {
+   "id": "time.sync_now",
+   "group": "network",
+   "subgroup": "time",
+   "label": {
+    "de": "Uhrzeit jetzt abgleichen",
+    "en": "Sync clock now"
+   },
+   "help": {
+    "de": "Holt sofort die aktuelle Uhrzeit von den Zeitservern, statt auf den nächsten automatischen Abgleich zu warten.",
+    "en": "Fetches the current time from the time servers right away instead of waiting for the next automatic sync."
+   },
+   "risk": "safe",
+   "advanced": false,
+   "endpoint": "/api/action/time_sync_now",
+   "params": []
+  },
+  {
+   "id": "wifi.connect",
+   "group": "network",
+   "subgroup": "wifi",
+   "label": {
+    "de": "Mit WLAN verbinden",
+    "en": "Connect to Wi-Fi"
+   },
+   "help": {
+    "de": "Verbindet das Gerät mit dem gewählten WLAN und speichert das Passwort. Danach kann es bis zu einer Minute dauern, bis das Gerät unter seiner neuen Adresse erreichbar ist.",
+    "en": "Connects the device to the chosen Wi-Fi network and saves the password. Afterwards it can take up to a minute until the device is reachable at its new address."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/wifi_connect",
+   "params": [
+    {
+     "name": "ssid",
+     "type": "string",
+     "maxlen": 64,
+     "label": {
+      "de": "WLAN-Name",
+      "en": "Network name"
+     },
+     "help": {
+      "de": "Der Name des WLANs, genau wie er am Router eingestellt ist (1 bis 64 Zeichen).",
+      "en": "The name of the Wi-Fi network exactly as set on your router (1 to 64 characters)."
+     }
+    },
+    {
+     "name": "psk",
+     "type": "password",
+     "maxlen": 64,
+     "label": {
+      "de": "WLAN-Passwort",
+      "en": "Wi-Fi password"
+     },
+     "help": {
+      "de": "Bei WPA/WPA2 8 bis 64 Zeichen. Bei offenen Netzen leer lassen.",
+      "en": "8 to 64 characters for WPA/WPA2. Leave empty for open networks."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wifi.forget",
+   "group": "network",
+   "subgroup": "wifi",
+   "label": {
+    "de": "WLAN-Verbindung löschen",
+    "en": "Forget Wi-Fi connection"
+   },
+   "help": {
+    "de": "Löscht die gespeicherten WLAN-Zugangsdaten und trennt die Verbindung. Danach ist das Gerät nur noch über das LAN-Kabel erreichbar.",
+    "en": "Deletes the saved Wi-Fi login details and disconnects. Afterwards the device can only be reached via the network cable."
+   },
+   "risk": "danger",
+   "advanced": false,
+   "endpoint": "/api/action/wifi_forget",
+   "params": []
+  },
+  {
+   "id": "wifi.scan",
+   "group": "network",
+   "subgroup": "wifi",
+   "label": {
+    "de": "Nach WLAN-Netzen suchen",
+    "en": "Scan for Wi-Fi networks"
+   },
+   "help": {
+    "de": "Sucht die WLAN-Netze in Reichweite und zeigt Name, Signalstärke und Verschlüsselung an. Die Verbindung zur Weboberfläche kann dabei kurz stocken.",
+    "en": "Looks for Wi-Fi networks in range and shows name, signal strength and encryption. The connection to this web page may stall briefly while scanning."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/wifi_scan",
+   "params": []
+  },
+  {
+   "id": "system.ssh_restart",
+   "group": "system",
+   "subgroup": "access",
+   "label": {
+    "de": "SSH-Dienst neu starten",
+    "en": "Restart SSH service"
+   },
+   "help": {
+    "de": "Startet den SSH-Anmeldedienst neu, falls die Anmeldung per SSH nicht mehr klappt. Im Normalbetrieb nicht nötig.",
+    "en": "Restarts the SSH login service in case logging in over SSH stops working. Not needed in normal operation."
+   },
+   "risk": "caution",
+   "advanced": true,
+   "endpoint": "/api/action/system_ssh_restart",
+   "params": []
+  },
+  {
+   "id": "system.factory_reset",
+   "group": "system",
+   "subgroup": "restart",
+   "label": {
+    "de": "Auf Werkseinstellungen zurücksetzen",
+    "en": "Reset to factory settings"
+   },
+   "help": {
+    "de": "Löscht Inventar, Netz-Identität und alle Messdaten und startet Pharos neu. Die Module müssen danach neu eingerichtet werden. Nicht rückgängig zu machen.",
+    "en": "Deletes inventory, network identity and all measurements, then restarts Pharos. The modules have to be set up again afterwards. Cannot be undone."
+   },
+   "risk": "danger",
+   "advanced": false,
+   "endpoint": "/api/action/system_factory_reset",
+   "params": [
+    {
+     "name": "retain_network",
+     "type": "bool01",
+     "default": "1",
+     "label": {
+      "de": "Netzwerk-Einstellungen behalten",
+      "en": "Keep network settings"
+     },
+     "help": {
+      "de": "Behält LAN- und WLAN-Einstellungen, damit das Gerät danach weiter erreichbar ist.",
+      "en": "Keeps the wired and Wi-Fi settings so the device stays reachable afterwards."
+     }
+    }
+   ]
+  },
+  {
+   "id": "system.reboot",
+   "group": "system",
+   "subgroup": "restart",
+   "label": {
+    "de": "Gerät neu starten",
+    "en": "Restart device"
+   },
+   "help": {
+    "de": "Startet das ganze Gerät neu. Die Überwachung der Anlage ist dabei für ein bis zwei Minuten unterbrochen.",
+    "en": "Restarts the whole device. Monitoring of the system is interrupted for one to two minutes."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/system_reboot",
+   "params": []
+  },
+  {
+   "id": "system.restart",
+   "group": "system",
+   "subgroup": "restart",
+   "label": {
+    "de": "Pharos neu starten",
+    "en": "Restart Pharos"
+   },
+   "help": {
+    "de": "Startet den Pharos-Dienst neu, damit geänderte Verbindung und Schalter wirken. Die Oberfläche ist einige Sekunden nicht erreichbar.",
+    "en": "Restarts the Pharos service so a changed connection and switches take effect. The interface is unavailable for a few seconds."
+   },
+   "risk": "caution",
+   "advanced": false,
+   "endpoint": "/api/action/system_restart",
+   "params": []
+  }
+ ],
+ "views": [
+  {
+   "id": "system.device_status",
+   "group": "system",
+   "subgroup": "device",
+   "label": {
+    "de": "Gerätestatus",
+    "en": "Device status"
+   },
+   "help": {
+    "de": "Seriennummer des Rechners, Softwarestand, Name der Anlage, Zustand des Funksticks und wie viele Module gerade melden.",
+    "en": "Serial number of the computer, software version, name of the plant, state of the radio stick and how many modules are reporting."
+   },
+   "advanced": false,
+   "data": "/api/view/system_device_status",
+   "columns": [
+    {
+     "key": "serial",
+     "label": {
+      "de": "Seriennummer",
+      "en": "Serial number"
+     }
+    },
+    {
+     "key": "software",
+     "label": {
+      "de": "Software-Version",
+      "en": "Software version"
+     }
+    },
+    {
+     "key": "config",
+     "label": {
+      "de": "Anlagenkonfiguration",
+      "en": "System configuration"
+     }
+    },
+    {
+     "key": "gateways",
+     "label": {
+      "de": "Funkstick",
+      "en": "Radio stick"
+     },
+     "help": {
+      "de": "Ob der Funkstick sendet, nur mithört oder fehlt.",
+      "en": "Whether the radio stick is sending, only listening or missing."
+     }
+    },
+    {
+     "key": "modules",
+     "label": {
+      "de": "Modul-Verbindung",
+      "en": "Module communication"
+     },
+     "help": {
+      "de": "Meldende Module von allen Modulen der Anlage.",
+      "en": "Reporting modules out of all modules of the plant."
+     }
+    },
+    {
+     "key": "last_data",
+     "label": {
+      "de": "Letzte Daten",
+      "en": "Last data"
+     }
+    }
+   ]
+  },
+  {
+   "id": "network.status",
+   "group": "network",
+   "subgroup": "ethernet",
+   "label": {
+    "de": "Netzwerk-Status",
+    "en": "Network status"
+   },
+   "help": {
+    "de": "Zeigt, über welche Verbindungen (Kabel, WLAN) das Gerät gerade im Netz ist und ob sie aktiv sind.",
+    "en": "Shows which connections (cable, Wi-Fi) the device is currently using and whether they are active."
+   },
+   "advanced": false,
+   "data": "/api/system/network",
+   "columns": [
+    {
+     "key": "device",
+     "label": {
+      "de": "Schnittstelle",
+      "en": "Interface"
+     }
+    },
+    {
+     "key": "type",
+     "label": {
+      "de": "Art",
+      "en": "Type"
+     }
+    },
+    {
+     "key": "state",
+     "label": {
+      "de": "Zustand",
+      "en": "State"
+     }
+    },
+    {
+     "key": "connection",
+     "label": {
+      "de": "Verbindung",
+      "en": "Connection"
+     }
+    }
+   ]
+  },
+  {
+   "id": "time.status",
+   "group": "network",
+   "subgroup": "time",
+   "label": {
+    "de": "Datum und Uhrzeit",
+    "en": "Date and time"
+   },
+   "help": {
+    "de": "Zeigt die aktuelle Uhrzeit des Geräts, die Zeitzone und ob die Uhr mit dem Internet abgeglichen ist.",
+    "en": "Shows the device's current time, the time zone and whether the clock is synced with the internet."
+   },
+   "advanced": false,
+   "data": "/api/system/time",
+   "columns": [
+    {
+     "key": "local_time",
+     "label": {
+      "de": "Ortszeit",
+      "en": "Local time"
+     }
+    },
+    {
+     "key": "universal_time",
+     "label": {
+      "de": "Weltzeit (UTC)",
+      "en": "Universal time (UTC)"
+     }
+    },
+    {
+     "key": "timezone",
+     "label": {
+      "de": "Zeitzone",
+      "en": "Time zone"
+     }
+    },
+    {
+     "key": "ntp",
+     "label": {
+      "de": "Automatisch stellen",
+      "en": "Automatic time"
+     }
+    },
+    {
+     "key": "ntp_synced",
+     "label": {
+      "de": "Abgeglichen",
+      "en": "Synced"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wifi.status",
+   "group": "network",
+   "subgroup": "wifi",
+   "label": {
+    "de": "WLAN-Verbindung",
+    "en": "Wi-Fi connection"
+   },
+   "help": {
+    "de": "Zeigt das verbundene WLAN mit Adresse, Signalqualität und Zugangspunkt. Schwaches Signal erklärt oft Aussetzer bei den Daten.",
+    "en": "Shows the connected Wi-Fi network with address, signal quality and access point. A weak signal often explains gaps in the data."
+   },
+   "advanced": false,
+   "data": "/api/view/wifi_status",
+   "columns": [
+    {
+     "key": "ssid",
+     "label": {
+      "de": "WLAN-Name",
+      "en": "Network name"
+     }
+    },
+    {
+     "key": "ip",
+     "label": {
+      "de": "IP-Adresse",
+      "en": "IP address"
+     }
+    },
+    {
+     "key": "state",
+     "label": {
+      "de": "Status",
+      "en": "Status"
+     }
+    },
+    {
+     "key": "quality",
+     "label": {
+      "de": "Qualität",
+      "en": "Quality"
+     }
+    },
+    {
+     "key": "signal",
+     "label": {
+      "de": "Signal",
+      "en": "Signal"
+     },
+     "help": {
+      "de": "Empfangsstärke in dBm (näher an 0 ist besser).",
+      "en": "Signal level in dBm (closer to 0 is better)."
+     }
+    },
+    {
+     "key": "noise",
+     "label": {
+      "de": "Rauschen",
+      "en": "Noise"
+     }
+    },
+    {
+     "key": "speed",
+     "label": {
+      "de": "Geschwindigkeit",
+      "en": "Speed"
+     }
+    },
+    {
+     "key": "bssid",
+     "label": {
+      "de": "Zugangspunkt",
+      "en": "Access point"
+     }
+    }
+   ]
+  }
+ ]
+}

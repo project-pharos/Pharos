@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EDF1F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1221" media="(prefers-color-scheme: dark)">
+<title>Pharos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318223F'/%3E%3Cpath d='M18 11 29 8v6z' fill='%23F2A50C' opacity='.7'/%3E%3Cpath d='M14 11 3 8v6z' fill='%23F2A50C' opacity='.45'/%3E%3Cpath d='M12.8 27 14.2 14h3.6l1.4 13z' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Crect x='14.2' y='9' width='3.6' height='4' rx='.8' fill='%23F2A50C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  /* Farbschema vor dem ersten Zeichnen setzen (kein Aufblitzen). */
+  try {
+    var th = localStorage.getItem("pharos.theme");
+    if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+    var lg = localStorage.getItem("pharos.lang");
+    if (lg === "de" || lg === "en") document.documentElement.lang = lg;
+  } catch (e) { /* Speicher gesperrt: Systemvorgabe gilt */ }
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="app.skip">Zum Inhalt springen</a>
+
+<header class="top">
+  <a class="brand" href="#modules" data-i18n-attr="aria-label:app.home">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <g class="beams">
+        <path class="beam" d="M18.2 10.4 31 6.8v7.4z" opacity=".55"/>
+        <path class="beam" d="M13.8 10.4 1 6.8v7.4z" opacity=".3"/>
+      </g>
+      <path class="tower" d="M12.6 28 14 14.2h4L19.4 28z"/>
+      <path class="tower" d="M13.4 21h5.2M9.5 28h13M13 14.2h6"/>
+      <path class="tower" d="M13.2 8.6 16 5.6l2.8 3"/>
+      <rect class="lamp" x="14" y="8.6" width="4" height="4.2" rx=".8"/>
+    </svg>
+    <span class="brand-name">Pharos</span>
+  </a>
+
+  <nav class="nav" id="nav" data-i18n-attr="aria-label:nav.label">
+    <a class="nav-item" href="#setup" data-view="setup" hidden><span data-icon="flag"></span><span data-i18n="nav.setup">Einrichtung</span></a>
+    <a class="nav-item" href="#modules" data-view="modules"><span data-icon="modules"></span><span data-i18n="nav.modules">Module</span></a>
+    <a class="nav-item" href="#diag" data-view="diag"><span data-icon="pulse"></span><span data-i18n="nav.diag">Diagnose</span></a>
+    <a class="nav-item" href="#settings" data-view="settings"><span data-icon="sliders"></span><span data-i18n="nav.settings">Einstellungen</span><span class="badge-dot" id="nav-dirty" hidden></span></a>
+  </nav>
+
+  <div class="top-tools">
+    <a class="conn" id="conn" href="#diag">
+      <span class="dot" id="conn-dot"></span><span class="conn-txt" id="conn-txt" data-i18n="conn.checking">Verbinde …</span>
+    </a>
+    <div class="lang" role="group" data-i18n-attr="aria-label:lang.label">
+      <button type="button" data-lang="de" aria-pressed="false" lang="de" data-i18n-attr="aria-label:lang.de">DE</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en" data-i18n-attr="aria-label:lang.en">EN</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme-btn"><span data-icon="contrast"></span></button>
+  </div>
+</header>
+
+<div class="demo-band" id="demo-band" hidden>
+  <span data-icon="info"></span><span><b data-i18n="demo.title">Demo-Modus.</b> <span data-i18n="demo.text">Es ist kein Gateway angeschlossen, alle Werte sind simuliert.</span></span>
+</div>
+<main id="main" tabindex="-1">
+
+  <!-- ============================================================ MODULE -->
+  <section class="view" id="view-modules" data-view="modules" hidden aria-labelledby="mods-h">
+    <h1 class="sr-only" id="mods-h" data-i18n="mods.title">Module</h1>
+
+    <div class="summary" id="summary">
+      <div class="sum sum-power">
+        <span class="sun-ic" data-icon="sun"></span>
+        <div>
+          <span class="sum-k" data-i18n="sum.power">Leistung jetzt</span>
+          <span class="sum-v"><span class="fig" id="sum-power">–</span><span class="u" id="sum-power-u">W</span></span>
+        </div>
+      </div>
+      <div class="sum">
+        <span class="sum-k"><span id="sum-energy-k" data-i18n="sum.energy_today">Energie heute</span><span id="sum-energy-tip"></span></span>
+        <span class="sum-v"><span class="fig" id="sum-energy">–</span><span class="u">kWh</span></span>
+      </div>
+      <div class="sum">
+        <span class="sum-k" data-i18n="sum.online">Module online</span>
+        <span class="sum-v"><span class="fig" id="sum-online">–</span></span>
+      </div>
+      <a class="sum sum-gw" href="#diag">
+        <span class="sum-k" data-i18n="sum.gateway">Funk</span>
+        <span class="sum-v"><span class="dot" id="sum-gw-dot"></span><span id="sum-gw">–</span></span>
+        <span class="sum-x" id="sum-gw-x"></span>
+      </a>
+    </div>
+
+    <div class="mods-bar">
+      <div class="mods-bar-l">
+        <div class="seg" role="radiogroup" id="mods-sort" data-i18n-attr="aria-label:mods.sort_label">
+          <label><input type="radio" name="mods-sort" value="physical" checked><span data-i18n="mods.sort_physical">Wie verbaut</span></label>
+          <label><input type="radio" name="mods-sort" value="power"><span data-i18n="mods.sort_power">Nach Leistung</span></label>
+          <label><input type="radio" name="mods-sort" value="problems"><span data-i18n="mods.sort_problems">Probleme zuerst</span></label>
+        </div>
+        <label class="sr-only" for="mods-filter" data-i18n="mods.filter_label">Strings anzeigen</label>
+        <select class="select" id="mods-filter"></select>
+      </div>
+      <span class="legend" aria-hidden="true"><span data-i18n="mods.legend">Farbe zeigt Leistung</span><span class="fig">0</span><span class="ramp"></span><span class="fig" id="legend-max">300 W</span></span>
+    </div>
+
+    <div id="mods-note"></div>
+    <div class="mods intro" id="mods"></div>
+
+    <div class="below">
+      <section class="panel" aria-labelledby="chart-h">
+        <div class="panel-head">
+          <div>
+            <h2 class="sec-title" id="chart-h" data-i18n="chart.title">Verlauf</h2>
+            <p class="sec-sub" id="chart-sub" data-i18n="chart.sub">Gesamtleistung der Anlage</p>
+          </div>
+          <span class="pill" id="chart-peak" hidden></span>
+        </div>
+        <div class="chart-box" id="chart"></div>
+      </section>
+      <section class="panel" aria-labelledby="gw-h">
+        <div class="panel-head">
+          <div class="gw-head">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <path class="beam" d="M18.2 10.4 31 6.8v7.4z" opacity=".55"/><path class="beam" d="M13.8 10.4 1 6.8v7.4z" opacity=".3"/>
+              <path class="tower" d="M12.6 28 14 14.2h4L19.4 28z"/><path class="tower" d="M13.4 21h5.2M9.5 28h13M13 14.2h6"/>
+              <path class="tower" d="M13.2 8.6 16 5.6l2.8 3"/><rect class="lamp" x="14" y="8.6" width="4" height="4.2" rx=".8"/>
+            </svg>
+            <div>
+              <h2 class="sec-title" id="gw-h" data-i18n="gw.title">Funkverbindung</h2>
+              <p class="sec-sub" data-i18n="gw.sub">Verbindet Pharos mit den Modulen</p>
+            </div>
+          </div>
+        </div>
+        <dl class="kv" id="gw-kv"></dl>
+        <div id="gw-pv" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============================================================ EINRICHTUNG -->
+  <section class="view" id="view-setup" data-view="setup" hidden aria-labelledby="setup-h">
+    <div class="view-head">
+      <div>
+        <h1 class="view-title" id="setup-h" data-i18n="wiz.title">Einrichtung</h1>
+        <p class="view-lead" data-i18n="wiz.lead">Pharos führt das Funknetz der Module mit einem USB-Funkstick oder arbeitet über das bisherige Gateway. Der Assistent geht Schritt für Schritt durch die Einrichtung.</p>
+      </div>
+      <button type="button" class="link-btn" id="wiz-skip" data-i18n="wiz.skip">Überspringen und Module ansehen</button>
+    </div>
+    <div class="wiz">
+      <ol class="wiz-steps" id="wiz-steps" data-i18n-attr="aria-label:wiz.steps_label"></ol>
+      <div class="wiz-card" id="wiz-card" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ DIAGNOSE -->
+  <section class="view" id="view-diag" data-view="diag" hidden aria-labelledby="diag-h">
+    <div class="view-head">
+      <div>
+        <h1 class="view-title" id="diag-h" data-i18n="diag.title">Diagnose</h1>
+        <p class="view-lead" data-i18n="diag.lead">Wie die Module per Funk verbunden sind und welche Rohwerte gerade ankommen.</p>
+      </div>
+    </div>
+    <div class="diag-grid" id="diag"></div>
+    <div id="tuner"></div>
+  </section>
+
+  <!-- ============================================================ GERÄTE -->
+
+  <!-- ============================================================ EINSTELLUNGEN -->
+  <section class="view" id="view-settings" data-view="settings" hidden aria-labelledby="set-h">
+    <div class="set-layout" id="set-layout">
+      <aside class="set-rail">
+        <h1 class="view-title" id="set-h" data-i18n="set.title">Einstellungen</h1>
+        <div class="search">
+          <span data-icon="search"></span>
+          <label class="sr-only" for="set-search" data-i18n="set.search_label">Einstellungen durchsuchen</label>
+          <input class="input" type="search" id="set-search" autocomplete="off" data-i18n-attr="placeholder:set.search_ph">
+        </div>
+        <nav class="grp-list" id="set-groups" data-i18n-attr="aria-label:set.groups_label"></nav>
+      </aside>
+      <div class="set-main" id="set-main"></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog class="dlg" id="dlg"></dialog>
+<div class="tip-bubble" id="tip-bubble" role="status" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="savebar" id="savebar" hidden role="region" data-i18n-attr="aria-label:save.region">
+  <span class="savebar-txt"><span class="dot"></span><span id="savebar-txt"></span></span>
+  <button type="button" class="btn ghost sm" id="save-discard" data-i18n="save.discard">Verwerfen</button>
+  <button type="button" class="btn primary-inv sm" id="save-go" data-i18n="save.save">Speichern</button>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/dayview.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/system.js"></script>
+<script src="js/diag.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

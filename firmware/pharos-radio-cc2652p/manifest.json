@@ -1,0 +1,12 @@
+{
+ "file": "pharos_radio_cc2652p.bin",
+ "version": "0.5.1",
+ "name": "Leuchtfeuer",
+ "board": "sonoff_zbdongle_p",
+ "chip": "CC2652P",
+ "format": "bin",
+ "flash_size": "0x58000",
+ "bl_config": "C5FE0FC5",
+ "sha256": "4f864f3ed16899e4c9ea637357cc9a4cea3feddf082048ddf4922b73ec35fd84",
+ "tested": true
+}

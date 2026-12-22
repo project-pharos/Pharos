@@ -1,0 +1,7 @@
+# Pharos-Funkstick (firmware/pharos-radio): feste Namen nur fuer genau diese USB-Geraete.
+# UF2-Bootloader des Makerdiary nRF52840 MDK USB Dongle; Pharos schreibt darueber die Funkstick-Firmware.
+SUBSYSTEM=="block", ATTRS{idVendor}=="2886", ATTRS{idProduct}=="f00f", ENV{UDISKS_IGNORE}="1"
+# Laufende Pharos-Funkstick-Firmware: fester Name /dev/pharos-radio
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="7154", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio"
+# SONOFF Zigbee 3.0 USB Dongle Plus (ZBDongle-P, TI CC2652P hinter CP2102N): nur dieses Produkt, nicht jeder CP2102N
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="Sonoff Zigbee 3.0 USB Dongle Plus", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-cc2652p"

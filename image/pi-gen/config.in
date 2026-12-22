@@ -1,0 +1,9 @@
+# pi-gen configuration for the Pharos image (build_image.sh substitutes @VERSION@).
+IMG_NAME=pharos
+PI_GEN_RELEASE="Pharos @VERSION@"
+RELEASE=trixie
+TARGET_HOSTNAME=pharos
+STAGE_LIST="stage0 stage1 stage2 stage-pharos"
+DEPLOY_COMPRESSION=xz
+# SSH on from the factory, login root / pharos (change with "passwd" after first login).
+ENABLE_SSH=1

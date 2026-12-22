@@ -1,0 +1,19 @@
+[Unit]
+Description=Pharos - local control for module-level PV optimizers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/opt/pharos
+Environment=PYTHONUNBUFFERED=1
+Environment=PHAROS_WEBUI=/opt/pharos/webui
+ExecStart=/usr/bin/python3 -m pharos serve -c /etc/pharos/pharos.toml
+Restart=on-failure
+# "Restart Pharos" in the web interface leaves with this code
+RestartForceExitStatus=75
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target
