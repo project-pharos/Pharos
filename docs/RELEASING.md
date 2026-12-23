@@ -85,7 +85,8 @@ If step 5 answers `denied` or `unauthorized`, the package is still private. On
 GitHub open the organization → *Packages* → `pharos` → *Package settings* →
 *Change visibility* → *Public*.
 
-Then remove the note "There is no ready-made image yet" from the readme.
+The image contains the source code, so this makes the code public as well. Then
+remove the note about the login from the Docker part of the readme.
 
 ## If something goes wrong
 
