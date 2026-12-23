@@ -9,6 +9,12 @@ versioning.
 - Sonoff Dongle Max (Dongle-M, EFR32MG24) as a radio stick, connected by USB. The
   assistant writes the firmware over the Zigbee or Thread firmware the stick comes
   with, without a button. Tried on the bench, not yet on a plant.
+- Description of the move from the previous controller over an RS485 network adapter.
+### Fixed
+- A gateway behind an RS485 network adapter was sometimes not found, because the
+  adapter lost the first question after connecting.
+- The beacons of an older gateway (G8.59) are recognised. Before, the stick could have
+  started to send while such a gateway was still running the network.
 
 ## [0.0.1-beta.1]
 First official release. The numbering starts anew here; the entries below with

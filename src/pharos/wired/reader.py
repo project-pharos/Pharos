@@ -104,15 +104,22 @@ class Conversation:
 
 
 def find(conversation, addresses=ADDRESSES):
-    """Gateways that answer on the line.  Asks each address once and changes nothing."""
+    """Gateways that answer on the line.  Changes nothing.
+
+    Each address is asked once, and once more if nobody answered at all: a network adapter may lose
+    the first message after connecting, and that is the one to the usual address.
+    """
     found = []
-    for address in addresses:
-        try:
-            body = conversation.ask(address, ASK_SERIAL, expect=SERIAL, attempts=1, timeout=SCAN_TIMEOUT)
-        except NoAnswer:
-            continue
-        if len(body) >= 8:
-            found.append(Gateway(address, body[:8].hex().upper()))
+    for _ in range(2):
+        for address in addresses:
+            try:
+                body = conversation.ask(address, ASK_SERIAL, expect=SERIAL, attempts=1, timeout=SCAN_TIMEOUT)
+            except NoAnswer:
+                continue
+            if len(body) >= 8:
+                found.append(Gateway(address, body[:8].hex().upper()))
+        if found:
+            break
     return found
 
 

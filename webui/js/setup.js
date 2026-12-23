@@ -174,7 +174,7 @@
     try {
       W.read = await P.post("/api/setup/gateway/read", body, { timeout: 90000 });
       W.msg.gw = ok(t("wiz.gw_detected", { n: W.read.gateways.length }));
-    } catch (x) { W.read = null; W.msg.gw = srvErr(x) + '<ul class="checklist"><li>' + e(t("wiz.gw_check1")) + "</li><li>" + e(t("wiz.gw_check2")) + "</li></ul>"; }
+    } catch (x) { W.read = null; W.msg.gw = srvErr(x) + '<ul class="checklist"><li>' + e(t("wiz.gw_check1")) + "</li><li>" + e(t(W.gwKind === "tcp" ? "wiz.gw_check2_tcp" : "wiz.gw_check2")) + "</li></ul>"; }
     redraw();
   }
   async function gwAdopt(address) {

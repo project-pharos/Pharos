@@ -58,6 +58,36 @@ A module that finds no free place in it delivers no data; on the plant tried, th
 lasted longer than 20 minutes for some modules. If that keeps happening, the stick
 as coordinator may do better where it hears more modules directly.
 
+## Moving from the previous controller over a network adapter
+
+For a plant whose controller asks the gateway over RS485, with an RS485-to-Ethernet
+adapter on that line. The controller is replaced; the gateway and the modules stay.
+
+1. **Adapter** – it has to pass the bytes on unchanged ("transparent" or "TCP
+   server"), 38400 baud, 8 data bits, no parity, 1 stop bit. A Modbus mode does not
+   work, even if the port is called 502.
+2. **Emergency shutdown** – if a shutdown switch is wired to the controller, stop
+   here: it would lose its function.
+3. **Disconnect A and B at the controller** and keep A and B between
+   gateway and adapter connected. Take a photo of the terminals first.
+4. **Power for the gateway** – it often gets its power from the controller, and a
+   controller may switch that off again and again once the gateway no longer answers
+   it: on one plant every 65 seconds, and no values arrived. Give the gateway a power
+   supply of its own that fits its label. Disconnect plus and minus from the
+   controller first; never connect both supplies.
+5. **Setup assistant** – choose the plant that stays on its gateway, connection
+   *Network (TCP)*, address and port of the adapter, then *Read gateway*. Compare
+   the number of modules with your plant.
+6. ***Keep using*** – Pharos now asks the gateway in place of the controller. The
+   values appear within a minute in daylight.
+7. **Assignment** – the gateway knows serial numbers only. Take label and position
+   of each module from the documents or the app of the previous controller.
+
+Way back: stop Pharos, remove the separate power supply, then connect plus, minus, A
+and B to the controller again. Never let both
+ask at the same time. While the controller is disconnected, its maker's app gets no
+new values. The stick can take over later, see above.
+
 ## Coming from Pharos 1.x
 
 The package carries plant, network identity, short ids and history over on
