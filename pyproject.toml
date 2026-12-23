@@ -7,7 +7,7 @@ name = "pharos"
 version = "2.0.0a8"
 description = "Local control for module-level PV optimizers with a USB radio stick"
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "PolyForm-Noncommercial-1.0.0, with an additional permission, see LICENSE"}
 requires-python = ">=3.11"
 dependencies = ["pyserial"]
 
