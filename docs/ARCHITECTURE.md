@@ -80,6 +80,7 @@ modules, identity, `set_power`, `ask`.
 | `plant.json` | name, inverter inputs, strings, modules with label and serial number |
 | `network.json` | network identity, short ids, state of the coordinator, and whether the plant runs on the stick or on its gateway. Contains the network key; mode 0600 |
 | `settings.json` | settings changed in the web interface |
+| `signal_loss.json` | what every module reported to do when the network disappears |
 | `versions.json` | version text of every module, so that current and power are right immediately after a restart |
 | `energy.json` | energy counters |
 | `history.sqlite` | minute values per module |
@@ -93,5 +94,8 @@ modules, identity, `set_power`, `ask`.
 - Every API call that switches, changes the network or deletes something
   answers `409` with `needs_confirm` unless the request carries
   `"confirm": true` (`app/service.py`, `need_confirm`).
+- What the modules do without a network (rapid shutdown on AC loss) is only read
+  until the user chooses it. Then it is written to modules of the inventory that
+  are awake and differ, at most four times in a row (`plant/loss.py`).
 - The stick firmware sends nothing that the host has not scheduled, and nothing
   at all until the host enables sending after each start.

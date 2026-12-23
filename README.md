@@ -22,12 +22,13 @@
 
 - **Read**: power, voltages, current and temperature of every module, day
   curves, energy, a map of the radio network and diagnostics.
-- **Control**: switch the module outputs off and on, always with confirmation.
+- **Control**: switch the module outputs off and on, and choose whether the
+  modules switch off by themselves on AC loss; always with confirmation.
 - **Set up**: an assistant for new plants, for moving a plant from its gateway to
   the stick, and for plants that stay on their gateway.
 - **Integrate**: a JSON API, for example for Home Assistant.
 
-Pharos does not update the firmware of modules or gateways and does not change
+Pharos does not update the firmware of modules or gateways and changes no other
 module parameters.
 
 ## What you need
@@ -158,6 +159,11 @@ Pharos switches power electronics.
 - Through a gateway Pharos only fetches values; it tells the gateway to switch
   only when you ask for it. An "off" given through Pharos is repeated every
   five minutes so that it survives a restart of the gateway.
+- Rapid shutdown on AC loss is a setting inside the modules. Pharos leaves it as
+  it is until you choose otherwise. When it is disabled, the lines from the roof
+  carry high DC voltage even during a power failure, and unplugging the stick or
+  the gateway switches nothing off. Whether that is allowed depends on where you
+  live and on your installation.
 - Pharos is not a certified rapid-shutdown device and does not replace one.
 
 ## Development
@@ -190,6 +196,7 @@ tried on a real plant with this version, and what only in tests:
 | Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
 | Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
 | Switching the module outputs off and on, over the stick and through the gateway | yes |
+| Enabling and disabling rapid shutdown on AC loss | not yet; the answers of real modules are used in the tests |
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
