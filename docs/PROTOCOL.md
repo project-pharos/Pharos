@@ -126,6 +126,20 @@ check value over the key, so the module can tell whether it holds the right
 key. Pharos only ever accepts; it never sends a refusal. The byte behind the
 status is not looked at by modules; Pharos sends 0 there.
 
+Observed on a plant with 22 modules: without beacons the modules stop reporting
+within a minute. When the stick took over a running network, all of them kept
+their addresses and went on reporting. When it started to send after seven
+minutes without any network, the first module joined after 20 seconds and all 22
+reported after two minutes. No search was needed.
+
+Every node hands out the seats below it by itself; the coordinator only decides
+about its direct children. A network that forms anew can therefore leave a module
+without a seat when the branches it can reach are full. The gateway of that plant
+reached only two or three modules directly. After it had been silent and formed
+its network again, two of the 22 modules found no seat within 20 minutes, in a
+second try three within seven minutes. When the stick took over, it had those
+three back in 75 seconds.
+
 ### Data packets
 
 ```

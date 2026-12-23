@@ -14,7 +14,8 @@ versioning.
 ### Changed
 - Tried in daylight on a plant with 22 modules: measurements over the gateway and
   over the stick, handing the network from one to the other with the modules
-  awake, and switching the module outputs off and on both ways. The table in the
+  awake, switching the module outputs off and on both ways, and the return of all
+  modules to the stick after seven minutes without any network. The table in the
   readme is updated.
 - Plant on its gateway: 16 entries are fetched at once instead of 4, which
   catches up faster and leaves room for larger plants.

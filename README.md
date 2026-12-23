@@ -173,6 +173,8 @@ tried on a real plant with this version, and what only in tests:
 | Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
 | Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
 | Switching the module outputs off and on, over the stick and through the gateway | yes |
+| Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
+| Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |

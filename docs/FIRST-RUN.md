@@ -53,6 +53,11 @@ or its module list. Searching for new modules and a new network identity need
 the stick. To move to the stick later, choose *Move to the radio stick* in the
 assistant.
 
+After a gateway was without power or silent, the modules form the network anew.
+A module that finds no free place in it delivers no data; on the plant tried, that
+lasted longer than 20 minutes for some modules. If that keeps happening, the stick
+as coordinator may do better where it hears more modules directly.
+
 ## Coming from Pharos 1.x
 
 The package carries plant, network identity, short ids and history over on
