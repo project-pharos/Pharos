@@ -1,6 +1,6 @@
 # Pharos-Funkstick (nRF52840)
 
-Der eigene Quelltext steht unter der [Lizenz von Pharos](../../LICENSE); eingebundene TinyUSB-, Nordic-nrfx- und
+Der eigene Quelltext steht unter [GPL-3.0](LICENSE); eingebundene TinyUSB-, Nordic-nrfx- und
 Arm-CMSIS-Komponenten behalten MIT, BSD-3-Clause bzw. Apache-2.0. Versionen,
 Revisionen und vollständige Hinweise: [Drittanbieter](../../THIRD_PARTY_NOTICES.md).
 

@@ -167,5 +167,7 @@ permission for your own plant:
 - **Not allowed without our consent:** selling Pharos or devices that contain it,
   and installing or operating it for others in return for payment.
 
-The text in [LICENSE](LICENSE) is what counts; it also covers the stick firmware.
-Parts of others in it are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The text in [LICENSE](LICENSE) is what counts. It also covers the firmware of the
+Sonoff stick; the firmware of the Makerdiary stick is
+[GPL-3.0](firmware/pharos-radio/LICENSE). Parts of others in both are listed in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
