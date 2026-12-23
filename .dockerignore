@@ -1,0 +1,9 @@
+# Only what the image needs
+*
+!LICENSE
+!LICENSES
+!THIRD_PARTY_NOTICES.md
+!firmware
+!src/pharos
+!webui
+**/__pycache__

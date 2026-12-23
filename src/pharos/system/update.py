@@ -9,6 +9,8 @@ import time
 import urllib.error
 import urllib.request
 
+from . import in_container
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REPO = os.environ.get("PHAROS_UPDATE_REPO") or "project-pharos/Pharos"
 DIR = CONFIG_FILE = STATUS_FILE = REQUEST_FILE = ""
@@ -232,7 +234,7 @@ def status():
 
 
 def overview(do_check=True):
-    out = {"config": load_config(), "status": status()}
+    out = {"config": load_config(), "status": status(), "container": in_container()}
     if do_check and load_config()["channel"] != "off":
         out["check"] = check(force=False)
     else:
@@ -242,6 +244,8 @@ def overview(do_check=True):
 
 
 def apply(tag=None, timeout=8):
+    if in_container():
+        return {"ok": False, "error": "container", "detail": "a container is updated by pulling the new image"}
     cfg = load_config()
     if cfg["channel"] == "off":
         return {"ok": False, "error": "channel_off"}

@@ -167,7 +167,7 @@
     const cfg = d.config || {}, chk = d.check || {}, st = d.status || {};
     const ch = $("#sys-sw-ch"), au = $("#sys-sw-auto");
     if (ch && document.activeElement !== ch) ch.value = cfg.channel || "stable";
-    if (au) au.checked = !!cfg.auto;
+    if (au) { au.checked = !!cfg.auto && !d.container; au.disabled = !!d.container; }
     const cur = st.current || chk.current || "–";
     let rows = "<dl class=\"kv\"><div><dt>" + e(window.t("sw.current")) + "</dt><dd>" + e(cur) + "</dd></div>";
     if (chk.latest) rows += "<div><dt>" + e(window.t("sw.latest")) + "</dt><dd>" + e(chk.latest) +
@@ -189,6 +189,8 @@
         : chk.error === "auth" ? window.t("sw.err_auth")
         : chk.error === "network" ? window.t("sw.err_network") : (chk.detail || window.t("err.unknown"));
       act = P.notice("warn", e(msg));
+    } else if (chk.available && d.container) {
+      act = P.notice("info", e(window.t("sw.container")) + '<br><code>docker compose pull &amp;&amp; docker compose up -d</code>');
     } else if (chk.available) {
       const busyNow = ["starting", "downloading", "verifying", "installing"].indexOf(st.state) >= 0;
       act = '<button type="button" class="btn" id="sys-sw-apply"' + (busyNow ? " disabled" : "") + ">" + P.icon("refresh") + "<span>" + e(window.t("sw.update")) + "</span></button>";

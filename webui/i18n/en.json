@@ -323,6 +323,7 @@
   "sw.check": "Check now",
   "sw.confirm_t": "Update now?",
   "sw.confirm_warn": "Pharos downloads the verified package and installs it. The service restarts briefly; the plant is interrupted for a few seconds.",
+  "sw.container": "Pharos runs in a container. Fetch the new version on the host, in the folder of compose.yaml:",
   "sw.current": "Installed",
   "sw.err_auth": "GitHub access denied – token missing or invalid.",
   "sw.err_network": "GitHub unreachable (no internet?).",

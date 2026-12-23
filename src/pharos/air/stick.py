@@ -3,11 +3,15 @@ import glob
 import hashlib
 import json
 import os
+import stat
 import struct
 import time
 
+from ..system import in_container
+
 SYS_USB = "/sys/bus/usb/devices"
 SYS_BLOCK = "/sys/block"
+SYS_TTY = "/sys/class/tty"
 DEV = "/dev"
 
 PHAROS_ID = ("1209", "7154")
@@ -124,10 +128,32 @@ def _usb_devices(sys_usb=SYS_USB):
             yield d, vid, pid
 
 
+def _number(path):
+    """Device number of a character device as the kernel writes it, ``major:minor``."""
+    try:
+        info = os.stat(path)
+    except OSError:
+        return None
+    return "%d:%d" % (os.major(info.st_rdev), os.minor(info.st_rdev)) if stat.S_ISCHR(info.st_mode) else None
+
+
+def _node(name):
+    """The device file of a serial port.
+
+    A container sees the names of the host in /sys but can have the port under another name, and another port
+    under this one.  The device number is the same on both sides.
+    """
+    path = os.path.join(DEV, name)
+    number = _read(os.path.join(SYS_TTY, name, "dev"))
+    if not number or _number(path) == number:
+        return path
+    return next((other for other in sorted(glob.glob(os.path.join(DEV, "*"))) if _number(other) == number), path)
+
+
 def _tty_of(usbdev):
     for pat in (("*", "tty", "tty*"), ("*", "ttyUSB*")):
         for t in sorted(glob.glob(os.path.join(usbdev, *pat))):
-            return os.path.join(DEV, os.path.basename(t))
+            return _node(os.path.basename(t))
     return None
 
 
@@ -278,6 +304,9 @@ def flash(path=None, progress=None, timeout_bootloader=20.0, timeout_app=25.0, f
     st = finder()
     if st["state"] == "none":
         raise StickError("kein Funkstick gefunden")
+    if in_container():                             # the drive of the bootloader appears on the host only
+        raise StickError("Dieser Stick laesst sich nicht aus dem Container flashen: am Host in den Bootloader "
+                         "bringen und %s auf das Laufwerk UF2BOOT kopieren" % os.path.basename(man["path"]))
     if st["state"] == "foreign":
         raise StickError("Stick hat fremde Firmware: Knopf gedrueckt halten, Stick einstecken, dann erneut flashen")
     if st["state"] == "pharos":
