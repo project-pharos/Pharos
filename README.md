@@ -132,7 +132,7 @@ cd src && python3 -m pharos serve --demo --data /tmp/pharos-demo --host 127.0.0.
 
 ## Status
 
-Version 2.0 is a pre-release. See the [changelog](CHANGELOG.md). What has been
+Version 2.0 is a beta. See the [changelog](CHANGELOG.md). What has been
 tried on a real plant with this version, and what only in tests:
 
 | | Real plant |

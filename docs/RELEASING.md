@@ -15,7 +15,8 @@ The same version is written in two ways:
 
 | Kind | In the code | In the changelog and, with `v` in front, as the tag |
 |------|-------------|------------------------------------------------------|
-| Pre-release | `2.0.0a9` | `2.0.0-alpha.9` |
+| Alpha | `2.0.0a9` | `2.0.0-alpha.9` |
+| Beta | `2.0.0b2` | `2.0.0-beta.2` |
 | Release | `2.0.0` | `2.0.0` |
 
 A tag with a `-` becomes a pre-release on GitHub. A tag without one is offered
@@ -40,8 +41,8 @@ container moves in both cases.
    stays as it is.
 
    ```bash
-   CODE=2.0.0a9
-   NAME=2.0.0-alpha.9
+   CODE=2.0.0b2
+   NAME=2.0.0-beta.2
 
    sed -i "s/^__version__ = .*/__version__ = \"$CODE\"/" src/pharos/__init__.py
    sed -i "s/^version = .*/version = \"$CODE\"/" pyproject.toml
@@ -76,8 +77,8 @@ container moves in both cases.
    [releases page](https://github.com/project-pharos/Pharos/releases).
 
 6. **Raspberry Pi image.** On GitHub: *Actions* → *Pi image* → *Run workflow*,
-   and enter the tag, for example `v2.0.0-alpha.9`. This can take a few hours;
-   the image is then added to the release.
+   and enter the tag, for example `v2.0.0-beta.2`. The image is built from that
+   tag and added to the release, which takes about half an hour, sometimes longer.
 
 ## Only for the first container image
 
