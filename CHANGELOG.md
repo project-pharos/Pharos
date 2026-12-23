@@ -8,6 +8,9 @@ versioning.
 ### Licence
 - Our own sources of the Makerdiary stick firmware are GPL-3.0 again. Its USB ID is
   to be registered at pid.codes, which takes open-source projects only.
+### Added
+- The container image is also built from every state of `master`, as `:edge`.
+  `PHAROS_VERSION` in `.env` chooses the version for `compose.yaml`.
 
 ## [2.0.0-beta.1]
 ### Licence
