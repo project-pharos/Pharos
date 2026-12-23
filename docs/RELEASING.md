@@ -85,6 +85,8 @@ If step 5 answers `denied` or `unauthorized`, the package is still private. On
 GitHub open the organization → *Packages* → `pharos` → *Package settings* →
 *Change visibility* → *Public*.
 
+Then remove the note "There is no ready-made image yet" from the readme.
+
 ## If something goes wrong
 
 - **A job failed for an outside reason** (network, registry): open the run and
