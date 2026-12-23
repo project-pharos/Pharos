@@ -213,3 +213,18 @@ def test_a_lost_version_answer_is_asked_for_again_soon(tmp_path, monkeypatch):
     service._ask_versions()
     assert len(asked) == 8                                 # known now
     service.history.close()
+
+
+def test_a_network_created_during_a_scan_keeps_its_channel(tmp_path):
+    from pharos.air.driver import Driver
+    plant = Plant(tmp_path)
+    driver = Driver(plant.c, "nowhere", opener=lambda name: None)
+
+    def set_up(_seconds):                                        # somebody goes on with the assistant meanwhile
+        if plant.c.identity is None:
+            plant.service.new_identity({"channel": 15, "confirm": True})
+        else:
+            assert plant.c.switch(True, confirm=True) == (False, "stick_not_ready")
+    driver._stop.wait = set_up
+    driver.scan(channels=(11, 25, 26))
+    assert plant.c.channel == plant.c.identity.channel == 15 and driver.scan_state["state"] == "done"

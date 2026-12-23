@@ -4,7 +4,8 @@ Bindet den Stick über **LAN (auch PoE) oder WLAN** an Pharos an. Der Funkchip i
 ([`pharos-radio-efr32mg24`](../pharos-radio-efr32mg24/README.md)); der ESP32 reicht nur dessen Bytes weiter.
 
 **Stand 0.1.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
-Dateien, Rückkehr nach einer abstürzenden Version, Empfang und Senden (Antwortzeit im Mittel 8 ms). **Noch nicht erprobt:**
+Dateien, Rückkehr nach einer abstürzenden Version, Empfang und Senden (Antwortzeit im Mittel 8 ms), ein neues Modul am
+Labornetzteil. **Noch nicht erprobt:**
 WLAN, Einrichtungs-WLAN, PoE, Betrieb an einer Anlage.
 
 ## Erste Installation (einmalig über USB)
@@ -38,7 +39,8 @@ Zurück: `esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0 dongle-max-ori
 **Taste:** kurz drücken öffnet das Einrichtungs-WLAN für 10 Minuten (Passwort: der Zugangscode). 10 Sekunden halten
 löscht alle Einstellungen.
 
-LAN ist die bessere Wahl. WLAN teilt sich das Funkband mit den Modulen, darum schaltet der Stick es ab, solange er über
+LAN ist die bessere Wahl. Ein Modul schaltet seinen Ausgang nach rund 10 Sekunden ohne Funknetz selbst ab; fällt die
+Verbindung zum Stick aus oder wird er aktualisiert, liefert die Anlage so lange nichts. WLAN teilt sich das Funkband mit den Modulen, darum schaltet der Stick es ab, solange er über
 LAN verbunden ist.
 
 ## Updates

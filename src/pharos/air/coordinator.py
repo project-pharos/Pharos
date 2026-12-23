@@ -214,7 +214,7 @@ class Coordinator:
             return False, "needs_confirm"
         if not (self.identity and self.identity.complete):
             return False, "no_network"
-        if not self.clock.running:
+        if not self.clock.running or self.channel != self.identity.channel:      # a scan is still on other channels
             return False, "stick_not_ready"
         if takeover:
             if not self.other_recent():

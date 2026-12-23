@@ -12,9 +12,12 @@ versioning.
 - The Sonoff Dongle Max can hang on the network (Ethernet, PoE or Wi-Fi) with a firmware
   of our own for its ESP32: setup page, access code, and updates that come with Pharos.
   Tried over Ethernet: access, updates of both chips, the way back after a faulty
-  version, receiving and sending. Not yet tried: Wi-Fi, PoE and a plant.
+  version, and a new module on a bench supply: search, values, switching off and on,
+  the return after an outage. Not yet tried: Wi-Fi, PoE and a plant.
 - Description of the move from the previous controller over an RS485 network adapter.
 ### Fixed
+- A network created while the channels were still being scanned ended up on the channel
+  the stick had before. Sending can now only be switched on after the scan.
 - After letting a gateway run its network again, the assistant says to disconnect it from
   power for a moment. An older gateway (G8.59) sent empty beacons until then.
 - A gateway behind an RS485 network adapter was sometimes not found, because the
