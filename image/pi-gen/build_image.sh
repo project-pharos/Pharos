@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baut das fertige Raspberry-Pi-Image von Pharos: Raspberry Pi OS Lite (64 Bit) + Pharos-.deb, mit pi-gen
 # (offizielles Bauwerkzeug von Raspberry Pi, im Docker-Container). Laeuft in GitHub Actions
-# (.github/workflows/release.yml); geht auch auf jedem Linux mit Docker (ARM-Emulation richtet pi-gen im
+# (.github/workflows/image.yml); geht auch auf jedem Linux mit Docker (ARM-Emulation richtet pi-gen im
 # privilegierten Container selbst ein).
 #
 #   image/pi-gen/build_image.sh <pharos_X_all.deb> [AUSGABEORDNER]     -> pharos_<version>_rpi-arm64.img.xz

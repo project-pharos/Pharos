@@ -17,6 +17,8 @@ versioning.
 ### Changed
 - The serial port of a stick is recognised by its device number, so it is also
   found when a container has it under another name than the host.
+- The Raspberry Pi image is built from the tag of its release instead of the
+  current `master`.
 - In a container Pharos does not install updates itself but says how to fetch
   the new image, and it does not send a Makerdiary stick into its bootloader,
   whose drive only the host can see.

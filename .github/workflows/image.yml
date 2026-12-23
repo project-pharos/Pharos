@@ -3,9 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach the image to"
+        description: "Release tag to build the image from and attach it to"
         required: true
-        default: "v2.0.0-alpha.1"
 
 permissions:
   contents: write
@@ -16,6 +15,8 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}      # the state that was released, not what master has become since
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
