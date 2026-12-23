@@ -155,9 +155,35 @@ kind(2)=7 spare(2) sender(2) opcode(2) size(1) seq(1) quality(1) tail(1) body
 | `0x14` | measurement report |
 | `0x15` | search confirmation |
 
-The only text command Pharos addresses to a module is `Version`. The answer
-tells the hardware generation, which is needed for the current scale (see
-below).
+Pharos addresses two text commands to modules. `Version` tells the hardware
+generation, which is needed for the current scale (see below). `Smrt` reads or
+changes what a module does when the network disappears.
+
+### Behaviour without a network (`wire/loss.py`)
+
+A module that hears no coordinator any more either switches its output off or
+stays on. It keeps this setting itself. Asked with `Smrt` it answers with 16
+fields separated by spaces:
+
+```
+!Smrt 0000 0000 0000 0000 0000 0000 0000 0000 0000 S 01 0000 0000 0000 00
+```
+
+| Field (from 0) | Meaning |
+|----------------|---------|
+| 10 | `S`: the settings are saved, `N`: not (yet) |
+| 11 | `00`: switches off without a network, `01`: stays on |
+
+The other fields are different settings, which Pharos neither uses nor changes.
+`Smrt_........S0001....` sets the value to 1, `Smrt_........S0000....` to 0; a
+dot leaves the value at its place alone.
+
+The answers and a command `Smrt_........S0001...0000` were recorded on a plant
+with 22 modules while its previous controller ran it. That the modules then
+behave this way when the network is gone follows from the name the previous
+controller gave the setting; Pharos has not measured it. After the command many
+modules went on answering `N`, for reasons unknown. Pharos therefore repeats a
+change only a few times, at growing intervals.
 
 ### Measurement report (`wire/measure.py`)
 

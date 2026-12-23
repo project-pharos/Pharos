@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Added
+- Rapid shutdown on AC loss can be chosen under *Settings → Modules*: determined
+  by the system, enabled or disabled. A table shows what every module reports.
+  Without a choice Pharos only reads the setting and changes nothing.
 
 ## [0.0.1-beta.1]
 First official release. The numbering starts anew here; the entries below with

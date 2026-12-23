@@ -686,7 +686,7 @@
     if (!rows.length) return '<p class="muted">' + e(window.t("set.view_empty")) + "</p>";
     const numeric = cols.map(c => rows.every(r => r[c.key] === undefined || r[c.key] === null || r[c.key] === "" || P.fmt.isNum(r[c.key])));
     return '<div class="table-wrap"><table class="tbl"><thead><tr>' + cols.map((c, i) => '<th scope="col"' + (numeric[i] && i ? ' class="num"' : "") + ">" + e(L(c.label) || c.key) + (c.help ? P.tip(L(c.help), L(c.label)) : "") + "</th>").join("") + "</tr></thead><tbody>" +
-      rows.map(r => "<tr>" + cols.map((c, i) => "<td" + (numeric[i] && i ? ' class="num"' : "") + ">" + e(r[c.key] === undefined || r[c.key] === null || r[c.key] === "" ? "–" : (typeof r[c.key] === "object" ? JSON.stringify(r[c.key]) : r[c.key])) + "</td>").join("") + "</tr>").join("") +
+      rows.map(r => "<tr>" + cols.map((c, i) => "<td" + (numeric[i] && i ? ' class="num"' : "") + ">" + e(c.values && c.values[r[c.key]] ? L(c.values[r[c.key]]) : r[c.key] === undefined || r[c.key] === null || r[c.key] === "" ? "–" : (typeof r[c.key] === "object" ? JSON.stringify(r[c.key]) : r[c.key])) + "</td>").join("") + "</tr>").join("") +
       "</tbody></table></div>";
   }
   async function loadView(det) {

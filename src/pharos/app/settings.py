@@ -2,7 +2,7 @@
 
 The page is built from a description file (``webui/registry/settings.json``): which settings exist,
 how they are labelled and which request changes them.  This module holds the other half: reading the
-current values and applying changes.  Everything here concerns the computer Pharos runs on.
+current values and applying changes.  Nearly everything here concerns the computer Pharos runs on.
 """
 import ipaddress
 import json
@@ -27,7 +27,7 @@ def load(webui_dir):
         return {"schema": 1, "languages": ["de", "en"], "groups": [], "settings": [], "actions": [], "views": []}
 
 
-def values(registry):
+def values(registry, service):
     clock, net = None, None
     out = {}
     for setting in registry.get("settings", []):
@@ -35,6 +35,8 @@ def values(registry):
         if target in _TIME:
             clock = clock or network.time_status()
             out[setting["id"]] = clock.get("timezone") if target == "timezone" else ("1" if clock.get("ntp") else "0")
+        elif target == "signal_loss":
+            out[setting["id"]] = service.loss.mode
         else:
             net = net if net is not None else network.settings_values()
             value = net.get(target)
@@ -71,7 +73,7 @@ def check(setting, value):
     return True, text
 
 
-def apply(registry, wanted, confirmed=()):
+def apply(registry, wanted, confirmed=(), service=None):
     """Change settings.  Network changes take effect together and are undone unless confirmed in time."""
     known = {setting["id"]: setting for setting in registry.get("settings", [])}
     errors, cleaned, unconfirmed = {}, [], []
@@ -95,6 +97,8 @@ def apply(registry, wanted, confirmed=()):
         try:
             if target in network.NET_TARGETS:
                 network.stage_network(target, value)
+            elif target == "signal_loss":
+                service.set_loss_mode(value)
             elif target == "hostname":
                 network.set_hostname(value)
             elif target == "ssh":
@@ -147,7 +151,13 @@ def device_status(service):
         "last_data": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(max(stamps))) if stamps else ""}]}
 
 
-VIEWS = {"system_device_status": device_status, "wifi_status": lambda service: network.wifi_status()}
+def loss_status(service):
+    return {"rows": [dict(row, seen=time.strftime("%Y-%m-%d %H:%M", time.localtime(row["seen"])) if row["seen"]
+                          else "") for row in service.loss_table()]}
+
+
+VIEWS = {"system_device_status": device_status, "modules_signal_loss": loss_status,
+         "wifi_status": lambda service: network.wifi_status()}
 
 
 # --------------------------------------------------------------------------------------- actions
