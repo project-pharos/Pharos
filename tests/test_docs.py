@@ -1,10 +1,14 @@
 """The documentation points at files that exist, and the firmware images come with their notices."""
+import hashlib
 import json
 import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {".git", "dist", "node_modules", ".pytest_cache", "__pycache__", ".claude"}
+
+# PolyForm Noncommercial License 1.0.0 as published by the PolyForm Project
+POLYFORM_NONCOMMERCIAL = "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5"
 
 
 def documents():
@@ -42,9 +46,11 @@ def test_every_shipped_firmware_image_has_its_notices():
 
 
 def test_the_licence_text_is_complete():
-    text = " ".join(open(os.path.join(ROOT, "LICENSE"), encoding="utf-8").read().split())
-    assert text.startswith("MIT License") and "IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE" in text
-    assert text.endswith("OTHER DEALINGS IN THE SOFTWARE.")
+    text = open(os.path.join(ROOT, "LICENSE"), encoding="utf-8").read()
+    own, standard = text.split("\n---\n\n")
+    assert own.startswith("Required Notice: Copyright") and "# Additional permission: your own plant" in own
+    # the standard text may only carry its name while it is unchanged
+    assert hashlib.sha256(standard.encode("utf-8")).hexdigest() == POLYFORM_NONCOMMERCIAL
 
 
 def test_examples_of_sticker_codes_are_right():

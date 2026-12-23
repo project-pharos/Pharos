@@ -2,7 +2,7 @@
 
 ## Lizenz und Herkunft
 
-Der eigene Anwendungsquelltext steht unter GPL-3.0. Der Build bindet RF-Treiber,
+Der eigene Anwendungsquelltext steht unter der [Lizenz von Pharos](../../LICENSE). Der Build bindet RF-Treiber,
 NoRTOS und DriverLib aus TI SimpleLink Low Power F2 SDK 8.33.00.16 ein (festgehaltene
 Revision `3615ad5d3f4f271258d18a2f5ce1785064ff9a58`). Die verwendeten TI-Dateien
 tragen BSD-3-Clause-Hinweise. Diese bleiben auch bei Weitergabe des fertigen

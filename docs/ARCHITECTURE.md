@@ -23,7 +23,7 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 | `pharos.system` | Network, Wi-Fi and time of the computer; self-update |
 | `pharos.app` | The service, its HTTP API, settings, import from Pharos 1.x, program entry |
 | `webui` | The web interface (plain HTML, CSS and JavaScript, no build step) |
-| `firmware` | Firmware of the radio sticks (GPL-3.0) |
+| `firmware` | Firmware of the radio sticks |
 
 [PROTOCOL.md](PROTOCOL.md) describes the wireless and serial interfaces.
 `pharos.wire`, `pharos.air` and `pharos.wired` implement them.
@@ -51,9 +51,9 @@ claim a formal clean-room development process.
 
 The terms are in [LICENSE](../LICENSE) and
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Pharos 1.x is under
-GPL-3.0; its copyright holder has licensed the parts retained in 2.0 under the
-MIT licence of this repository. The firmware of the radio sticks stays under
-GPL-3.0. Third-party components remain under their own licences.
+GPL-3.0; its copyright holder has licensed the parts retained in 2.0, the
+firmware of the radio sticks included, under the licence of this repository.
+Third-party components remain under their own licences.
 
 ## Threads
 
