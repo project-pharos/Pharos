@@ -6,6 +6,7 @@ import binascii
 import hashlib
 import os
 import struct
+import sys
 import time
 import types
 
@@ -161,7 +162,6 @@ def port_class(chip):
 @pytest.fixture(params=[DonglePlus, DongleMax], ids=lambda kind: kind.board)
 def plugged_in(request, tmp_path, monkeypatch):
     """A stick on ttyUSB0 and a Pharos that has not been set up."""
-    import serial
     chip = request.param()
     device = tmp_path / "usb" / "1-1"
     (device / "1-1:1.0" / "ttyUSB0").mkdir(parents=True)
@@ -171,7 +171,9 @@ def plugged_in(request, tmp_path, monkeypatch):
     monkeypatch.setattr(stick, "DEV", str(tmp_path / "dev"))
     monkeypatch.setattr(stick, "SYS_TTY", str(tmp_path / "tty"))
     monkeypatch.setattr(stick, "_usb_devices", lambda sys_usb=None: [(str(device), "10c4", "ea60")])
-    monkeypatch.setattr(serial, "Serial", port_class(chip))
+    pyserial = types.ModuleType("serial")                  # the tests run without the real one
+    pyserial.Serial, pyserial.SerialException = port_class(chip), type("SerialException", (OSError,), {})
+    monkeypatch.setitem(sys.modules, "serial", pyserial)
 
     def pause(seconds):
         chip.time += seconds
