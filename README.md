@@ -6,7 +6,7 @@
 
 <p align="center">
   Read and control module-level PV optimizers on their 2.4 GHz radio network,
-  locally, with a Raspberry Pi and a USB radio stick or the gateway you already have.
+  locally, with a Raspberry Pi and a radio stick or the gateway you already have.
   No cloud, no separate controller.
 </p>
 
@@ -35,10 +35,15 @@ module parameters.
 - Raspberry Pi 3, 4, 5 or Zero 2 W (64 bit), or any Debian-based Linux with
   Python 3.11 or newer, or any Linux with Docker
 - One of:
-  - a USB radio stick: Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P;
-    not the "-E" variant), Sonoff Dongle Max (Dongle-M, EFR32MG24; new, connected
-    by USB) or a Makerdiary nRF52840 MDK USB Dongle. The assistant writes the
-    bundled stick firmware.
+  - a radio stick. The assistant writes the bundled firmware:
+    - Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P; not the "-E"
+      variant), by USB
+    - Makerdiary nRF52840 MDK USB Dongle, by USB
+    - Sonoff Dongle Max (Dongle-M, EFR32MG24; new), by USB or over the network:
+      Ethernet, also with PoE, or Wi-Fi. For the network the stick needs the
+      [Pharos link firmware](firmware/pharos-link-esp32/README.md), installed once
+      by USB with `esptool`. Prefer Ethernet: the modules switch off by themselves
+      when the radio network is gone for about ten seconds.
   - the gateway the plant already has, connected by RS485 (USB adapter, built-in
     port or a network adapter for that line).
 - To move a plant from its gateway to the stick you need both once.
@@ -194,7 +199,7 @@ tried on a real plant with this version, and what only in tests:
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
-| Sonoff Dongle Max as the radio stick | not yet, only on the bench: receiving, sending in the right slot, writing the firmware |
+| Sonoff Dongle Max as the radio stick | only for five minutes by USB, from a desk: six of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |
 
