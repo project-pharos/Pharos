@@ -28,3 +28,13 @@ jobs:
           docker run -d --name pharos --cap-drop ALL --health-interval 2s ghcr.io/project-pharos/pharos:latest serve --demo
           timeout 60 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" pharos)" = healthy ]; do sleep 1; done' \
             || { docker logs pharos; exit 1; }
+  edge:
+    needs: [test, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    concurrency:                       # after two quick merges the newer one has to win
+      group: container-edge
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/container.yml
