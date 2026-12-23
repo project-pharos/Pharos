@@ -87,7 +87,7 @@ The stick has to be sending, or the gateway has to answer (`not_sending` otherwi
 | `/api/setup/gateway/read` | `device` or `host`, `port` | read identity and module list from a gateway |
 | `/api/setup/gateway/adopt` | `address`, `confirm` | the stick shall continue the network read before |
 | `/api/setup/gateway/use` | `address`, `confirm` | keep the plant on that gateway and work through it |
-| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`) |
+| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`); afterwards disconnect the gateway from power for some seconds, older ones send empty beacons otherwise |
 | `/api/setup/search/start` | `seconds`, `everything_in_range`, `confirm` | open the network for modules without one |
 | `/api/setup/search/stop` | | close it again |
 | `/api/setup/modules/forget` | `serial`, `confirm` | remove a module that has no label |

@@ -475,7 +475,7 @@
   "wiz.gq_hint": "Without unplugging: Pharos can tell the previous gateway over the RS485 line to stop sending. Choose “Prepare takeover” first.",
   "wiz.gq_undo": "Let the gateway send again",
   "wiz.gq_undo_confirm": "The previous gateway then runs the radio network itself again. The radio stick stops sending as soon as it hears it.",
-  "wiz.gq_undone": "The previous gateway sends again.",
+  "wiz.gq_undone": "The previous gateway sends again. Now disconnect the gateway from power for about 10 seconds: older gateways otherwise send empty signals, and the modules do not report.",
   "wiz.gw_addr": "Address",
   "wiz.gw_check1": "Is the gateway powered (is the LED on)?",
   "wiz.gw_check2": "Is the USB-to-RS485 adapter plugged into the Raspberry Pi and are wires A and B connected correctly?",

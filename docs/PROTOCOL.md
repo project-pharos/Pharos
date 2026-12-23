@@ -270,6 +270,11 @@ word back with that bit set or cleared (`0x0C` → `0x0D`) stops the gateway's
 network or starts it again. Pharos uses it, after a confirmation, to hand a
 plant to the stick without unplugging the gateway.
 
+A gateway with `G8.59` that was started again this way kept the timing of its
+beacons but filled them with zeros (100 bytes, valid check sum), and no module
+reported to it. Its configuration was unchanged. After it had been without power
+for some seconds its beacons were complete again.
+
 ### Running a plant through the gateway (`wired/session.py`)
 
 A gateway runs the radio network by itself. The host fetches what the gateway

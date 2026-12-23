@@ -3,7 +3,9 @@
 Bindet den Stick über **LAN (auch PoE) oder WLAN** an Pharos an. Der Funkchip im Stick behält seine eigene Firmware
 ([`pharos-radio-efr32mg24`](../pharos-radio-efr32mg24/README.md)); der ESP32 reicht nur dessen Bytes weiter.
 
-**Stand 0.1.0: übersetzt und gegen einen nachgebildeten Stick geprüft, noch nicht auf echter Hardware erprobt.**
+**Stand 0.1.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
+Dateien, Rückkehr nach einer abstürzenden Version, Empfang und Senden (Antwortzeit im Mittel 8 ms). **Noch nicht erprobt:**
+WLAN, Einrichtungs-WLAN, PoE, Betrieb an einer Anlage.
 
 ## Erste Installation (einmalig über USB)
 

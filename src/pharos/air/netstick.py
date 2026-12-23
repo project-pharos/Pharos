@@ -195,9 +195,12 @@ class Remote:
         """A request that changes something, signed with the access code."""
         nonce = str(self._ask("GET", "/api/nonce")[1].get("nonce"))
         digest = hashlib.sha256(body).hexdigest()
-        status, reply = self._ask("POST", path, body, {
-            "X-Nonce": nonce, "X-Digest": digest, "X-Answer": answer(self.code, "\n".join((nonce, path, digest))),
-            "Content-Type": "application/octet-stream"}, timeout)
+        try:
+            status, reply = self._ask("POST", path, body, {
+                "X-Nonce": nonce, "X-Digest": digest, "X-Answer": answer(self.code, "\n".join((nonce, path, digest))),
+                "Content-Type": "application/octet-stream"}, timeout)
+        except ConnectionError as reason:              # it hangs up in the middle of a body it does not want
+            raise stick.StickError("Der Stick hat die Uebertragung abgebrochen (%s)" % reason) from reason
         if status != 200:
             raise stick.StickError("Der Zugangscode des Sticks stimmt nicht" if reply.get("error") == "wrong_code" else
                                    "Der Stick hat abgelehnt: %s" % reply.get("error"))
