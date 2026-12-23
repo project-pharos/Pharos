@@ -98,6 +98,7 @@ POST = {
     "/api/radio/tx": lambda s, b: s.set_sending(b),
     "/api/radio/scan": _scan,
     "/api/radio/flash": _flash,
+    "/api/radio/connection": lambda s, b: _radio(s) and s.choose_stick(b),
     "/api/setup/gateway/read": lambda s, b: _radio(s) and s.read_gateway(b),
     "/api/setup/gateway/adopt": lambda s, b: _radio(s) and s.adopt_gateway(b),
     "/api/setup/gateway/use": lambda s, b: _radio(s) and s.use_gateway(b),

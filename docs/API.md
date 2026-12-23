@@ -78,6 +78,7 @@ The stick has to be sending, or the gateway has to answer (`not_sending` otherwi
 | `/api/inventory/check_id` | `value` | turn a serial number or sticker code into both |
 | `/api/inventory/import` | `xml`, `apply` | read the plant file of a previous controller; stored only with `apply` |
 | `/api/radio/flash` | `confirm` | write the bundled firmware to the stick |
+| `/api/radio/connection` | `host`, `code` | use the stick at that address on the network; an empty `host` means USB |
 | `/api/radio/scan` | | listen on every channel for networks |
 | `/api/radio/tx` | `on`, `confirm`, `takeover` | switch sending; `takeover` waits for another gateway to fall silent |
 | `/api/setup/identity/new` | `channel`, `confirm` | create a network identity |

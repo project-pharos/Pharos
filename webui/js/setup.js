@@ -111,7 +111,10 @@
     h += '<dl class="kv" style="max-width:560px">' + row("gw.state", tk(RADIO_ST, state)) +
       (r.board_name ? row("wiz.stick_type", t("wiz.rs_board", { name: r.board_name, dbm: r.tx_dbm_max })) : "") +
       (r.version ? row("gw.version", r.version) : "") +
-      (r.bundled ? row("wiz.stick_bundled", r.bundled.version) : "") + "</dl>";
+      (r.bundled ? row("wiz.stick_bundled", r.bundled.version) : "") +
+      (r.link ? row("wiz.sn_link", r.link.version + (r.link.bundled && r.link.bundled !== r.link.version ? " → " + r.link.bundled : "")) +
+        row("wiz.sn_way", r.link.ethernet ? t("wiz.sn_lan", { ip: r.link.ethernet }) : t("wiz.sn_wifi", { ip: r.link.wifi, dbm: r.link.rssi })) : "") + "</dl>";
+    if (r.update) h += P.notice("info", e(t("wiz.sn_update")));
     if (r.error && state !== "pharos") h += err(r.error);
     if (r.board && r.board_tested === false) h += P.notice("info", e(t("wiz.rs_untested")));
     if (state === "foreign" && !r.flash_without_button) h += P.notice("info", e(t("wiz.rs_button_hint")));
@@ -120,11 +123,34 @@
       (r.bundled && state !== "none" && state !== "error" ? '<button type="button" class="btn' + (state === "pharos" && !r.update ? " ghost" : "") + '" data-act="radio-flash">' + P.icon("chip", "sm") + "<span>" + e(t(state === "pharos" ? FLASH_KEYS.re : FLASH_KEYS.first)) + "</span></button>" : "") +
       '<button type="button" class="btn ghost" data-act="radio-refresh">' + P.icon("refresh", "sm") + "<span>" + e(t("wiz.rs_refresh")) + "</span></button>" +
       (r.connected ? '<button type="button" class="btn ghost" data-act="radio-scan">' + P.icon("search", "sm") + "<span>" + e(t("wiz.rs_scan")) + "</span></button>" : "") + "</div>" +
-      msgBox("radio") + networksHTML(r.scan);
+      msgBox("radio") + networksHTML(r.scan) + stickWayHTML(r);
     if (state === "none") h += '<details class="adv wiz-sub"><summary>' + e(t("wiz.rs_compat")) + '</summary><ul class="checklist">' +
       (r.compatible || []).map(c => "<li>" + e(c.name + " – " + t("wiz.rs_compat_dbm", { dbm: c.tx_dbm_max }) + ", " + t(c.tested ? "wiz.rs_compat_tested" : "wiz.rs_compat_prepared")) + "</li>").join("") + "</ul></details>";
     return h + nav();
   };
+  function stickWayHTML(r) {
+    if (r.coordinator && (r.coordinator.active || r.coordinator.armed)) return "";
+    const net = W.stickNet == null ? !!r.network : W.stickNet;
+    return '<fieldset class="wiz-prop"><legend>' + e(t("wiz.sn_title")) + "</legend>" +
+      '<div class="field-row"><div class="field"><label for="wz-sn-kind">' + e(t("wiz.conn_mode")) + '</label><select class="select" id="wz-sn-kind"><option value="usb"' + (net ? "" : " selected") + ">USB</option>" +
+      '<option value="net"' + (net ? " selected" : "") + ">" + e(t("wiz.sn_net")) + "</option></select></div>" +
+      '<div class="field" data-sn' + (net ? "" : " hidden") + '><label for="wz-sn-host">' + e(t("wiz.sn_host")) + '</label><input class="input mono" id="wz-sn-host" value="' + e(W.stickHost == null ? r.host || "" : W.stickHost) + '" autocomplete="off" spellcheck="false"></div>' +
+      '<div class="field" data-sn' + (net ? "" : " hidden") + '><label for="wz-sn-code">' + e(t("wiz.sn_code")) + '</label><input class="input" type="password" id="wz-sn-code" autocomplete="off"></div></div>' +
+      '<p class="muted" style="font-size:14px"' + (net ? "" : " hidden") + " data-sn>" + e(t("wiz.sn_hint")) + "</p>" +
+      '<div class="wiz-acts"><button type="button" class="btn ghost" data-act="stick-way">' + e(t("wiz.sn_use")) + "</button></div>" + msgBox("way") + "</fieldset>";
+  }
+  async function stickWay(btn) {
+    W.stickNet = $("#wz-sn-kind").value === "net";
+    W.stickHost = $("#wz-sn-host").value.trim();
+    if (W.stickNet && !W.stickHost) { setMsg("way", err(t("wiz.sn_need_host"))); return; }
+    P.busy(btn, true);
+    try {
+      await P.post("/api/radio/connection", W.stickNet ? { host: W.stickHost, code: $("#wz-sn-code").value } : { host: "" }, { timeout: 30000 });
+      W.msg.way = ok(t("wiz.sn_used")); W.stickNet = W.stickHost = null;
+      setTimeout(LOAD.stick, 3000);
+    } catch (x) { W.msg.way = srvErr(x); }
+    await LOAD.stick();
+  }
   async function radioFlash(btn) {
     const okd = await P.confirm({ tone: "caution", title: t("wiz.rs_flash"), html: "<p>" + e(t("wiz.rs_flash_confirm")) + "</p>", confirm: t("wiz.rs_flash") });
     if (!okd) return;
@@ -575,7 +601,7 @@
 
   /* ---------------- Ereignisse ---------------- */
   const ACT = {
-    "radio-flash": radioFlash, "radio-refresh": () => LOAD.stick(), "radio-scan": radioScan, "gw-read": gwRead,
+    "radio-flash": radioFlash, "radio-refresh": () => LOAD.stick(), "radio-scan": radioScan, "stick-way": stickWay, "gw-read": gwRead,
     "id-new": idNew, "id-reveal": idReveal, "tx-on": b => txSet(b, true, false), "tx-takeover": b => txSet(b, true, true), "tx-off": b => txSet(b, false, false),
     "gw-quiet": b => gwPassive(b, true), "gw-wake": b => gwPassive(b, false),
     "inv-add": invAdd, "inv-save": b => invSave(b), "se-start": seStart, "se-stop": seStop, "as-save": asSave, "as-reload": () => LOAD.assign(),
@@ -601,6 +627,7 @@
     });
     c.addEventListener("change", ev => {
       const tg = ev.target;
+      if (tg.id === "wz-sn-kind") { W.stickNet = tg.value === "net"; $$("[data-sn]", c).forEach(x => { x.hidden = !W.stickNet; }); }
       if (tg.id === "wz-gw-kind") $$("[data-for]", c).forEach(x => { x.hidden = x.dataset.for !== tg.value; });
       if (tg.id === "wz-sort") { W.sortBy = tg.value; return redraw(); }
       if (tg.id === "wz-import") return invImport(tg.files && tg.files[0]);

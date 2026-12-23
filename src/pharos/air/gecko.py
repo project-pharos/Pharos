@@ -221,16 +221,23 @@ class Bootloader:
         self._sleep(0.3)
 
 
-def open_and_flash(tty, image, board, progress=None, serial_mod=None):
-    say = progress or (lambda *_: None)
-    check_image(image)
-    if serial_mod is None:
-        import serial as serial_mod
-    port = serial_mod.Serial()
+def _serial_port(tty, board):
+    import serial
+    port = serial.Serial()
     port.port, port.baudrate, port.timeout = tty, 115200, 0.05
     port.dtr, port.rts = board.get("open_lines") or (True, True)
+    port.open()
+    return port
+
+
+def open_and_flash(tty, image, board, progress=None, opener=None):
+    """``opener`` gives the port of a stick that is not on USB."""
+    say = progress or (lambda *_: None)
+    check_image(image)
+    port = None
     try:
-        port.open()
+        port = opener(tty) if opener else _serial_port(tty, board)
+        port.timeout = 0.05
         loader = Bootloader(port)
         say("bootloader")
         version = loader.enter()
@@ -242,4 +249,5 @@ def open_and_flash(tty, image, board, progress=None, serial_mod=None):
     except OSError as reason:                              # unplugged, or another program has the port
         raise GeckoError("Port %s: %s" % (tty, reason)) from reason
     finally:
-        port.close()
+        if port is not None:
+            port.close()

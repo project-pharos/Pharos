@@ -3,6 +3,7 @@ import math
 import threading
 import time
 
+from ..air import netstick
 from ..air.coordinator import Module
 from ..air.identity import Identity
 from ..plant import inventory, labels
@@ -17,6 +18,7 @@ VERSION_RETRY = 10.0           # ask a module again after this long without an a
 VERSION_RETRY_MAX = 120.0      # ... and so on up to this
 SEARCH_DEFAULT, SEARCH_MAX = 900, 3600
 STRANGERS_KEPT = 50
+STICK_FILE = "stick.json"      # address and access code of a stick on the network; missing for a stick on USB
 
 
 class Refused(Exception):
@@ -585,6 +587,37 @@ class Service:
     def _stick_only(self):
         if self.via == "gateway":
             raise Refused("gateway_mode")
+
+    def choose_stick(self, body):
+        """Use the stick at ``host`` on the network, or the one on USB when ``host`` is empty."""
+        self._stick_only()
+        host, code = str(body.get("host") or "").strip(), str(body.get("code") or "")
+        saved = self.store.read(STICK_FILE) or {}
+        if host and not code and host == saved.get("host"):
+            code = saved.get("code") or ""                         # unchanged: the interface never gets to see it
+        with self.radio.hold() as coordinator:
+            if coordinator.active or coordinator.armed:
+                raise Refused("switch sending off first: only one device may run the network")
+        if host:
+            try:
+                remote = netstick.Remote(host, code)
+            except ValueError:
+                raise Refused("invalid host", 400)
+            old = self.radio.driver                                # the stick takes one connection at a time
+            if old is not None:
+                old.release(True)
+            try:
+                found = remote.find()
+            finally:
+                if old is not None:
+                    old.release(False)
+            if found["state"] in ("none", "error"):
+                raise Refused(found.get("error") or "the stick does not answer")
+            self.store.write(STICK_FILE, {"host": host, "code": code}, private=True)
+        elif saved:
+            self.store.write(STICK_FILE, {}, private=True)
+        self._switch_to(self._make("stick"))
+        return {"ok": True, "host": host or None}
 
     def _make(self, kind, *arguments):
         if kind not in self._backends:

@@ -4,7 +4,7 @@ import os
 import threading
 import time
 
-from ..air import stick
+from ..air import netstick, stick
 from ..air.coordinator import DEFAULT_ADMISSION, Coordinator, Listener, Module
 from ..air.driver import Driver
 from ..air.identity import Identity
@@ -37,7 +37,7 @@ def save_coordinator(store, coordinator):
 
 class Radio:
     def __init__(self, store, on_samples, on_text, on_stranger, *, port="auto", may_send=True, power_dbm=8,
-                 log_path=None, finder=stick.find, opener=None, coordinator_options=None):
+                 log_path=None, finder=stick.find, opener=None, remote=None, coordinator_options=None):
         self.store = store
         self.lock = threading.RLock()
         self.port_setting = port
@@ -47,7 +47,8 @@ class Radio:
         self.driver = None
         self.interference = InterferenceMonitor()
         self._log_path = log_path
-        self._finder, self._opener = finder, opener
+        self.remote = remote                       # pharos.air.netstick.Remote for a stick on the network
+        self._finder, self._opener = (remote.find, remote.open) if remote else (finder, opener)
         self._stop = threading.Event()
         self._busy = threading.Lock()              # held while the stick is being flashed
         listener = Listener(samples=on_samples, text=on_text, stranger=on_stranger, changed=self.save,
@@ -95,10 +96,12 @@ class Radio:
             return
         self.found = found
         port = self.port_setting
-        if port in (None, "", "auto"):
+        if self.remote is not None:
+            port = self.remote.tty
+        elif port in (None, "", "auto"):
             port = FIXED_NAME if os.path.exists(FIXED_NAME) else found.get("tty")
-        if found.get("state") != "pharos" or not port or not os.path.exists(port):
-            self.error = "no radio stick with Pharos firmware (state: %s)" % found.get("state")
+        if found.get("state") != "pharos" or not port or not (self.remote or os.path.exists(port)):
+            self.error = found.get("error") or "no radio stick with Pharos firmware (state: %s)" % found.get("state")
             return
         board = stick.board(found.get("board"))
         self.coordinator.max_dbm = max(-40, min(int(board.get("tx_dbm_max", 8)), int(self.power_dbm)))
@@ -116,6 +119,8 @@ class Radio:
 
     def _where(self):
         """The port of the stick right now, without opening it."""
+        if self.remote is not None:
+            return self.remote.tty
         if self.port_setting not in (None, "", "auto"):
             return self.port_setting
         if os.path.exists(FIXED_NAME):
@@ -135,7 +140,7 @@ class Radio:
                 released = self.driver.release(True)
                 if not released:
                     raise stick.StickError("the serial port is busy")
-            return stick.flash(progress=progress)
+            return self.remote.flash(progress) if self.remote else stick.flash(progress=progress)
         finally:
             if released:
                 self.driver.release(False)
@@ -144,7 +149,7 @@ class Radio:
     def status(self):
         """Stick and coordinator for the web interface."""
         try:
-            info = stick.status(with_version=self.driver is None)
+            info = stick.status(with_version=self.driver is None, finder=self.remote.find if self.remote else stick.find)
         except Exception as reason:                # noqa: BLE001
             info = {"state": "error", "error": str(reason)}
         with self.hold() as coordinator:
@@ -154,6 +159,13 @@ class Radio:
                 if self.connected:
                     info["state"] = "pharos"
         info["connected"] = self.connected
+        wanted = (info.get("bundled") or {}).get("version")
+        info["update"] = bool(info["state"] == "pharos" and wanted and info.get("version") and
+                              wanted not in info["version"].split())
+        if info.get("link"):
+            fits = netstick.bundled()
+            info["link"] = dict(info["link"], bundled=fits and fits["version"])
+            info["update"] = info["update"] or bool(fits and fits["version"] != info["link"]["version"])
         info["error"] = info.get("error") or self.error or (self.driver.error if self.driver else None)
         info["last_loss"] = self.driver.last_loss if self.driver else None
         info["fault"] = self.driver.fault if self.driver else None

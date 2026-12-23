@@ -9,6 +9,9 @@ versioning.
 - Sonoff Dongle Max (Dongle-M, EFR32MG24) as a radio stick, connected by USB. The
   assistant writes the firmware over the Zigbee or Thread firmware the stick comes
   with, without a button. Tried on the bench, not yet on a plant.
+- The Sonoff Dongle Max can hang on the network (Ethernet, PoE or Wi-Fi) with a firmware
+  of our own for its ESP32: setup page, access code, and updates that come with Pharos.
+  Not yet tried on real hardware.
 - Description of the move from the previous controller over an RS485 network adapter.
 ### Fixed
 - A gateway behind an RS485 network adapter was sometimes not found, because the

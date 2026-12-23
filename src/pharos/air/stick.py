@@ -233,19 +233,21 @@ def query_version(tty, timeout=2.0, baud=115200, lines=None, boot_s=0.0):
         with open_serial(tty, baud, lines) as s:
             if boot_s:
                 time.sleep(boot_s)
-            s.reset_input_buffer()
-            s.write(b"V\n")
-            buf, end = bytearray(), time.monotonic() + timeout
-            while time.monotonic() < end:
-                buf += s.read(512)
-                i = buf.find(b"\xa5\x5b")
-                while i >= 0 and len(buf) >= i + 3:
-                    n = buf[i + 2]
-                    if len(buf) >= i + 3 + n:
-                        return bytes(buf[i + 3:i + 3 + n]).decode("utf-8", "replace")
-                    break
+            return ask_version(s, timeout)
     except (OSError, serial.SerialException):
         return None
+
+
+def ask_version(port, timeout=2.0):
+    """What the program on the stick answers to "V", or None."""
+    port.reset_input_buffer()
+    port.write(b"V\n")
+    buf, end = bytearray(), time.monotonic() + timeout
+    while time.monotonic() < end:
+        buf += port.read(512)
+        i = buf.find(b"\xa5\x5b")
+        if i >= 0 and len(buf) >= i + 3 and len(buf) >= i + 3 + buf[i + 2]:
+            return bytes(buf[i + 3:i + 3 + buf[i + 2]]).decode("utf-8", "replace")
     return None
 
 
@@ -346,7 +348,8 @@ def flash(path=None, progress=None, timeout_bootloader=20.0, timeout_app=25.0, f
             "expected": man.get("version")}
 
 
-def flash_serial(st, path=None, progress=None, timeout_app=15.0):
+def flash_serial(st, path=None, progress=None, timeout_app=15.0, opener=None):
+    """``opener`` gives the port of a stick that is not on USB."""
     from . import gecko, tibsl
     b = board(st.get("board"))
     man = bundled(st.get("board")) if path is None else {"path": path, "version": None}
@@ -359,28 +362,38 @@ def flash_serial(st, path=None, progress=None, timeout_app=15.0):
     if not st.get("tty"):
         raise StickError("Funkstick ohne seriellen Port")
     try:
-        r = (gecko if b["flasher"] == "gecko" else tibsl).open_and_flash(st["tty"], data, b, progress=progress)
+        if opener is not None:
+            r = gecko.open_and_flash(st["tty"], data, b, progress=progress, opener=opener)
+        else:
+            r = (gecko if b["flasher"] == "gecko" else tibsl).open_and_flash(st["tty"], data, b, progress=progress)
     except (gecko.GeckoError, tibsl.BslError) as e:
         raise StickError(str(e))
     time.sleep(1.0)
-    ver = _wait(lambda: query_version(st["tty"], baud=b["baud"], lines=b.get("open_lines"),
-                                      boot_s=b.get("boot_after_open_s", 0.0)), timeout_app, step=1.0)
+
+    def version():
+        if opener is None:
+            return query_version(st["tty"], baud=b["baud"], lines=b.get("open_lines"), boot_s=b.get("boot_after_open_s", 0.0))
+        try:
+            with opener(st["tty"]) as port:
+                return ask_version(port)
+        except OSError:
+            return None
+    ver = _wait(version, timeout_app, step=1.0)
     if not ver or not ver.startswith("pharos-radio"):
         raise StickError("Stick startet nach dem Flashen nicht mit der Pharos-Firmware")
     return dict(r, version=ver, tty=st["tty"], board=st.get("board"), expected=man.get("version"))
 
 
-def status(with_version=True):
-    st = find(probe_serial=with_version)
+def status(with_version=True, finder=find):
+    st = finder(probe_serial=with_version)
     st["compatible"] = compatible()
     if st.get("board"):
         b = board(st["board"])
         st.update(board_name=b["name"], board_tested=b["tested"], tx_dbm_max=b["tx_dbm_max"])
     man = bundled(st.get("board"))
     st["bundled"] = {k: man[k] for k in ("version", "file", "size") if k in man} if man else None
-    if st["state"] == "pharos" and with_version and st.get("tty") and not st.get("version"):
+    if st["state"] == "pharos" and with_version and st.get("tty") and not st.get("version") and not st.get("network"):
         b = board(st.get("board"))
         st["version"] = query_version(st["tty"], baud=b["baud"], lines=b.get("open_lines"),
                                       boot_s=b.get("boot_after_open_s", 0.0))
-        st["update"] = bool(man and st["version"] and man.get("version") and man["version"] not in st["version"])
     return st

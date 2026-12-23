@@ -8,8 +8,8 @@ installed as a package dependency and not bundled.
 ## Stick firmware (`firmware/`)
 
 Our own sources of the Makerdiary stick firmware (`firmware/pharos-radio`) are
-GPL-3.0, see the `LICENSE` there; those of the CC2652P and EFR32MG24 firmware are under the
-same licence as Pharos. The three firmware
+GPL-3.0, see the `LICENSE` there; those of the CC2652P, EFR32MG24 and ESP32 firmware are under the
+same licence as Pharos. The firmware
 images that ship ready-built contain code of other projects. Their notices are
 in `LICENSES/` and travel with every copy of the images:
 
@@ -18,6 +18,7 @@ in `LICENSES/` and travel with every copy of the images:
 | `firmware/pharos-radio-cc2652p/pharos_radio_cc2652p.bin` | RF driver, NoRTOS and DriverLib from the TI SimpleLink Low Power F2 SDK 8.33.00.16, BSD-3-Clause | [TI file notices](LICENSES/TI-SimpleLink-BSD-notices.txt) |
 | `firmware/pharos-radio/pharos_radio_mdk.uf2` | TinyUSB 0.17.0, MIT; Nordic nrfx and MDK, BSD-3-Clause; Arm CMSIS, Apache-2.0 | [TinyUSB](LICENSES/TinyUSB-MIT.txt), [Nordic](LICENSES/Nordic-nrfx-BSD-3-Clause.txt), [Nordic and Arm source files](LICENSES/Nordic-ARM-source-notices.txt), [Arm CMSIS](LICENSES/ARM-CMSIS-Apache-2.0.txt) |
 | `firmware/pharos-radio-efr32mg24/pharos_radio_efr32mg24.gbl` | RAIL library, radio settings, emlib and device files from the Silicon Labs Simplicity SDK 2024.12.2, Zlib; start-up code and Arm CMSIS, Apache-2.0 | [Silicon Labs](LICENSES/SiliconLabs-Zlib.txt), [Arm CMSIS](LICENSES/ARM-CMSIS-Apache-2.0.txt) |
+| `firmware/pharos-link-esp32/pharos_link_esp32.bin`, `pharos_link_esp32_usb.bin` | Espressif ESP-IDF 5.5.1 with Mbed TLS and mDNS, Apache-2.0; FreeRTOS, http_parser and Xtensa HAL, MIT; lwIP and wpa_supplicant, BSD-3-Clause; Wi-Fi and PHY libraries of Espressif, Apache-2.0 | [ESP-IDF and its parts](LICENSES/Espressif-ESP-IDF-notices.txt) |
 | all | C runtime of the compiler: newlib and libgcc | [newlib](LICENSES/Newlib-COPYING.txt), [GCC runtime library exception](LICENSES/GCC-RUNTIME-EXCEPTION-3.1.txt) |
 
 The exact source revisions are pinned in the `build.sh` next to each image.

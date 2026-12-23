@@ -17,13 +17,13 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 | Package | Content |
 |---------|---------|
 | `pharos.wire` | Formats only, no state: checks, AES-CCM, radio frames, tree addresses, packets, measurements |
-| `pharos.air` | The network over time: slot clock, seats, outbox, coordinator, the thread that owns the serial port, stick detection and flashing |
+| `pharos.air` | The network over time: slot clock, seats, outbox, coordinator, the thread that owns the serial port, stick detection and flashing, a stick on the network (`netstick`) |
 | `pharos.wired` | A gateway on its serial line: reading identity and module list (`reader`), running a plant through it (`session`) |
 | `pharos.plant` | Inventory, serial numbers and sticker codes, data files, live values, history database |
 | `pharos.system` | Network, Wi-Fi and time of the computer; self-update |
 | `pharos.app` | The service, its HTTP API, settings, import from Pharos 1.x, program entry |
 | `webui` | The web interface (plain HTML, CSS and JavaScript, no build step) |
-| `firmware` | Firmware of the radio sticks |
+| `firmware` | Firmware of the radio sticks; `pharos-link-esp32` is the network side of the Sonoff Dongle Max |
 
 [PROTOCOL.md](PROTOCOL.md) describes the wireless and serial interfaces.
 `pharos.wire`, `pharos.air` and `pharos.wired` implement them.
