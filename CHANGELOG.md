@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+
+## [2.0.0-beta.2]
 ### Licence
 - Our own sources of the Makerdiary stick firmware are GPL-3.0 again. Its USB ID is
   to be registered at pid.codes, which takes open-source projects only.
