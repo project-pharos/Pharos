@@ -22,4 +22,6 @@ the stick. Parts of the TI SDK that the build does not use are not part of the
 image.
 
 The Debian package installs `LICENSE`, this file and `LICENSES/` to
-`/opt/pharos/`; the Raspberry Pi image contains that package.
+`/opt/pharos/`; the Raspberry Pi image contains that package. The container image
+has them in the same place. It is based on Debian and contains Python and
+`pyserial` as Debian packages; their licences are in `/usr/share/doc/*/copyright`.

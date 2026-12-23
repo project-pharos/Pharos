@@ -1,0 +1,21 @@
+# Pharos with a USB radio stick. Details: docs/DOCKER.md
+services:
+  pharos:
+    image: ghcr.io/project-pharos/pharos:latest
+    restart: unless-stopped            # "Restart Pharos" in the web interface relies on it
+    ports:
+      - "8788:8788"
+    devices:
+      # Left: the stick on this computer, see  ls -l /dev/serial/by-id/
+      # Right: stays as it is.
+      - "${PHAROS_STICK:-/dev/ttyUSB0}:/dev/pharos-radio"
+      # RS485 adapter of a gateway, only if there is one:
+      # - "/dev/serial/by-id/usb-...:/dev/ttyUSB1"
+    volumes:
+      - data:/var/lib/pharos
+      - /etc/localtime:/etc/localtime:ro   # days begin at local midnight
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

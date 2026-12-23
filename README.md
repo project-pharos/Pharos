@@ -33,7 +33,7 @@ module parameters.
 ## What you need
 
 - Raspberry Pi 3, 4, 5 or Zero 2 W (64 bit), or any Debian-based Linux with
-  Python 3.11 or newer
+  Python 3.11 or newer, or any Linux with Docker
 - One of:
   - a USB radio stick: Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P;
     not the "-E" variant) or a Makerdiary nRF52840 MDK USB Dongle. The assistant
@@ -57,6 +57,16 @@ sudo apt install ./pharos_*_all.deb
 ```
 
 Open `http://<address>:8788`.
+
+**Docker**: [`compose.yaml`](packaging/docker/compose.yaml) passes the stick
+through and opens the port:
+
+```bash
+echo "PHAROS_STICK=$(ls /dev/serial/by-id/*Sonoff*)" > .env   # next to compose.yaml
+docker compose up -d
+```
+
+Details: [`docs/DOCKER.md`](docs/DOCKER.md).
 
 The API has no login, so keep it on your home network.
 
@@ -117,8 +127,8 @@ cd src && python3 -m pharos serve --demo --data /tmp/pharos-demo --host 127.0.0.
 | `src/pharos/app` | service, HTTP API, program entry |
 | `webui` | web interface |
 | `firmware` | firmware of the radio sticks |
-| `packaging`, `image` | Debian package and Raspberry Pi image |
-| `docs` | [architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [API](docs/API.md), [first run](docs/FIRST-RUN.md) |
+| `packaging`, `image` | Debian package, container image and Raspberry Pi image |
+| `docs` | [architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [API](docs/API.md), [first run](docs/FIRST-RUN.md), [Docker](docs/DOCKER.md) |
 
 ## Status
 
