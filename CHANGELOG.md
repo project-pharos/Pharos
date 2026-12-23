@@ -5,7 +5,16 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Added
+- Container image and `packaging/docker/compose.yaml`: the radio stick is passed
+  through as `/dev/pharos-radio`, the web interface is on port 8788. See
+  `docs/DOCKER.md`.
 ### Changed
+- The serial port of a stick is recognised by its device number, so it is also
+  found when a container has it under another name than the host.
+- In a container Pharos does not install updates itself but says how to fetch
+  the new image, and it does not send a Makerdiary stick into its bootloader,
+  whose drive only the host can see.
 - `docs/ARCHITECTURE.md` describes the origin of Pharos, lists the image scripts
   among the parts retained from 1.x and notes the licence of those parts. The
   readme states the purpose of the project and its independence.

@@ -104,4 +104,5 @@ shows the open change, `POST /api/system/network/keep` and `.../revert` (body
 
 `POST /api/update/config` (`channel`, `auto`, `check_interval_h`) stores the
 update settings; `/api/action/update_check` and `/api/action/update_apply`
-look for and install a release (the latter with `confirm`).
+look for and install a release (the latter with `confirm`). In a
+container `update_apply` answers `container` and installs nothing.
