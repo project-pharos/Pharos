@@ -167,7 +167,8 @@ class Driver:
                 self._stop.wait(dwell)
         finally:
             with self.lock:
-                self.coordinator.retune(home)
+                identity = self.coordinator.identity         # may have been set while the scan was running
+                self.coordinator.retune(identity.channel if identity else home)
                 found = [dict(info, pan="%04X" % pan) for pan, info in self.coordinator.networks.items()]
         found.sort(key=lambda network: -network["rssi"])
         self.scan_state = {"state": "done", "networks": found, "finished": time.time()}

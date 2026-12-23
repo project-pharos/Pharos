@@ -33,6 +33,11 @@ def kind_of(body):
     return int.from_bytes(body[:2], "big") if len(body) >= 2 else None
 
 
+def is_beacon(body):
+    """A beacon of the usual kind or of an older gateway; the size tells the latter from a join reply."""
+    return len(body) == BEACON_SIZE and kind_of(body) in (BEACON, OLD_BEACON)
+
+
 def _serial(text):
     raw = bytes.fromhex(text)
     if len(raw) != 8:
@@ -42,6 +47,7 @@ def _serial(text):
 
 # ------------------------------------------------------------------------------------------- beacon
 BEACON_SIZE = 68
+OLD_BEACON = 2                 # kind in the beacons of older gateways, otherwise the same; shared with JOIN_REPLY
 _BEACON_BASE = bytes([0, 3, 0x5D]) + bytes(BEACON_SIZE - 3)
 
 MODE_MARK = 0x80               # always set by a coordinator
@@ -127,7 +133,7 @@ class Beacon:
     @classmethod
     def unpack(cls, body):
         body = bytes(body)
-        if len(body) != BEACON_SIZE or kind_of(body) != BEACON:
+        if not is_beacon(body):
             raise BadPacket("not a beacon")
         word = int.from_bytes(body[12:16], "big")
         return cls(minute=(body[3] >> 1 & 3) << 2 | word >> _WORD_MINUTE & 3,

@@ -49,6 +49,12 @@ def test_a_port_that_was_not_passed_keeps_its_name(host):
     assert port_of(host) == str(host / "dev" / "ttyUSB0")
 
 
+def test_a_stick_that_was_not_passed_is_not_offered_for_flashing(host):
+    assert stick.find(sys_usb=str(host / "usb"))["state"] == "no_access"
+    (host / "dev" / "ttyUSB0").symlink_to("/dev/null")
+    assert stick.find(sys_usb=str(host / "usb"), probe_serial=False)["state"] == "serial"
+
+
 def test_a_container_does_not_install_packages(tmp_path, monkeypatch):
     monkeypatch.setattr(update, "DIR", str(tmp_path))
     monkeypatch.setattr(update, "REQUEST_FILE", str(tmp_path / "request.json"))

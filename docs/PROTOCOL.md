@@ -113,6 +113,10 @@ Mode bits:
 | `0x10` | modules may produce power; cleared means: switch the output off |
 | `0x08` | children must find themselves in the child tags |
 
+An older gateway (`G8.59`) sends its beacons with kind 2 instead of 3. Layout and
+check are the same, and the modules below it send kind 3. Pharos understands both
+and sends kind 3.
+
 The beacon contains bytes whose meaning Pharos does not know. When Pharos
 continues an existing network it keeps those bytes as it heard them
 (`Beacon.base`) and changes only the fields above.
@@ -131,6 +135,12 @@ within a minute. When the stick took over a running network, all of them kept
 their addresses and went on reporting. When it started to send after seven
 minutes without any network, the first module joined after 20 seconds and all 22
 reported after two minutes. No search was needed.
+
+Observed on one new module (generation `0x41`, `H9.0012`) on a bench supply:
+about ten seconds after the last beacon it switched its output off by itself.
+Three minutes later the beacons came back, and its output rose about three
+seconds after that. So a plant produces nothing while its radio network is down,
+unless its modules are set to stay on (see "Behaviour without a network").
 
 Every node hands out the seats below it by itself; the coordinator only decides
 about its direct children. A network that forms anew can therefore leave a module
@@ -179,11 +189,22 @@ The other fields are different settings, which Pharos neither uses nor changes.
 dot leaves the value at its place alone.
 
 The answers and a command `Smrt_........S0001...0000` were recorded on a plant
-with 22 modules while its previous controller ran it. That the modules then
-behave this way when the network is gone follows from the name the previous
-controller gave the setting; Pharos has not measured it. After the command many
+with 22 modules while its previous controller ran it. After the command many
 modules went on answering `N`, for reasons unknown. Pharos therefore repeats a
 change only a few times, at growing intervals.
+
+Measured on one module (generation `0x41`, `H9.0012`) on a bench supply of 30 V,
+with a meter at its output and nothing else connected:
+
+| Setting | Beacons end while the module is | Output |
+|---------|---------------------------------|--------|
+| `00` | on | 0 V after ten to twelve seconds |
+| `01` | on | still 30 V after about 15 minutes |
+| `01` | off, by the power bit | still 0 V after about six minutes |
+
+So with `01` the module stays as it was told last. The power bit switched it off
+and on with either setting. It came with `00` and answered `S` within seconds
+after both changes.
 
 ### Measurement report (`wire/measure.py`)
 
@@ -212,7 +233,8 @@ Until Pharos knows it, it does not show current and power for that module.
 Pharos has so far only run with modules of generation `0x41`; the two other
 current scales have not been tried on real modules. The power calculated for
 generation `0x41` is plausible, but has not been compared with an independent
-meter or the inverter.
+meter or the inverter. On a bench supply `vin` and `vout` agreed with a meter to
+0.3 V. With nothing connected to its output the module still reported 0.055 A.
 
 ## 6. Search
 
@@ -236,6 +258,8 @@ neither the blocks nor the frame.
 
 The coordinator answers with a search grant that carries the identity of the
 network and a short id; the module stores them and joins like any other module.
+A module fresh from the factory was found on channel 22 after 11 seconds and, in a
+second run on channel 15, after 75 seconds.
 
 By default Pharos grants only modules that are listed in the inventory. The
 option "everything in range" also admits others; they then appear as modules
@@ -291,6 +315,11 @@ does: `set_passive`. A gateway reports a channel word (`0x0E` → `0x0F`); bit
 word back with that bit set or cleared (`0x0C` → `0x0D`) stops the gateway's
 network or starts it again. Pharos uses it, after a confirmation, to hand a
 plant to the stick without unplugging the gateway.
+
+A gateway with `G8.59` that was started again this way kept the timing of its
+beacons but filled them with zeros (100 bytes, valid check sum), and no module
+reported to it. Its configuration was unchanged. After it had been without power
+for some seconds its beacons were complete again.
 
 ### Running a plant through the gateway (`wired/session.py`)
 

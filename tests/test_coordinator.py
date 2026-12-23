@@ -173,6 +173,31 @@ def test_search_without_star_blocks_sends_no_call_and_keeps_the_slots_for_data()
     assert net_last - star_last == 52 and net_last == 800 - 28 - 1
 
 
+def test_a_module_from_another_network_is_not_taken_for_the_one_with_its_old_number():
+    net = Net()
+    net.c.modules[3].address = 13
+    net.c.switch(True, confirm=True)
+    net.bench.seconds(5)
+    net.join(4, short_id=3)                                       # module 4 still carries number 3 of its old network
+    net.bench.seconds(5)
+    seat = net.c.roster.find(SERIAL % 4)
+    assert net.c.modules[3].address == 13 and net.c.modules[4].address == seat.address
+    net.uplink(3, seat.address, _report(10))
+    assert [sid for sid, _samples in net.samples] == [4] and net.c.modules[3].address == 13
+    net.uplink(4, seat.address, _report(20), counter=3)           # and with its new number
+    assert [sid for sid, _samples in net.samples] == [4, 4]
+
+
+def test_other_networks_are_noticed_although_our_key_does_not_open_them():
+    net = Net()
+    beacon = packets.Beacon(pan=0x1234, epoch=1, children=0).at(0)
+    net.bench.hear(mac.build(beacon.pack(), seq=1, dst_pan=0x1234, key=bytes(range(1, 17)), counter=1,
+                             dst=mac.Route(packets.BEACON_GROUP, tree.ROOT, 0, tree.ROOT)))
+    assert net.c.networks[0x1234]["coordinator"] and [g["pan"] for g in net.c.info()["foreign_gateways"]] == ["1234"]
+    net.bench.seconds(30)
+    assert net.c.info()["foreign_gateways"] == [] and not net.c.info()["other_coordinator"]
+
+
 def test_without_search_a_stranger_is_never_granted():
     net = Net()
     net.c.switch(True, confirm=True)
@@ -307,3 +332,23 @@ def test_sending_resumes_after_restart_and_after_the_stick_returns():
     net.bench.seconds(11)
     assert net.c.active and net.c.epoch == 7
     assert Net(wanted=True, may_send=False).c._resume_at is None
+
+
+def test_the_beacons_of_an_older_gateway_count_as_a_coordinator():
+    """Gateway G8.59 marks its beacons with kind 2, which elsewhere means a join reply."""
+    net = Net()
+
+    def old_beacon(cycle_slot):
+        body = bytearray(packets.Beacon(pan=PAN, epoch=66, children=1).at(cycle_slot).pack())
+        body[1] = packets.OLD_BEACON
+        body[64:66] = packets.packet_check(bytes(body[:64])).to_bytes(2, "big")
+        net.bench.hear(mac.build(bytes(body), seq=1, dst_pan=PAN, src_pan=PAN, key=KEY, counter=9,
+                                 dst=mac.Route(packets.BEACON_GROUP, tree.ROOT, packets.BEACON_GROUP, 0)))
+
+    old_beacon(1600)
+    assert net.c.other["epoch"] == 66 and net.c.other_recent()
+    assert net.c.switch(True, confirm=True) == (False, "coordinator_present")
+    net.bench.seconds(13)
+    assert net.c.switch(True, confirm=True) == (True, "on") and net.c.epoch == 66
+    old_beacon(2400)
+    assert not net.c.active and net.c.stopped_because == "second_coordinator"

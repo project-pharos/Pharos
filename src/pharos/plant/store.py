@@ -2,6 +2,7 @@
 
     plant.json      strings and modules
     network.json    network identity, module table and state of the coordinator (owner only: holds the key)
+    stick.json      address and access code of a stick on the network (owner only)
     settings.json   everything the user can set
     versions.json   version text of every module
     energy.json     today's energy counter

@@ -8,7 +8,11 @@ values and without a stick.
 ## New plant
 
 1. **Radio stick** – plug the stick in. If it does not run the Pharos firmware
-   yet, the assistant writes it.
+   yet, the assistant writes it. The two Sonoff sticks need no button for that; for
+   the Makerdiary stick the assistant says when to hold it. The Sonoff Dongle Max has
+   to be set to USB with 115200 baud in its own web interface. The network mode of
+   its maker is not supported; to use it over Ethernet or Wi-Fi it needs the
+   [Pharos link firmware](../firmware/pharos-link-esp32/README.md).
 2. **Network identity** – Pharos creates network id and key; you choose the
    channel.
 3. **Add modules** – enter each module by serial number or by the code on its
@@ -38,8 +42,33 @@ The network key is stored in the gateway and cannot be picked up over the air.
    the same place). The stick continues the same network as soon as the
    gateway is silent; the modules do not have to search.
 
-If the old gateway cannot be read any more, set the plant up as a new one. The
-modules then get a new identity through the module search.
+The gateway keeps the network and its module list, so it can take over again
+later.
+
+## Plant that ran on a gateway, without reading it (experimental)
+
+No RS485 adapter and no key are needed: the modules get a new network over the
+air. **There is no easy way back.** The modules forget the old network; for the old
+gateway to take over again, the plant has to be set up anew with the app of its
+maker. If you may want to go back, read the gateway as described above.
+
+1. **Radio stick** – as above.
+2. **Network identity** – leave the old gateway on and choose *Look for the old
+   network*. Pharos proposes its channel for the new network, because modules
+   look there first.
+3. **Sending** – disconnect the old gateway from power, then switch sending on.
+   From now on the plant produces nothing until the modules have moved. Pharos
+   warns while it still hears another gateway on the channel.
+4. **Module search** – modules that look for a network show up in a list. Compare
+   them with the stickers, select your own and choose *Admit selected*. Modules of
+   a neighbour whose own network is down can show up too.
+5. **Assignment** – every module gets its label and string.
+
+This has been tried with one module only: on a bench supply it moved from one
+Pharos network to another and sent values ten seconds after it was admitted. It
+asked for a network after 28 seconds, in another try after three minutes. Not tried: modules that come from a
+gateway, several modules at once, and modules the stick reaches only by way of
+another module. Until then it suits plants whose modules the stick hears itself.
 
 ## Plant that stays on its gateway
 
@@ -57,6 +86,36 @@ After a gateway was without power or silent, the modules form the network anew.
 A module that finds no free place in it delivers no data; on the plant tried, that
 lasted longer than 20 minutes for some modules. If that keeps happening, the stick
 as coordinator may do better where it hears more modules directly.
+
+## Moving from the previous controller over a network adapter
+
+For a plant whose controller asks the gateway over RS485, with an RS485-to-Ethernet
+adapter on that line. The controller is replaced; the gateway and the modules stay.
+
+1. **Adapter** – it has to pass the bytes on unchanged ("transparent" or "TCP
+   server"), 38400 baud, 8 data bits, no parity, 1 stop bit. A Modbus mode does not
+   work, even if the port is called 502.
+2. **Emergency shutdown** – if a shutdown switch is wired to the controller, stop
+   here: it would lose its function.
+3. **Disconnect A and B at the controller** and keep A and B between
+   gateway and adapter connected. Take a photo of the terminals first.
+4. **Power for the gateway** – it often gets its power from the controller, and a
+   controller may switch that off again and again once the gateway no longer answers
+   it: on one plant every 65 seconds, and no values arrived. Give the gateway a power
+   supply of its own that fits its label. Disconnect plus and minus from the
+   controller first; never connect both supplies.
+5. **Setup assistant** – choose the plant that stays on its gateway, connection
+   *Network (TCP)*, address and port of the adapter, then *Read gateway*. Compare
+   the number of modules with your plant.
+6. ***Keep using*** – Pharos now asks the gateway in place of the controller. The
+   values appear within a minute in daylight.
+7. **Assignment** – the gateway knows serial numbers only. Take label and position
+   of each module from the documents or the app of the previous controller.
+
+Way back: stop Pharos, remove the separate power supply, then connect plus, minus, A
+and B to the controller again. Never let both
+ask at the same time. While the controller is disconnected, its maker's app gets no
+new values. The stick can take over later, see above.
 
 ## Coming from Pharos 1.x
 

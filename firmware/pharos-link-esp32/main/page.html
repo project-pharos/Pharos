@@ -1,0 +1,120 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pharos</title>
+<style>
+:root{color-scheme:light;--bg:#edf1f5;--card:#fff;--sunken:#f5f7fa;--line:#d4dbe4;--line2:#b6c1cf;--ink:#142038;--ink2:#5c6880;--navy:#18223f;--sun:#f2a50c;--main:#18223f;--mainink:#fff;--sea:#0b6b7a;--good:#1b7b4d;--goodbg:#ddf2e6;--bad:#b3312f;--badbg:#f8e1e0;--warn:#9a5800;--warnbg:#fcefd5}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1221;--card:#111a2d;--sunken:#162036;--line:#232f48;--line2:#34425f;--ink:#e6ebf4;--ink2:#94a1ba;--navy:#e6ebf4;--sun:#ffb42e;--main:#ffb42e;--mainink:#18160f;--sea:#5fccdb;--good:#52cf91;--goodbg:#123426;--bad:#ff8080;--badbg:#3d1a1e;--warn:#f6b547;--warnbg:#3a2c12}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:32rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.brand-mark{width:2.25rem;height:2.25rem;flex:none;color:var(--navy)}
+.tower{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.beam,.lamp{fill:var(--sun)}
+h1{font-size:1.25rem;line-height:1.25;margin:0}header p{margin:0;color:var(--ink2);font-size:.875rem;overflow-wrap:anywhere}
+.pill{margin-left:auto;flex:none;display:flex;align-items:center;gap:.45rem;padding:.3rem .75rem;border:1px solid var(--line);border-radius:2rem;background:var(--card);font-size:.875rem}
+.pill:before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--line2)}.pill.good:before{background:var(--good)}.pill.bad:before{background:var(--bad)}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:.875rem;padding:1.25rem;margin-top:1rem}
+h2,summary{font-size:1.0625rem;font-weight:650;margin:0}h2+p{margin:.25rem 0 0}
+summary{cursor:pointer}details[open] summary{margin-bottom:.5rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.5rem;margin:0}dt{color:var(--ink2)}dd{margin:0;text-align:right;font-weight:550;overflow-wrap:anywhere}
+label{display:block;margin:1rem 0 .3rem;font-weight:550;font-size:.9375rem}
+small,.soft{color:var(--ink2);font-size:.875rem}small{display:block;margin-top:.3rem}
+input,select,button{font:inherit;color:inherit;min-height:2.75rem;border-radius:.6rem;border:1px solid var(--line2)}
+input,select{width:100%;padding:.5rem .75rem;background:var(--card)}
+input[type=file]{padding:.45rem;border-style:dashed}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+button{padding:.5rem 1rem;background:none;font-weight:600;cursor:pointer;white-space:nowrap}button:hover{background:var(--sunken)}
+button.main{width:100%;margin-top:1.25rem;background:var(--main);color:var(--mainink);border-color:var(--main)}button.main:hover{opacity:.9}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:.5rem}.row>:first-child{flex:1;min-width:0}
+progress{width:100%;height:.5rem;margin-top:1rem;accent-color:var(--sea)}
+#m{margin:1rem 0 0;padding:.75rem 1rem;border-radius:.75rem;background:var(--sunken);border:1px solid var(--line)}
+#m.good{background:var(--goodbg);color:var(--good);border-color:transparent}#m.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.note{margin:1rem 0 0;padding:.6rem .85rem;border-radius:.6rem;background:var(--warnbg);color:var(--warn);font-size:.875rem}
+hr{border:0;border-top:1px solid var(--line);margin:1.25rem 0 0}
+@media(max-width:26rem){.pill{font-size:.8125rem;padding:.25rem .6rem}}
+</style></head><body>
+<main>
+<header><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="beams"><path class="beam" d="M18.2 10.4 31 6.8v7.4z" opacity=".55"/><path class="beam" d="M13.8 10.4 1 6.8v7.4z" opacity=".3"/></g><path class="tower" d="M12.6 28 14 14.2h4L19.4 28z"/><path class="tower" d="M13.4 21h5.2M9.5 28h13M13 14.2h6"/><path class="tower" d="M13.2 8.6 16 5.6l2.8 3"/><rect class="lamp" x="14" y="8.6" width="4" height="4.2" rx=".8"/></svg><div><h1 data-t="title"></h1><p id="n"></p></div><span class="pill" id="pill"></span></header>
+<section aria-label="Status"><dl id="s"></dl></section>
+<p id="m" role="status" hidden></p>
+<form id="lock" hidden><section><h2 data-t="unlock"></h2><p class="soft" data-t="unlock_h"></p>
+<label for="c" data-t="code"></label><div class="row"><input id="c" type="password" autocomplete="current-password" required><button type="button" data-show="c"></button></div>
+<button class="main" data-t="open"></button><small data-t="forgot"></small></section></form>
+<form id="set" hidden>
+<section id="fresh" hidden><h2 data-t="welcome"></h2><p class="soft" data-t="welcome_h"></p>
+<label for="k0" data-t="choose"></label><div class="row"><input id="k0" type="password" minlength="8" maxlength="63" autocomplete="new-password"><button type="button" data-show="k0"></button></div><small data-t="choose_h"></small></section>
+<section><h2 data-t="wifi"></h2><p class="soft" data-t="wifi_h"></p>
+<label for="w" data-t="net"></label><div class="row"><select id="w"></select><button type="button" id="bs" data-t="scan"></button></div>
+<div id="other" hidden><label for="o" data-t="name_w"></label><input id="o" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+<div id="pw" hidden><label for="p" data-t="pass"></label><div class="row"><input id="p" type="password" maxlength="63" autocomplete="off"><button type="button" data-show="p"></button></div><small id="ph"></small></div></section>
+<section><h2 data-t="stick"></h2>
+<label for="h" data-t="name"></label><input id="h" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false"><small data-t="name_h"></small>
+<div id="nk"><label for="k" data-t="newcode"></label><div class="row"><input id="k" type="password" maxlength="63" autocomplete="new-password"><button type="button" data-show="k"></button></div><small data-t="newcode_h"></small></div></section>
+<p class="note" data-live hidden data-t="live"></p>
+<button class="main" id="bv" data-t="save"></button></form>
+<details id="u" hidden><summary data-t="more"></summary>
+<label for="i" data-t="file"></label><input id="i" type="file" accept=".bin"><small data-t="file_h"></small><progress id="g" max="1" value="0" hidden></progress>
+<div class="row" style="margin-top:.75rem"><button type="button" id="bu" data-t="install"></button><button type="button" id="br" data-t="restart"></button></div></details>
+</main>
+<script>
+const D={title:"Funkstick",unlock:"Einstellungen ändern",unlock_h:"Geben Sie den Zugangscode ein, den Sie bei der Einrichtung festgelegt haben.",code:"Zugangscode",open:"Entsperren",forgot:"Vergessen? Taste am Stick 10 Sekunden halten: Das löscht alle Einstellungen.",
+welcome:"Willkommen",welcome_h:"Legen Sie einen Zugangscode fest. Mit LAN-Kabel ist der Stick danach fertig, sonst wählen Sie noch Ihr WLAN.",choose:"Zugangscode festlegen",choose_h:"Mindestens 8 Zeichen. Denselben Code tragen Sie in Pharos ein.",
+wifi:"WLAN",wifi_h:"Wird nur benutzt, wenn kein LAN-Kabel steckt. LAN ist zuverlässiger.",net:"Netzwerk",none:"Kein WLAN, nur LAN",other:"Anderes Netzwerk …",scan:"Suchen",scanning:"Sucht …",again:"Neu suchen",found:n=>n==1?"1 Netzwerk gefunden":n+" Netzwerke gefunden",now:"eingestellt",free:"offen",name_w:"Name des Netzwerks",pass:"Passwort",keep:"Leer lassen, um das gespeicherte zu behalten.",nopass:"Bei einem offenen Netzwerk leer lassen.",
+stick:"Stick",name:"Name im Netzwerk",name_h:"Kleinbuchstaben, Ziffern und Bindestrich.",newcode:"Neuer Zugangscode",newcode_h:"Leer lassen, um ihn zu behalten. Einen neuen Code auch in Pharos eintragen.",live:"Pharos ist verbunden. Beim Neustart ist das Funknetz kurz weg, und die Module schalten so lange ab.",
+save:"Speichern und neu starten",more:"Update und Neustart",file:"Firmware-Datei",file_h:"Normalerweise nicht nötig: Pharos bringt die passende Version mit.",install:"Aufspielen",restart:"Neu starten",show:"Zeigen",hide:"Verbergen",
+v:"Firmware",e:"LAN",wl:"WLAN",ph:"Pharos",on:"verbunden",off:"nicht verbunden",ut:"Läuft seit",day:"T",hour:"Std.",min:"Min.",p_on:"Pharos verbunden",p_off:"Bereit",p_gone:"Nicht erreichbar",
+sending:"Datei wird übertragen …",booting:"Gespeichert. Der Stick startet neu …",back:"Fertig, der Stick läuft wieder.",lost:"Der Stick meldet sich hier nicht mehr. Hat sich das Netzwerk geändert, finden Sie seine neue Adresse im Router.",sure:"Pharos ist verbunden. Beim Neustart schalten die Module kurz ab. Fortfahren?",
+wrong_code:"Der Zugangscode stimmt nicht.",bad_code:"Der Zugangscode braucht 8 bis 63 einfache Zeichen, ohne Umlaute.",bad_name:"Der Name darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",bad_wifi:"Das WLAN-Passwort braucht mindestens 8 Zeichen.",need_wifi:"Bitte den Namen des Netzwerks eintragen.",not_for_this_stick:"Diese Datei ist nicht für diesen Stick.",damaged:"Die Datei ist beschädigt.",wrong_size:"Diese Datei passt nicht.",interrupted:"Die Übertragung wurde unterbrochen.",nf:"Bitte zuerst eine Datei wählen.",er:"Fehler: ",gone:"Der Stick antwortet nicht."};
+const E={title:"Radio stick",unlock:"Change settings",unlock_h:"Enter the access code you chose during setup.",code:"Access code",open:"Unlock",forgot:"Forgotten? Hold the button on the stick for 10 seconds: this erases all settings.",
+welcome:"Welcome",welcome_h:"Choose an access code. With a network cable the stick is ready after that, otherwise choose your Wi-Fi too.",choose:"Choose an access code",choose_h:"At least 8 characters. Enter the same code in Pharos.",
+wifi:"Wi-Fi",wifi_h:"Only used when no network cable is plugged in. Ethernet is more reliable.",net:"Network",none:"No Wi-Fi, Ethernet only",other:"Another network …",scan:"Search",scanning:"Searching …",again:"Search again",found:n=>n==1?"1 network found":n+" networks found",now:"in use",free:"open",name_w:"Name of the network",pass:"Password",keep:"Leave empty to keep the stored one.",nopass:"Leave empty for an open network.",
+stick:"Stick",name:"Name in the network",name_h:"Lower-case letters, digits and hyphen.",newcode:"New access code",newcode_h:"Leave empty to keep it. Enter a new code in Pharos as well.",live:"Pharos is connected. During the restart the radio network is gone for a moment, and the modules switch off meanwhile.",
+save:"Save and restart",more:"Update and restart",file:"Firmware file",file_h:"Normally not needed: Pharos brings the right version.",install:"Install",restart:"Restart",show:"Show",hide:"Hide",
+v:"Firmware",e:"Ethernet",wl:"Wi-Fi",ph:"Pharos",on:"connected",off:"not connected",ut:"Running for",day:"d",hour:"h",min:"min",p_on:"Pharos connected",p_off:"Ready",p_gone:"Not reachable",
+sending:"Sending the file …",booting:"Saved. The stick restarts …",back:"Done, the stick is running again.",lost:"The stick no longer answers here. If its network has changed, look up its new address in the router.",sure:"Pharos is connected. During the restart the modules switch off for a moment. Continue?",
+wrong_code:"The access code is wrong.",bad_code:"The access code needs 8 to 63 plain characters.",bad_name:"The name may only contain lower-case letters, digits and hyphens.",bad_wifi:"The Wi-Fi password needs at least 8 characters.",need_wifi:"Please enter the name of the network.",not_for_this_stick:"This file is not for this stick.",damaged:"The file is damaged.",wrong_size:"This file does not fit.",interrupted:"The transfer was interrupted.",nf:"Please choose a file first.",er:"Error: ",gone:"The stick does not answer."};
+const T=navigator.language.startsWith("de")?D:E,$=i=>document.getElementById(i),all=q=>document.querySelectorAll(q);
+let S={},code="",ready=false,busy=false,nets=[];
+document.documentElement.lang=T===D?"de":"en";all("[data-t]").forEach(x=>x.textContent=T[x.dataset.t]);
+/* The browser offers its own SHA-256 only to https pages. */
+const K=[],H0=[];(()=>{const f=x=>(x-Math.floor(x))*2**32|0;for(let c=2;K.length<64;c++){let p=1;for(let d=2;d*d<=c;d++)if(c%d==0){p=0;break}if(p){if(H0.length<8)H0.push(f(c**.5));K.push(f(Math.cbrt(c)))}}})();
+function sha(m){const n=m.length,b=new Uint8Array(n+72>>6<<6);b.set(m);b[n]=128;const v=new DataView(b.buffer);v.setUint32(b.length-8,n/2**29);v.setUint32(b.length-4,n<<3);const h=H0.slice(),w=new Int32Array(64),r=(x,k)=>x>>>k|x<<32-k;for(let o=0;o<b.length;o+=64){for(let i=0;i<64;i++)if(i<16)w[i]=v.getInt32(o+4*i);else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(r(x,7)^r(x,18)^x>>>3)+w[i-7]+(r(y,17)^r(y,19)^y>>>10)}let[a,c,d,e,f,g,i2,j]=h;for(let i=0;i<64;i++){const t=j+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&i2)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d)|0;j=i2;i2=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}[a,c,d,e,f,g,i2,j].forEach((x,i)=>h[i]=h[i]+x|0)}const o=new Uint8Array(32),q=new DataView(o.buffer);h.forEach((x,i)=>q.setInt32(4*i,x));return o}
+const U=s=>new TextEncoder().encode(s),X=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join(""),J=(a,b)=>{const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c};
+function mac(k,t){k=U(k);if(k.length>64)k=sha(k);const p=v=>{const a=new Uint8Array(64).fill(v);k.forEach((x,i)=>a[i]^=x);return a};return X(sha(J(p(92),sha(J(p(54),U(t))))))}
+async function call(path,body,progress){
+  const headers={};
+  if(S.set_up){const n=(await(await fetch("/api/nonce")).json()).nonce,d=X(sha(body instanceof Uint8Array?body:U(body||"")));headers["X-Nonce"]=n;headers["X-Digest"]=d;headers["X-Answer"]=mac(code,n+"\n"+path+"\n"+d)}
+  return new Promise((good,bad)=>{const r=new XMLHttpRequest();r.open(body===undefined?"GET":"POST",path);for(const h in headers)r.setRequestHeader(h,headers[h]);
+    if(progress)r.upload.onprogress=e=>progress(e.loaded/e.total);r.onerror=()=>bad(Error(T.gone));
+    r.onload=()=>{let j={};try{j=JSON.parse(r.responseText)}catch(e){}r.status==200?good(j):bad(Error(T[j.error]||T.er+(j.error||r.status)))};r.send(body)})}
+const say=(t,kind)=>{const m=$("m");m.hidden=!t;m.textContent=t||"";m.className=kind||""};
+const job=f=>async e=>{e&&e.preventDefault();if(busy)return;busy=true;all("button").forEach(b=>b.disabled=true);say();try{await f()}catch(x){say(x.message,"bad");$("m").scrollIntoView({block:"center"})}busy=false;all("button").forEach(b=>b.disabled=false)};
+all("[data-show]").forEach(b=>{const i=$(b.dataset.show),f=()=>b.textContent=i.type=="password"?T.show:T.hide;f();b.onclick=()=>{i.type=i.type=="password"?"text":"password";f()}});
+/* Wi-Fi: values are "" (none), "=" (type the name) or "~name". */
+function choices(pick){
+  const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o},bars=r=>"▂▄▆█".slice(0,r>-60?4:r>-70?3:r>-80?2:1),l=[opt("",T.none)];
+  if(S.ssid&&!nets.some(x=>x.ssid==S.ssid))l.push(opt("~"+S.ssid,S.ssid+" ("+T.now+")"));
+  for(const x of nets)l.push(opt("~"+x.ssid,x.ssid+"  "+bars(x.rssi)+(x.ssid==S.ssid?" ("+T.now+")":x.open?" ("+T.free+")":"")));
+  l.push(opt("=",T.other));$("w").replaceChildren(...l);$("w").value=pick;if($("w").selectedIndex<0)$("w").value="";chosen()}
+const ssid=()=>{const v=$("w").value;return v=="="?$("o").value:v.slice(1)};
+function chosen(){const v=$("w").value,n=nets.find(x=>"~"+x.ssid==v);$("other").hidden=v!="=";$("pw").hidden=!v||!!(n&&n.open);$("ph").textContent=v=="~"+S.ssid?T.keep:v=="="?T.nopass:"";$("p").value=""}
+$("w").onchange=chosen;
+$("bs").onclick=job(async()=>{$("bs").textContent=T.scanning;const old=$("w").value;try{nets=await call("/api/scan")}finally{$("bs").textContent=T.again}choices(old);say(T.found(nets.length));$("w").focus()});
+function show(){const s=S.uptime_s,d=s/86400|0,h=(s/3600|0)%24,live=S.link.connected;
+  $("n").textContent=document.title=S.name;$("pill").textContent=live?T.p_on:T.p_off;$("pill").className="pill good";
+  const rows=[];if(S.ethernet||!S.wifi)rows.push([T.e,S.ethernet||T.off]);if(S.wifi||S.ssid)rows.push([T.wl,S.wifi?S.wifi+" · "+S.ssid+" · "+S.rssi+" dBm":T.off]);
+  rows.push([T.ph,live?T.on:T.off],[T.ut,(d?d+" "+T.day+" ":"")+(h||d?h+" "+T.hour+" ":"")+(s/60%60|0)+" "+T.min],[T.v,S.version]);
+  $("s").replaceChildren(...rows.flatMap(([a,b])=>{const x=document.createElement("dt"),y=document.createElement("dd");x.textContent=a;y.textContent=b;return[x,y]}));
+  const open=!S.set_up||!!code;$("lock").hidden=open;$("set").hidden=!open;$("fresh").hidden=S.set_up;$("nk").hidden=!S.set_up;$("u").hidden=!S.set_up||!code;all("[data-live]").forEach(x=>x.hidden=!live);
+  if(!ready){ready=true;$("h").value=S.name;choices(S.ssid?"~"+S.ssid:"")}}
+async function look(){const a=new AbortController(),t=setTimeout(()=>a.abort(),4000);try{S=await(await fetch("/api/status",{signal:a.signal})).json();show();return true}catch(e){$("pill").textContent=T.p_gone;$("pill").className="pill bad";return false}finally{clearTimeout(t)}}
+async function restarted(next){say(T.booting);await new Promise(r=>setTimeout(r,4000));for(let i=0;i<25;i++){if(await look()){code=next||code;ready=false;show();return say(T.back,"good")}await new Promise(r=>setTimeout(r,1500))}say(T.lost,"bad")}
+const agree=()=>!S.link.connected||confirm(T.sure);
+$("lock").onsubmit=job(async()=>{code=$("c").value;try{await call("/api/check")}catch(e){code="";throw e}$("c").value="";show()});
+$("set").onsubmit=job(async()=>{const b=new URLSearchParams({name:$("h").value.trim()}),v=$("w").value,k=S.set_up?$("k").value:$("k0").value;
+  if(v=="="&&!$("o").value)throw Error(T.need_wifi);
+  b.set("ssid",ssid());if($("p").value||ssid()!=S.ssid)b.set("wifi_pass",$("p").value);if(k||!S.set_up)b.set("code",k);
+  if(!agree())return;await call("/api/settings",b.toString());$("k").value=$("k0").value="";await restarted(k)});
+$("bu").onclick=job(async()=>{const f=$("i").files[0];if(!f)throw Error(T.nf);if(!agree())return;say(T.sending);$("g").hidden=false;try{await call("/api/update",new Uint8Array(await f.arrayBuffer()),x=>$("g").value=x)}finally{$("g").hidden=true;$("g").value=0}$("i").value="";await restarted()});
+$("br").onclick=job(async()=>{if(!agree())return;await call("/api/restart","");await restarted()});
+look();setInterval(()=>busy||look(),5000)
+</script></body></html>

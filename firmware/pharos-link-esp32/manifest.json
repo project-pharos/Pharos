@@ -1,0 +1,11 @@
+{
+ "file": "pharos_link_esp32.bin",
+ "first": "pharos_link_esp32_usb.bin",
+ "version": "0.2.0",
+ "chip": "ESP32",
+ "board": "sonoff_dongle_m",
+ "format": "esp",
+ "tested": false,
+ "sha256": "286bae10b06a859b86a28d672380b19a40ad28b94d22131d4bf80104dc7c3098",
+ "first_sha256": "3b13e82ef2c31ff472d4277383eab135b43b45d9f915b6105425b4b97c9ac258"
+}
