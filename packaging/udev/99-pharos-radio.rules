@@ -5,3 +5,5 @@ SUBSYSTEM=="block", ATTRS{idVendor}=="2886", ATTRS{idProduct}=="f00f", ENV{UDISK
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="7154", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio"
 # SONOFF Zigbee 3.0 USB Dongle Plus (ZBDongle-P, TI CC2652P hinter CP2102N): nur dieses Produkt, nicht jeder CP2102N
 SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="Sonoff Zigbee 3.0 USB Dongle Plus", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-cc2652p"
+# SONOFF Dongle Max (Dongle-M, EFR32MG24 hinter ESP32 und CP2102N)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="SONOFF Dongle Max MG24", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-efr32mg24"

@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Added
+- Sonoff Dongle Max (Dongle-M, EFR32MG24) as a radio stick, connected by USB. The
+  assistant writes the firmware over the Zigbee or Thread firmware the stick comes
+  with, without a button. Tried on the bench, not yet on a plant.
 
 ## [0.0.1-beta.1]
 First official release. The numbering starts anew here; the entries below with

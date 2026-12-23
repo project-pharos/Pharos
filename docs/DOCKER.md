@@ -41,6 +41,7 @@ For another port change the left number in `ports`.
 | Stick | In the container |
 |-------|------------------|
 | Sonoff ZBDongle-P | everything, including writing the firmware |
+| Sonoff Dongle Max (Dongle-M) | the same, connected by USB; not yet tried in the container |
 | Makerdiary nRF52840 MDK | works once it runs the Pharos firmware; the firmware is written on the host |
 
 To write the firmware of the Makerdiary stick, hold its button while plugging it

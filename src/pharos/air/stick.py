@@ -53,6 +53,14 @@ BOARDS = {
         "open_lines": (False, False),
         "boot_after_open_s": 1.0,
     },
+    "sonoff_dongle_m": {
+        "name": "SONOFF Dongle Max (Dongle-M)", "chip": "EFR32MG24", "tx_dbm_max": 17,
+        "fw_dir": "pharos-radio-efr32mg24", "flasher": "gecko", "baud": 115200,
+        "tested": False,
+        "usb_ids": [("10c4", "ea60")], "product_hints": ("sonoff dongle max mg24",),
+        # The ESP32 between USB and the radio chip restarts if DTR goes off before RTS; both on leaves it alone.
+        "open_lines": (True, True),
+    },
 }
 DEFAULT_BOARD = "mdk_nrf52840"
 
@@ -174,8 +182,8 @@ def _serial_board(vid, pid, prod):
     return None
 
 
-def probe(tty, baud, boot_s=0.0):
-    return query_version(tty, baud=baud, lines=(False, False), boot_s=boot_s)
+def probe(tty, baud, boot_s=0.0, lines=(False, False)):
+    return query_version(tty, baud=baud, lines=lines, boot_s=boot_s)
 
 
 def find(sys_usb=SYS_USB, sys_block=SYS_BLOCK, probe_serial=True):
@@ -191,7 +199,7 @@ def find(sys_usb=SYS_USB, sys_block=SYS_BLOCK, probe_serial=True):
         if sb:
             tty = _tty_of(d)
             info.update(board=sb, tty=tty, flash_without_button=True)
-            ver = probe(tty, BOARDS[sb]["baud"], BOARDS[sb].get("boot_after_open_s", 0.0)) \
+            ver = probe(tty, BOARDS[sb]["baud"], BOARDS[sb].get("boot_after_open_s", 0.0), BOARDS[sb]["open_lines"]) \
                 if (probe_serial and tty) else None
             if ver and ver.startswith("pharos-radio"):
                 info.update(state="pharos", version=ver)
@@ -290,7 +298,7 @@ def write_uf2(block_dev, data):
 def flash(path=None, progress=None, timeout_bootloader=20.0, timeout_app=25.0, finder=find):
     say = progress or (lambda *_: None)
     st0 = finder()
-    if st0.get("board") and board(st0["board"])["flasher"] == "ti_bsl":
+    if st0.get("board") and board(st0["board"])["flasher"] in ("ti_bsl", "gecko"):
         return flash_serial(st0, path=path, progress=progress)
     man = bundled() if path is None else {"path": path, "version": None, "family": None}
     if not man:
@@ -339,7 +347,7 @@ def flash(path=None, progress=None, timeout_bootloader=20.0, timeout_app=25.0, f
 
 
 def flash_serial(st, path=None, progress=None, timeout_app=15.0):
-    from . import tibsl
+    from . import gecko, tibsl
     b = board(st.get("board"))
     man = bundled(st.get("board")) if path is None else {"path": path, "version": None}
     if not man:
@@ -351,8 +359,8 @@ def flash_serial(st, path=None, progress=None, timeout_app=15.0):
     if not st.get("tty"):
         raise StickError("Funkstick ohne seriellen Port")
     try:
-        r = tibsl.open_and_flash(st["tty"], data, b, progress=progress)
-    except tibsl.BslError as e:
+        r = (gecko if b["flasher"] == "gecko" else tibsl).open_and_flash(st["tty"], data, b, progress=progress)
+    except (gecko.GeckoError, tibsl.BslError) as e:
         raise StickError(str(e))
     time.sleep(1.0)
     ver = _wait(lambda: query_version(st["tty"], baud=b["baud"], lines=b.get("open_lines"),

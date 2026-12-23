@@ -36,8 +36,9 @@ module parameters.
   Python 3.11 or newer, or any Linux with Docker
 - One of:
   - a USB radio stick: Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P;
-    not the "-E" variant) or a Makerdiary nRF52840 MDK USB Dongle. The assistant
-    writes the bundled stick firmware.
+    not the "-E" variant), Sonoff Dongle Max (Dongle-M, EFR32MG24; new, connected
+    by USB) or a Makerdiary nRF52840 MDK USB Dongle. The assistant writes the
+    bundled stick firmware.
   - the gateway the plant already has, connected by RS485 (USB adapter, built-in
     port or a network adapter for that line).
 - To move a plant from its gateway to the stick you need both once.
@@ -193,6 +194,7 @@ tried on a real plant with this version, and what only in tests:
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
+| Sonoff Dongle Max as the radio stick | not yet, only on the bench: receiving, sending in the right slot, writing the firmware |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |
 
@@ -220,6 +222,6 @@ permission for your own plant:
   and installing or operating it for others in return for payment.
 
 The text in [LICENSE](LICENSE) is what counts. It also covers the firmware of the
-Sonoff stick; the firmware of the Makerdiary stick is
-[GPL-3.0](firmware/pharos-radio/LICENSE). Parts of others in both are listed in
+Sonoff sticks; the firmware of the Makerdiary stick is
+[GPL-3.0](firmware/pharos-radio/LICENSE). Parts of others in them are listed in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

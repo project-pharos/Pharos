@@ -53,6 +53,7 @@ The terms are in [LICENSE](../LICENSE) and
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Pharos 1.x is under
 GPL-3.0; its copyright holder has licensed the parts retained in 2.0, the
 firmware of the CC2652P stick included, under the licence of this repository.
+The firmware for the EFR32MG24 is derived from it and under the same licence.
 The firmware of the Makerdiary stick stays under GPL-3.0. Third-party components
 remain under their own licences.
 
