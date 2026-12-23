@@ -15,7 +15,19 @@ versioning.
   version, and a new module on a bench supply: search, values, switching off and on,
   the return after an outage. Not yet tried: Wi-Fi, PoE and a plant.
 - Description of the move from the previous controller over an RS485 network adapter.
+- The assistant can move a plant to the stick without reading its gateway (experimental):
+  modules without a network report to Pharos and are admitted after a look at the
+  sticker. There is no easy way back to the gateway. Tried with one module on a bench
+  supply.
+- Rapid shutdown on AC loss can be chosen under *Settings → Modules*: determined
+  by the system, enabled or disabled. A table shows what every module reports.
+  Without a choice Pharos only reads the setting and changes nothing.
 ### Fixed
+- A module from another network keeps its old short id until it gets a new one. Its place
+  and its values could go to the module that has this number in the plant.
+- The channel scan did not list other networks once Pharos had a key of its own.
+- A stick that is plugged in but not passed to the container was reported as one with
+  foreign firmware.
 - A network created while the channels were still being scanned ended up on the channel
   the stick had before. Sending can now only be switched on after the scan.
 - After letting a gateway run its network again, the assistant says to disconnect it from

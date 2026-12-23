@@ -158,7 +158,7 @@ def make_handler(service, webui_dir):
             if path == "/api/settings/registry":
                 return self._json(registry)
             if path == "/api/settings/values":
-                return self._answer(lambda: settings.values(registry))
+                return self._answer(lambda: settings.values(registry, service))
             if path == "/api/settings/meta":
                 return self._json({})
             if path.startswith("/api/view/"):
@@ -181,7 +181,7 @@ def make_handler(service, webui_dir):
                 return self._answer(lambda: POST[path](service, body))
             if path == "/api/settings":
                 return self._answer(lambda: settings.apply(registry, body.get("values") or {},
-                                                           body.get("confirm") or []))
+                                                           body.get("confirm") or [], service))
             if path.startswith("/api/action/"):
                 return self._answer(lambda: settings.run_action(path[len("/api/action/"):], service, body))
             return self._json({"error": "not found", "path": path}, 404)

@@ -9,13 +9,15 @@ from ..air.identity import Identity
 from ..plant import inventory, labels
 from ..plant.history import HistoryDB
 from ..plant.live import Live, is_fresh
-from ..wire import measure, tree
+from ..plant.loss import LossSetting
+from ..wire import loss, measure, tree
 from ..wired import reader
 from .gateway import open_line
 
 VERSION_GAP = 1.5              # seconds between two commands to modules
 VERSION_RETRY = 10.0           # ask a module again after this long without an answer, then after twice as long ...
 VERSION_RETRY_MAX = 120.0      # ... and so on up to this
+AWAKE_SECONDS = 300.0          # a module heard within this time is awake and can take a command
 SEARCH_DEFAULT, SEARCH_MAX = 900, 3600
 STRANGERS_KEPT = 200
 STICK_FILE = "stick.json"      # address and access code of a stick on the network; missing for a stick on USB
@@ -44,6 +46,7 @@ class Service:
         self.plant = inventory.Plant.from_dict(store.read("plant.json") or {})
         self.versions = store.read("versions.json") or {}          # serial -> version text
         self.settings = store.read("settings.json") or {}
+        self.loss = LossSetting(store.read("signal_loss.json"), self.settings.get("signal_loss"))
         self.history = HistoryDB(store.path("history.sqlite"), clock=clock)
         self.live = Live(store.read("energy.json"), save=lambda state: store.write("energy.json", state),
                          recorder=self.history, clock=clock)
@@ -91,6 +94,7 @@ class Service:
         if self.search and now >= self.search["until"]:
             self.search_stop()
         self._ask_versions()
+        self._ask_loss_setting()
 
     def _index(self):
         self._labels = {module.serial: module.label for module in self.plant.modules()}
@@ -119,7 +123,14 @@ class Service:
         text = text.strip()
         with self.radio.hold() as coordinator:
             module = coordinator.modules.get(short_id)
-        if module is None or measure.generation_of(text) is None:
+        if module is None:
+            return
+        setting = loss.read(text)
+        if setting is not None:
+            if self.loss.heard(module.serial, setting, self.clock()):
+                self.store.write("signal_loss.json", self.loss.known)
+            return
+        if measure.generation_of(text) is None:
             return
         if self.versions.get(module.serial) != text:
             self.versions[module.serial] = text
@@ -147,6 +158,22 @@ class Service:
                 self._asked[short_id] = now + min(VERSION_RETRY * 2 ** tries, VERSION_RETRY_MAX), min(tries + 1, 8)
                 coordinator.ask(short_id, "Version")
                 return
+
+    def _ask_loss_setting(self):
+        """Read, and if the user chose so change, what the modules of the plant do without a network."""
+        now, wall = time.monotonic(), self.clock()
+        if self.search or now - self._asked_at < VERSION_GAP:
+            return
+        with self.radio.hold() as coordinator:
+            if not coordinator.active:
+                return
+            awake = {module.serial: short_id for short_id, module in coordinator.modules.items()
+                     if module.serial in self._labels and module.serial in self.versions and
+                     module.address is not None and module.heard is not None and wall - module.heard <= AWAKE_SECONDS}
+            found = self.loss.next(awake)
+            if found is not None:
+                self._asked_at = now
+                coordinator.ask(awake[found[0]], found[1])
 
     # ----------------------------------------------------------------------------------- reading
     def state(self):
@@ -298,6 +325,7 @@ class Service:
             self._index()
             self.store.write("plant.json", plant.to_dict())
         self.live.forget(set(self._labels.values()))
+        self.loss.forget(before - set(self._labels))
         for serial in self._labels:
             self.unassigned.pop(serial, None)
         if self.radio is not None:
@@ -334,6 +362,15 @@ class Service:
                 raise Refused("not_sending")
             coordinator.set_power(on)
             return {"ok": True, "on": on, "confirmed": coordinator.power_confirmed is on}
+
+    def set_loss_mode(self, mode):
+        """Choose what the modules do when the network disappears.  The caller has asked for confirmation."""
+        self.loss.choose(mode)
+        self.settings["signal_loss"] = mode
+        self.store.write("settings.json", self.settings)
+
+    def loss_table(self):
+        return [dict(self.loss.state(serial), module=label) for serial, label in self._labels.items()]
 
     def set_sending(self, body):
         if self.radio is None:
@@ -669,7 +706,7 @@ class Service:
         self.history.close()
         removed = []
         for name in ("plant.json", "network.json", "versions.json", "energy.json", "settings.json",
-                     "history.sqlite", "history.sqlite-wal", "history.sqlite-shm"):
+                     "signal_loss.json", "history.sqlite", "history.sqlite-wal", "history.sqlite-shm"):
             try:
                 os.remove(self.store.path(name))
                 removed.append(name)
@@ -684,7 +721,8 @@ class Service:
             self.plant = demo_plant()
             self._index()
         sun = max(0.0, math.sin((now % 86400) / 86400.0 * math.pi))
-        for i, label in enumerate(self._labels.values()):
+        for i, (serial, label) in enumerate(self._labels.items()):
+            self.loss.heard(serial, loss.Setting(self.loss.mode != "off", True), now)
             vin = 34.0 + 3.0 * math.sin(now / 60.0 + i)
             iin = max(0.0, 8.0 * (0.25 + 0.75 * sun) + 0.4 * math.sin(now / 17.0 + i * 1.7))
             self.live.update(label, {"vin": round(vin, 2), "vout": round(vin - 0.4, 1), "iin": round(iin, 3),

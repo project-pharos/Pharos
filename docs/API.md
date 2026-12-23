@@ -52,7 +52,8 @@ network.
 | `/api/setup/identity` | channel and network id; never the key |
 | `/api/setup/modules` | all modules known to the coordinator |
 | `/api/setup/search` | state of a running module search |
-| `/api/settings/registry`, `/api/settings/values` | settings of the computer (network, Wi-Fi, time) |
+| `/api/settings/registry`, `/api/settings/values` | settings: rapid shutdown of the modules, network, Wi-Fi, time |
+| `/api/view/modules_signal_loss` | what every module does when the network disappears, as it reported last |
 | `/api/system/network`, `/api/system/time` | network and clock |
 | `/api/update` | installed version, update settings and state |
 
@@ -69,6 +70,18 @@ curl -X POST http://pharos.local:8788/api/action/pv \
 | `/api/action/power.pv_on`, `/api/action/power.pv_off` | `confirm` | the same with fixed direction |
 
 The stick has to be sending, or the gateway has to answer (`not_sending` otherwise).
+
+Rapid shutdown on AC loss, that is, what the modules do when they hear no
+network any more:
+
+```bash
+curl -X POST http://pharos.local:8788/api/settings -H 'Content-Type: application/json' \
+     -d '{"values": {"modules.signal_loss": "off"}, "confirm": ["modules.signal_loss"]}'
+```
+
+`on`: they switch off. `off`: they stay on. `auto`: Pharos changes nothing. Each
+module gets the setting when it is awake; the table at
+`/api/view/modules_signal_loss` tells how far that is.
 
 ## Setting up
 
