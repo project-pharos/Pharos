@@ -139,7 +139,8 @@ reported after two minutes. No search was needed.
 Observed on one new module (generation `0x41`, `H9.0012`) on a bench supply:
 about ten seconds after the last beacon it switched its output off by itself.
 Three minutes later the beacons came back, and its output rose about three
-seconds after that. So a plant produces nothing while its radio network is down.
+seconds after that. So a plant produces nothing while its radio network is down,
+unless its modules are set to stay on (see "Behaviour without a network").
 
 Every node hands out the seats below it by itself; the coordinator only decides
 about its direct children. A network that forms anew can therefore leave a module
@@ -188,11 +189,22 @@ The other fields are different settings, which Pharos neither uses nor changes.
 dot leaves the value at its place alone.
 
 The answers and a command `Smrt_........S0001...0000` were recorded on a plant
-with 22 modules while its previous controller ran it. That the modules then
-behave this way when the network is gone follows from the name the previous
-controller gave the setting; Pharos has not measured it. After the command many
+with 22 modules while its previous controller ran it. After the command many
 modules went on answering `N`, for reasons unknown. Pharos therefore repeats a
 change only a few times, at growing intervals.
+
+Measured on one module (generation `0x41`, `H9.0012`) on a bench supply of 30 V,
+with a meter at its output and nothing else connected:
+
+| Setting | Beacons end while the module is | Output |
+|---------|---------------------------------|--------|
+| `00` | on | 0 V after ten to twelve seconds |
+| `01` | on | still 30 V after about 15 minutes |
+| `01` | off, by the power bit | still 0 V after about six minutes |
+
+So with `01` the module stays as it was told last. The power bit switched it off
+and on with either setting. It came with `00` and answered `S` within seconds
+after both changes.
 
 ### Measurement report (`wire/measure.py`)
 

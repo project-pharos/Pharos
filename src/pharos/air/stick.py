@@ -199,13 +199,14 @@ def find(sys_usb=SYS_USB, sys_block=SYS_BLOCK, probe_serial=True):
         if sb:
             tty = _tty_of(d)
             info.update(board=sb, tty=tty, flash_without_button=True)
+            passed = bool(tty) and os.path.exists(tty)      # a container sees sticks it was not given
             ver = probe(tty, BOARDS[sb]["baud"], BOARDS[sb].get("boot_after_open_s", 0.0), BOARDS[sb]["open_lines"]) \
-                if (probe_serial and tty) else None
+                if (probe_serial and passed) else None
             if ver and ver.startswith("pharos-radio"):
                 info.update(state="pharos", version=ver)
                 return info
             info.update(state="foreign" if probe_serial else "serial", board_name=BOARDS[sb]["name"])
-            if tty and not os.path.exists(tty):             # plugged in, but not passed to this container
+            if tty and not passed:
                 info["state"] = "no_access"
             if best["state"] in ("none", "foreign", "no_access"):
                 best = info

@@ -175,8 +175,9 @@ Pharos switches power electronics.
 - Rapid shutdown on AC loss is a setting inside the modules. Pharos leaves it as
   it is until you choose otherwise. When it is disabled, the lines from the roof
   carry high DC voltage even during a power failure, and unplugging the stick or
-  the gateway switches nothing off. Whether that is allowed depends on where you
-  live and on your installation.
+  the gateway switches nothing off. Nor can Pharos switch off modules it does not
+  reach. Whether that is allowed depends on where you live and on your
+  installation.
 - Pharos is not a certified rapid-shutdown device and does not replace one.
 
 ## Development
@@ -209,7 +210,7 @@ tried on a real plant with this version, and what only in tests:
 | Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
 | Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
 | Switching the module outputs off and on, over the stick and through the gateway | yes |
-| Enabling and disabling rapid shutdown on AC loss | not yet; the answers of real modules are used in the tests |
+| Enabling and disabling rapid shutdown on AC loss | not yet on a plant; on the bench one module took both settings and behaved accordingly |
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
