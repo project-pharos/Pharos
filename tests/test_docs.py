@@ -53,6 +53,13 @@ def test_the_licence_text_is_complete():
     assert hashlib.sha256(standard.encode("utf-8")).hexdigest() == POLYFORM_NONCOMMERCIAL
 
 
+def test_the_makerdiary_firmware_keeps_its_own_licence():
+    """Its USB ID comes from a registry for open-source projects."""
+    text = open(os.path.join(ROOT, "firmware", "pharos-radio", "LICENSE"), encoding="utf-8").read()
+    assert text.split()[:6] == ["GNU", "GENERAL", "PUBLIC", "LICENSE", "Version", "3,"]
+    assert "GPL-3.0" in open(os.path.join(ROOT, "firmware", "pharos-radio", "README.md"), encoding="utf-8").read()
+
+
 def test_examples_of_sticker_codes_are_right():
     """A serial number and a sticker code shown side by side must belong together."""
     import sys

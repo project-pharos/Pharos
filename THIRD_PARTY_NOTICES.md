@@ -7,7 +7,9 @@ installed as a package dependency and not bundled.
 
 ## Stick firmware (`firmware/`)
 
-Our firmware sources are under the same licence as Pharos. The two firmware
+Our own sources of the Makerdiary stick firmware (`firmware/pharos-radio`) are
+GPL-3.0, see the `LICENSE` there; those of the CC2652P firmware are under the
+same licence as Pharos. The two firmware
 images that ship ready-built contain code of other projects. Their notices are
 in `LICENSES/` and travel with every copy of the images:
 
