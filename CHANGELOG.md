@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Licence
+- Pharos is under the PolyForm Noncommercial License 1.0.0 instead of MIT, with an
+  additional permission to run one's own plant, paid feed-in included. Selling
+  Pharos or offering it as a paid service needs the consent of the licensor.
 ### Added
 - Container image and `packaging/docker/compose.yaml`: the radio stick is passed
   through as `/dev/pharos-radio`, the web interface is on port 8788. See

@@ -1,8 +1,9 @@
 # Third-party notices
 
-Pharos is MIT-licensed (see `LICENSE`). The Python code and the web interface
-need nothing beyond the Python standard library and `pyserial` (BSD-3-Clause),
-which is installed as a package dependency and not bundled.
+Pharos is under the PolyForm Noncommercial License 1.0.0 with an additional
+permission (see `LICENSE`). The Python code and the web interface need nothing
+beyond the Python standard library and `pyserial` (BSD-3-Clause), which is
+installed as a package dependency and not bundled.
 
 ## Stick firmware (`firmware/`)
 
