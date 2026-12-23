@@ -67,7 +67,7 @@ docker compose cp pharos:/var/lib/pharos ./backup      # copy of the data, conta
 ```
 
 Without further settings this follows the releases. `PHAROS_VERSION` in `.env`
-chooses something else: a fixed version such as `2.0.0-beta.1`, or `edge` for the
+chooses something else: a fixed version such as `0.0.1-beta.1`, or `edge` for the
 current state of `master`, which is meant for testing.
 
 The data is in the volume `data` and survives updates. `docker compose down -v`

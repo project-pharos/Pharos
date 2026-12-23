@@ -18,9 +18,9 @@ The same version is written in two ways:
 
 | Kind | In the code | In the changelog and, with `v` in front, as the tag |
 |------|-------------|------------------------------------------------------|
-| Alpha | `2.0.0a9` | `2.0.0-alpha.9` |
-| Beta | `2.0.0b2` | `2.0.0-beta.2` |
-| Release | `2.0.0` | `2.0.0` |
+| Alpha | `0.0.2a1` | `0.0.2-alpha.1` |
+| Beta | `0.0.1b1` | `0.0.1-beta.1` |
+| Release | `0.0.1` | `0.0.1` |
 
 An alpha becomes a pre-release on GitHub. Any other tag becomes the *latest*
 release, which the download links in the readme point to, and is offered
@@ -45,8 +45,8 @@ container moves in both cases.
    stays as it is.
 
    ```bash
-   CODE=2.0.0b2
-   NAME=2.0.0-beta.2
+   CODE=0.0.1b1
+   NAME=0.0.1-beta.1
 
    sed -i "s/^__version__ = .*/__version__ = \"$CODE\"/" src/pharos/__init__.py
    sed -i "s/^version = .*/version = \"$CODE\"/" pyproject.toml
@@ -81,7 +81,7 @@ container moves in both cases.
    [releases page](https://github.com/project-pharos/Pharos/releases).
 
 6. **Raspberry Pi image.** On GitHub: *Actions* → *Pi image* → *Run workflow*,
-   and enter the tag, for example `v2.0.0-beta.2`. The image is built from that
+   and enter the tag, for example `v0.0.1-beta.1`. The image is built from that
    tag and added to the release, which takes about half an hour, sometimes longer.
 
 ## Only for the first container image

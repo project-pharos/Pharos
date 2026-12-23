@@ -30,11 +30,11 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 
 ## Origin
 
-Pharos 2.0 builds on Pharos 1.x, its predecessor by the same authors. Both were
+This Pharos builds on Pharos 1.x, its predecessor by the same authors. Both were
 developed for interoperability with existing photovoltaic equipment through its
 wireless and serial communication interfaces.
 
-For 2.0 the radio communication (`pharos.wire`, the coordinator in
+For this version the radio communication (`pharos.wire`, the coordinator in
 `pharos.air`), the gateway communication (`pharos.wired`) and the application
 around them were reimplemented by developers familiar with 1.x.
 

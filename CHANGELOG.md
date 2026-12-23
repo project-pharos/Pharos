@@ -6,6 +6,12 @@ versioning.
 
 ## [Unreleased]
 
+## [0.0.1-beta.1]
+First official release. The numbering starts anew here; the entries below with
+2.0.0 are the development versions that led to it.
+### Changed
+- The Debian package installs over every earlier one, although its number is lower.
+
 ## [2.0.0-beta.3]
 ### Changed
 - One file for each way to install, under a name that stays the same:

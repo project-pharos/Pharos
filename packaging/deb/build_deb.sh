@@ -5,7 +5,9 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 ver="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$here/src/pharos/__init__.py")"
 out="${1:-$here/dist}"; mkdir -p "$out"
-# pre-releases sort before the release: 2.0.0a3 -> 2.0.0~a3
+# pre-releases sort before the release: 0.0.2a3 -> 0.0.2~a3
+# The "1:" in front of the package version ranks above every package without it: the numbering
+# started anew at 0.0.1, and earlier packages (0.2.x, 2.0.0 betas) must still be upgradable.
 debver="$(echo "$ver" | sed -E 's/([0-9])(a|b|rc|\.dev)([0-9]+)$/\1~\2\3/')"
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 
@@ -26,7 +28,7 @@ echo /etc/pharos/pharos.toml > "$stage/DEBIAN/conffiles"
 
 cat > "$stage/DEBIAN/control" <<CTL
 Package: pharos
-Version: $debver
+Version: 1:$debver
 Architecture: all
 Maintainer: The contributors
 Depends: python3 (>= 3.11), python3-serial
