@@ -3,7 +3,7 @@
 Bindet den Stick über **LAN (auch PoE) oder WLAN** an Pharos an. Der Funkchip im Stick behält seine eigene Firmware
 ([`pharos-radio-efr32mg24`](../pharos-radio-efr32mg24/README.md)); der ESP32 reicht nur dessen Bytes weiter.
 
-**Stand 0.1.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
+**Stand 0.2.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
 Dateien, Rückkehr nach einer abstürzenden Version, Empfang und Senden (Antwortzeit im Mittel 8 ms), ein neues Modul am
 Labornetzteil. **Noch nicht erprobt:**
 WLAN, Einrichtungs-WLAN, PoE, Betrieb an einer Anlage.
@@ -25,7 +25,7 @@ Zurück: `esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0 dongle-max-ori
 
 1. Mit LAN-Kabel: die Adresse des Sticks aus dem Router nehmen und im Browser öffnen. Ohne: mit dem WLAN
    `pharos-stick-xxxx` verbinden, die Seite öffnet sich von selbst (sonst `http://192.168.4.1`).
-2. **Zugangscode** festlegen (mindestens 8 Zeichen), bei Bedarf WLAN eintragen. Bis dahin ist der Stick offen: Wer ihn
+2. **Zugangscode** festlegen (mindestens 8 Zeichen), bei Bedarf WLAN suchen und aus der Liste wählen. Bis dahin ist der Stick offen: Wer ihn
    zuerst erreicht, legt den Code fest.
 3. In Pharos: Einrichtung, *Funkstick*, *Anschluss des Sticks*: Netzwerk, Adresse und Zugangscode.
 
@@ -49,7 +49,7 @@ Pharos bringt zu jeder Version die passende Firmware für beide Chips mit. „Fi
 genau diesen Stand, auch zurück auf einen älteren. Der Stick lädt nie selbst etwas aus dem Internet.
 
 Eine neue Version liegt zuerst neben der alten. Hat der Stick damit nicht innerhalb von 5 Minuten 20 Sekunden lang Netz,
-startet er die alte wieder.
+startet er die alte wieder. Eine Anfrage mit richtigem Zugangscode bestätigt die neue Version sofort.
 
 ## Schnittstellen
 
@@ -63,8 +63,8 @@ Stick:   OK                                          (oder NO)
 
 Solange dort niemand verbunden ist, arbeitet der Stick wie bisher über USB.
 
-**HTTP 80:** `GET /api/status`, `GET /api/nonce`, `GET /api/scan`, `POST /api/settings`, `/api/update`, `/api/restart`,
-`/api/radio/restart`, `/api/radio/bootloader`. Alles, was etwas ändert, trägt `X-Nonce`, `X-Digest` (SHA-256 des Inhalts)
+**HTTP 80:** `GET /api/status`, `GET /api/nonce`, `GET /api/scan`, `GET /api/check` (stimmt der Zugangscode?), `POST /api/settings`, `/api/update`, `/api/restart`,
+`/api/radio/restart`, `/api/radio/bootloader`. Alles, was etwas ändert, sowie `scan` und `check` tragen `X-Nonce`, `X-Digest` (SHA-256 des Inhalts)
 und `X-Answer` = HMAC-SHA256(Zugangscode, Nonce ⏎ Pfad ⏎ Digest). Jede Nonce gilt einmal und 60 Sekunden lang.
 
 **Sicherheit:** Der Zugangscode geht nur beim Festlegen unverschlüsselt über das Netz. Die Verbindung selbst ist nicht

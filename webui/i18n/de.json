@@ -475,7 +475,7 @@
   "wiz.gq_hint": "Ohne Ausstecken: Pharos kann das bisherige Gateway über die RS485-Leitung anweisen, nicht mehr zu senden. Vorher „Übernahme vorbereiten“ wählen.",
   "wiz.gq_undo": "Gateway wieder senden lassen",
   "wiz.gq_undo_confirm": "Das bisherige Gateway führt das Funknetz dann wieder selbst. Der Funkstick hört auf zu senden, sobald er es hört.",
-  "wiz.gq_undone": "Das bisherige Gateway sendet wieder. Nimm das Gateway jetzt für etwa 10 Sekunden vom Strom: Ältere Gateways senden sonst leere Signale, und die Module melden sich nicht.",
+  "wiz.gq_undone": "Das bisherige Gateway sendet wieder. Nehmen Sie das Gateway jetzt für etwa 10 Sekunden vom Strom: Ältere Gateways senden sonst leere Signale, und die Module melden sich nicht.",
   "wiz.gw_addr": "Adresse",
   "wiz.gw_check1": "Hat das Gateway Strom (leuchtet die LED)?",
   "wiz.gw_check2": "Steckt der USB-RS485-Adapter am Raspberry Pi und sind die Adern A und B richtig angeschlossen?",

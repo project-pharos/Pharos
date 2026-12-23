@@ -82,6 +82,7 @@ static bool signed_request(httpd_req_t *q, char digest[65]) {
   snprintf(text, sizeof text, "%s\n%.60s\n%s", nonce, q->uri, digest);
   bool ok = known && code_answer(text, want) && same_text(want, answer);
   if (!ok) vTaskDelay(pdMS_TO_TICKS(500));
+  else esp_ota_mark_app_valid_cancel_rollback();   /* whoever gets here can also update again: a restart now is no failure */
   return ok;
 }
 
@@ -201,6 +202,12 @@ static esp_err_t get_scan(httpd_req_t *q) {
   return httpd_resp_sendstr(q, out);
 }
 
+/* Only tells whether the access code is right. */
+static esp_err_t get_check(httpd_req_t *q) {
+  char digest[65];
+  return g_config.code[0] && !signed_request(q, digest) ? fail(q, "403 Forbidden", "wrong_code") : fine(q);
+}
+
 /* A new version of this program.  Written to the idle half of the memory; started only when it is complete. */
 static esp_err_t post_update(httpd_req_t *q) {
   static uint8_t buf[2048];
@@ -272,12 +279,12 @@ static esp_err_t elsewhere(httpd_req_t *q, httpd_err_code_t e) {
 
 void web_start(void) {
   httpd_config_t c = HTTPD_DEFAULT_CONFIG();
-  c.stack_size = 8192; c.max_uri_handlers = 10; c.lru_purge_enable = true; c.max_open_sockets = 5; c.recv_wait_timeout = 8;
+  c.stack_size = 8192; c.max_uri_handlers = 12; c.lru_purge_enable = true; c.max_open_sockets = 5; c.recv_wait_timeout = 8;
   httpd_handle_t h;
   if (httpd_start(&h, &c) != ESP_OK) return;
   const httpd_uri_t all[] = {
     { "/", HTTP_GET, get_page, NULL }, { "/api/status", HTTP_GET, get_status, NULL }, { "/api/nonce", HTTP_GET, get_nonce, NULL },
-    { "/api/scan", HTTP_GET, get_scan, NULL }, { "/api/settings", HTTP_POST, post_settings, NULL },
+    { "/api/scan", HTTP_GET, get_scan, NULL }, { "/api/check", HTTP_GET, get_check, NULL }, { "/api/settings", HTTP_POST, post_settings, NULL },
     { "/api/update", HTTP_POST, post_update, NULL }, { "/api/restart", HTTP_POST, post_restart, NULL },
     { "/api/radio/restart", HTTP_POST, post_radio, NULL }, { "/api/radio/bootloader", HTTP_POST, post_radio, (void *)1 } };
   for (size_t i = 0; i < sizeof all / sizeof all[0]; i++) httpd_register_uri_handler(h, &all[i]);

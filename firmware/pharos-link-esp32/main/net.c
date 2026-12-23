@@ -177,13 +177,15 @@ int net_scan(char *out, size_t size) {
   if (off) { esp_wifi_set_mode(WIFI_MODE_STA); esp_wifi_start(); }
   else if (!s_sta_on) esp_wifi_set_mode(WIFI_MODE_APSTA);
   wifi_scan_config_t sc = { 0 };
-  static wifi_ap_record_t rec[20];
+  static wifi_ap_record_t rec[40];
   uint16_t count = 0;
   size_t n = snprintf(out, size, "[");
-  if (esp_wifi_scan_start(&sc, true) == ESP_OK) { count = 20; esp_wifi_scan_get_ap_records(&count, rec); }
+  if (esp_wifi_scan_start(&sc, true) == ESP_OK) { count = 40; esp_wifi_scan_get_ap_records(&count, rec); }
   for (int i = 0; i < count && n + 260 < size; i++) {
     char name[200];
-    if (!rec[i].ssid[0]) continue;
+    bool shown = !rec[i].ssid[0];                /* the strongest comes first; one entry for each name is enough */
+    for (int k = 0; k < i && !shown; k++) shown = !strcmp((char *)rec[k].ssid, (char *)rec[i].ssid);
+    if (shown) continue;
     quoted(name, sizeof name, (char *)rec[i].ssid);
     n += snprintf(out + n, size - n, "%s{\"ssid\":\"%s\",\"rssi\":%d,\"channel\":%d,\"open\":%s}", n > 1 ? "," : "",
                   name, rec[i].rssi, rec[i].primary, rec[i].authmode == WIFI_AUTH_OPEN ? "true" : "false");
