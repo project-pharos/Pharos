@@ -49,14 +49,14 @@ in. It appears as the drive `UF2BOOT`; copy
 
 If the stick was unplugged and Pharos does not find it again, run
 `docker compose restart`: Docker looks devices up only when a container starts.
-For the same reason the container does not start while the stick is missing.
+For the same reason the container does not start while the stick is missing;
+`PHAROS_STICK=/dev/null docker compose up -d` starts it without one.
 
 ## Plant on its gateway
 
 For an RS485 adapter, remove the `#` from its line in `compose.yaml`, enter its
 name on the left and use `/dev/ttyUSB1` in the setup assistant. A network adapter
-needs no device. Without a stick, delete the `PHAROS_STICK` line; if no device is
-left, delete `devices:` too.
+needs no device. Without a stick, write `PHAROS_STICK=/dev/null` into `.env`.
 
 ## Update, data, settings
 

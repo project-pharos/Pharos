@@ -89,6 +89,8 @@ If step 5 answers `denied` or `unauthorized`, the package is still private. On
 GitHub open the organization → *Packages* → `pharos` → *Package settings* →
 *Change visibility* → *Public*.
 
+The image contains the source code, so this makes the code public as well.
+
 ## If something goes wrong
 
 - **A job failed for an outside reason** (network, registry): open the run and
