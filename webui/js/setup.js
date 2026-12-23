@@ -28,7 +28,7 @@
   const GW_LEAD = { migrate: "wiz.gwr_lead", keep: "wiz.gwk_lead" };
   const GW_TITLE = { migrate: "wiz.gwr_title", keep: "wiz.gwk_title" };
   const GW_STEP = { migrate: "wiz.st_gateway", keep: "wiz.st_gateway_keep" };
-  const RADIO_ST = { pharos: "wiz.rs_pharos", bootloader: "wiz.rs_bootloader", foreign: "wiz.rs_foreign", none: "wiz.rs_none", no_access: "wiz.rs_no_access", error: "wiz.rs_error", serial: "wiz.rs_serial",
+  const RADIO_ST = { pharos: "wiz.rs_pharos", bootloader: "wiz.rs_bootloader", foreign: "wiz.rs_foreign", none: "wiz.rs_none", connecting: "wiz.rs_connecting", no_access: "wiz.rs_no_access", error: "wiz.rs_error", serial: "wiz.rs_serial",
     gateway: "wiz.rs_gateway" };
   const FLASH_KEYS = { re: "wiz.rs_reflash", first: "wiz.rs_flash" };
   const TX_ERR = { not_permitted: "wiz.tx_e_permit", no_network: "wiz.rs_tx_e_net", stick_not_ready: "wiz.rs_tx_e_clock", coordinator_present: "wiz.rs_tx_e_gw",
@@ -105,7 +105,8 @@
     if (cur() !== "stick") return;
     if (W.radio && W.radio.state === "pharos" && W.radio.connected) W.done.add("stick");
     redraw();
-    if (W.radio && W.radio.scan && W.radio.scan.state === "running") W.timer = setTimeout(LOAD.stick, 2000);
+    const r = W.radio || {};
+    if ((r.scan && r.scan.state === "running") || (r.network && !r.connected && !r.error)) W.timer = setTimeout(LOAD.stick, 2000);
   };
   function networksHTML(scan) {
     if (!scan || scan.state === "idle") return "";
@@ -133,10 +134,10 @@
     if (state === "foreign" && !r.flash_without_button) h += P.notice("info", e(t("wiz.rs_button_hint")));
     if (state === "serial") h += P.notice("info", e(t("wiz.rs_foreign_serial")));
     h += '<div class="wiz-acts">' +
-      (r.bundled && state !== "none" && state !== "no_access" && state !== "error" ? '<button type="button" class="btn' + (state === "pharos" && !r.update ? " ghost" : "") + '" data-act="radio-flash">' + P.icon("chip", "sm") + "<span>" + e(t(state === "pharos" ? FLASH_KEYS.re : FLASH_KEYS.first)) + "</span></button>" : "") +
+      (r.bundled && state !== "none" && state !== "no_access" && state !== "connecting" && state !== "error" ? '<button type="button" class="btn' + (state === "pharos" && !r.update ? " ghost" : "") + '" data-act="radio-flash">' + P.icon("chip", "sm") + "<span>" + e(t(state === "pharos" ? FLASH_KEYS.re : FLASH_KEYS.first)) + "</span></button>" : "") +
       '<button type="button" class="btn ghost" data-act="radio-refresh">' + P.icon("refresh", "sm") + "<span>" + e(t("wiz.rs_refresh")) + "</span></button>" +
-      (r.connected ? '<button type="button" class="btn ghost" data-act="radio-scan">' + P.icon("search", "sm") + "<span>" + e(t("wiz.rs_scan")) + "</span></button>" : "") + "</div>" +
-      msgBox("radio") + networksHTML(r.scan) + stickWayHTML(r);
+      (r.connected && !isRelearn() ? '<button type="button" class="btn ghost" data-act="radio-scan">' + P.icon("search", "sm") + "<span>" + e(t("wiz.rs_scan")) + "</span></button>" : "") + "</div>" +
+      msgBox("radio") + (isRelearn() ? "" : networksHTML(r.scan)) + stickWayHTML(r);
     if (state === "none") h += '<details class="adv wiz-sub"><summary>' + e(t("wiz.rs_compat")) + '</summary><ul class="checklist">' +
       (r.compatible || []).map(c => "<li>" + e(c.name + " – " + t("wiz.rs_compat_dbm", { dbm: c.tx_dbm_max }) + ", " + t(c.tested ? "wiz.rs_compat_tested" : "wiz.rs_compat_prepared")) + "</li>").join("") + "</ul></details>";
     return h + nav();
@@ -504,7 +505,7 @@
     const placed = mods.filter(m => m.address != null).length;
     h += '<p class="muted">' + e(t("wiz.sen_counts", { n: placed, all: mods.length })) + "</p>";
     if (s.running) {
-      h += P.notice("info", e(t("wiz.sen_running", { s: s.seconds_left }))) +
+      h += P.notice("info", e(t("wiz.sen_running", { m: Math.ceil(s.seconds_left / 60) }))) +
         '<div class="wiz-acts"><button type="button" class="btn ghost" data-act="se-stop">' + e(t("wiz.se_stop")) + "</button></div>";
     } else {
       h += '<fieldset class="wiz-prop"><div class="field-row">' +
@@ -532,7 +533,7 @@
   function askingHTML(list) {
     const seen = new Set(list.map(a => a.serial));
     W.pick.forEach(s => { if (!seen.has(s)) W.pick.delete(s); });
-    if (!list.length) return W.search.running && isRelearn() ? '<p class="muted">' + e(t("wiz.rl_waiting")) + "</p>" : "";
+    if (!list.length) return W.search.running && isRelearn() ? '<p class="muted">' + e(t(((W.found && W.found.modules) || []).length ? "wiz.rl_waiting_more" : "wiz.rl_waiting")) + "</p>" : "";
     return '<h3 class="wiz-h3">' + e(t("wiz.rl_asking", { n: list.length })) + '</h3><p class="muted">' + e(t("wiz.rl_compare")) + "</p>" +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th></th><th>' + e(t("wiz.as_sort_barcode")) + "</th><th>" + e(t("wiz.as_serial")) + "</th></tr></thead><tbody>" +
       list.map(a => '<tr><td><input type="checkbox" data-pick="' + e(a.serial) + '"' + (W.pick.has(a.serial) ? " checked" : "") + ' aria-label="' + e(t("wiz.rl_pick", { code: a.barcode })) + '"></td><td class="mono">' + e(a.barcode) + '</td><td class="mono">' + e(a.serial) + "</td></tr>").join("") +

@@ -27,6 +27,7 @@ def image(version="9.9.9", project=netstick.PROJECT):
 class FakeStick:
     def __init__(self):
         self.version, self.code, self.busy, self.requests, self.radio, self.nonces = "0.0.9", CODE, False, [], VERSION, set()
+        self.sessions = 0
         self._listener = socket.create_server(("127.0.0.1", 0))
         self.port = self._listener.getsockname()[1]
         threading.Thread(target=self._link, daemon=True).start()
@@ -74,6 +75,7 @@ class FakeStick:
             threading.Thread(target=self._serve, args=(client,), daemon=True).start()
 
     def _serve(self, client):
+        self.sessions += 1
         with client, client.makefile("rwb", buffering=0) as line:
             try:
                 if self.busy or not self.code:
@@ -173,6 +175,24 @@ def test_an_update_needs_the_code_and_an_undamaged_file(fake, shipped):
     assert not fake.requests
     with pytest.raises(stick.StickError, match="keine Netzwerk-Firmware"):
         netstick.check_image(image(project=b"something_else"))
+
+
+def test_looking_at_the_status_does_not_disturb_the_connection(fake, tmp_path):
+    """The stick takes one connection at a time: a second one made the interface report another program."""
+    radio = Radio(Store(str(tmp_path)), *[lambda *a: None] * 3, remote=remote(fake))
+    status = radio.status()                                      # not looked yet
+    assert (status["state"], status["connected"], fake.sessions) == ("connecting", False, 0) and status["link"]
+    fake.busy = True                                             # now it really is another program
+    radio._look()
+    assert radio.status()["state"] == "error" and "anderes Programm" in radio.status()["error"] and fake.sessions == 1
+    fake.busy = False
+    radio.start()
+    end = time.monotonic() + 5
+    while not radio.connected and time.monotonic() < end:
+        assert "anderes Programm" not in str(radio.status()["error"]) or radio.found["state"] == "error"
+        time.sleep(0.02)
+    assert radio.status()["state"] == "pharos" and fake.sessions == 3      # one look, one connection
+    radio.stop()
 
 
 def test_the_assistant_switches_between_usb_and_network(fake, tmp_path, monkeypatch):

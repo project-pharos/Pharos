@@ -146,10 +146,18 @@ class Radio:
                 self.driver.release(False)
             self._busy.release()
 
+    def _last_look(self, probe_serial=True):
+        """The stick on the network takes one connection at a time, so only the thread that drives it connects."""
+        info = self.remote.find(probe_serial=False)
+        if probe_serial and info["state"] != "none":
+            info.update({"state": "connecting"} if self.found["state"] == "none" else
+                        {k: self.found[k] for k in ("state", "version", "error") if k in self.found})
+        return info
+
     def status(self):
         """Stick and coordinator for the web interface."""
         try:
-            info = stick.status(with_version=self.driver is None, finder=self.remote.find if self.remote else stick.find)
+            info = stick.status(with_version=self.driver is None, finder=self._last_look if self.remote else stick.find)
         except Exception as reason:                # noqa: BLE001
             info = {"state": "error", "error": str(reason)}
         with self.hold() as coordinator:
