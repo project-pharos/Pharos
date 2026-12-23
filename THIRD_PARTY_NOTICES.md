@@ -7,7 +7,7 @@ installed as a package dependency and not bundled.
 
 ## Stick firmware (`firmware/`)
 
-Our firmware sources are GPL-3.0 (`firmware/*/LICENSE`). The two firmware
+Our firmware sources are under the same licence as Pharos. The two firmware
 images that ship ready-built contain code of other projects. Their notices are
 in `LICENSES/` and travel with every copy of the images:
 
