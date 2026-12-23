@@ -113,6 +113,10 @@ Mode bits:
 | `0x10` | modules may produce power; cleared means: switch the output off |
 | `0x08` | children must find themselves in the child tags |
 
+An older gateway (`G8.59`) sends its beacons with kind 2 instead of 3. Layout and
+check are the same, and the modules below it send kind 3. Pharos understands both
+and sends kind 3.
+
 The beacon contains bytes whose meaning Pharos does not know. When Pharos
 continues an existing network it keeps those bytes as it heard them
 (`Beacon.base`) and changes only the fields above.

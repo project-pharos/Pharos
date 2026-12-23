@@ -341,7 +341,7 @@ class Coordinator:
         kind = packets.kind_of(frame.body)
         to_me = route.dest == tree.ROOT and route.relay == tree.ROOT
         try:
-            if kind == packets.BEACON:
+            if route.dest == packets.BEACON_GROUP and packets.is_beacon(frame.body):
                 self._beacon_heard(packets.Beacon.unpack(frame.body), frame, record, ours)
             elif kind == packets.JOIN_REQUEST:
                 if self.active and to_me and ours:

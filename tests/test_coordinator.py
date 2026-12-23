@@ -307,3 +307,23 @@ def test_sending_resumes_after_restart_and_after_the_stick_returns():
     net.bench.seconds(11)
     assert net.c.active and net.c.epoch == 7
     assert Net(wanted=True, may_send=False).c._resume_at is None
+
+
+def test_the_beacons_of_an_older_gateway_count_as_a_coordinator():
+    """Gateway G8.59 marks its beacons with kind 2, which elsewhere means a join reply."""
+    net = Net()
+
+    def old_beacon(cycle_slot):
+        body = bytearray(packets.Beacon(pan=PAN, epoch=66, children=1).at(cycle_slot).pack())
+        body[1] = packets.OLD_BEACON
+        body[64:66] = packets.packet_check(bytes(body[:64])).to_bytes(2, "big")
+        net.bench.hear(mac.build(bytes(body), seq=1, dst_pan=PAN, src_pan=PAN, key=KEY, counter=9,
+                                 dst=mac.Route(packets.BEACON_GROUP, tree.ROOT, packets.BEACON_GROUP, 0)))
+
+    old_beacon(1600)
+    assert net.c.other["epoch"] == 66 and net.c.other_recent()
+    assert net.c.switch(True, confirm=True) == (False, "coordinator_present")
+    net.bench.seconds(13)
+    assert net.c.switch(True, confirm=True) == (True, "on") and net.c.epoch == 66
+    old_beacon(2400)
+    assert not net.c.active and net.c.stopped_because == "second_coordinator"
