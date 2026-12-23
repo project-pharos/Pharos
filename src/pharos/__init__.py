@@ -8,4 +8,4 @@
 ``app``     the service and its web interface
 """
 
-__version__ = "2.0.0a8"
+__version__ = "2.0.0b1"

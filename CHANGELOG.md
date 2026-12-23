@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+
+## [2.0.0-beta.1]
 ### Licence
 - Pharos is under the PolyForm Noncommercial License 1.0.0 instead of MIT, with an
   additional permission to run one's own plant, paid feed-in included. Selling
