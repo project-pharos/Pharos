@@ -8,7 +8,10 @@ values and without a stick.
 ## New plant
 
 1. **Radio stick** – plug the stick in. If it does not run the Pharos firmware
-   yet, the assistant writes it.
+   yet, the assistant writes it. The two Sonoff sticks need no button for that; for
+   the Makerdiary stick the assistant says when to hold it. The Sonoff Dongle Max has
+   to be set to USB with 115200 baud in its own web interface; its network mode is
+   not supported.
 2. **Network identity** – Pharos creates network id and key; you choose the
    channel.
 3. **Add modules** – enter each module by serial number or by the code on its

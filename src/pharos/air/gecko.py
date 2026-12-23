@@ -13,6 +13,7 @@ MENU = b"BL > "
 SOH, EOT, ACK, NAK, CAN = 0x01, 0x04, 0x06, 0x15, 0x18
 BLOCK = 128
 GBL_HEADER, GBL_PROGRAM, GBL_PROGRAM_ERASE, GBL_END = 0x03A617EB, 0xFE0101FE, 0xFD0303FD, 0xFC0404FC
+GBL_APPLICATION = 0xF40A0AF4                   # name and version of the application, nothing that is written
 FLAG, ESCAPE = 0x7E, 0x7D
 
 
@@ -30,6 +31,8 @@ def check_image(data, base=0x08006000, end=0x08180000):
         body = data[at + 8:at + 8 + length]
         if not kinds and kind != GBL_HEADER:
             break
+        if kind not in (GBL_HEADER, GBL_APPLICATION, GBL_PROGRAM, GBL_PROGRAM_ERASE, GBL_END):
+            raise GeckoError("GBL-Datei enthaelt mehr als eine Anwendung (%08X) - abgelehnt" % kind)
         if kind == GBL_HEADER and (length != 8 or struct.unpack("<I", body[4:])[0] != 0):
             raise GeckoError("GBL-Datei ist verschluesselt oder signiert - abgelehnt")
         if kind in (GBL_PROGRAM, GBL_PROGRAM_ERASE):

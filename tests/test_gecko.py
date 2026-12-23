@@ -123,6 +123,14 @@ def test_only_complete_files_for_the_application_area_are_accepted():
         gecko.check_image(over_bootloader + struct.pack("<I", binascii.crc32(over_bootloader)))
 
 
+def test_a_file_that_would_replace_the_bootloader_is_refused():
+    data, end = image(), struct.pack("<II", gecko.GBL_END, 4)
+    assert data[-12:-4] == end
+    with_bootloader = data[:-12] + struct.pack("<II", 0xF50909F5, 8) + bytes(8) + end
+    with pytest.raises(gecko.GeckoError, match="F50909F5"):
+        gecko.check_image(with_bootloader + struct.pack("<I", binascii.crc32(with_bootloader)))
+
+
 def test_the_bundled_firmware_belongs_to_its_manifest_and_board():
     man = json.load(open(os.path.join(ROOT, "firmware", "pharos-radio-efr32mg24", "manifest.json"), encoding="utf-8"))
     assert man["board"] in stick.BOARDS and b"pharos-radio " + man["version"].encode() + b" " in image()
