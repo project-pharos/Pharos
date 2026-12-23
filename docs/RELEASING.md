@@ -9,6 +9,9 @@ runs the tests and publishes
 
 The Raspberry Pi image is started by hand afterwards (step 6).
 
+Without a tag, every push to `master` that passes CI publishes the container
+image as `:edge`, for trying things out before a release. `:latest` does not move.
+
 ## Version numbers
 
 The same version is written in two ways:

@@ -1,7 +1,7 @@
 # Pharos with a USB radio stick. Details: docs/DOCKER.md
 services:
   pharos:
-    image: ghcr.io/project-pharos/pharos:latest
+    image: ghcr.io/project-pharos/pharos:${PHAROS_VERSION:-latest}
     restart: unless-stopped            # "Restart Pharos" in the web interface relies on it
     ports:
       - "8788:8788"
