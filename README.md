@@ -128,7 +128,7 @@ cd src && python3 -m pharos serve --demo --data /tmp/pharos-demo --host 127.0.0.
 | `webui` | web interface |
 | `firmware` | firmware of the radio sticks |
 | `packaging`, `image` | Debian package, container image and Raspberry Pi image |
-| `docs` | [architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [API](docs/API.md), [first run](docs/FIRST-RUN.md), [Docker](docs/DOCKER.md) |
+| `docs` | [architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [API](docs/API.md), [first run](docs/FIRST-RUN.md), [Docker](docs/DOCKER.md), [releasing](docs/RELEASING.md) |
 
 ## Status
 
