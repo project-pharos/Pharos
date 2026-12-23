@@ -44,31 +44,67 @@ module parameters.
 
 ## Install
 
-Files are on the [releases page](https://github.com/project-pharos/Pharos/releases).
+Three ways to the same program:
 
-**Raspberry Pi image**: write `pharos_…_rpi-arm64.img.xz` to an SD card with
-Raspberry Pi Imager and boot. Open `http://pharos.local:8788`. SSH login is
-`root` / `pharos`; change it with `passwd`.
+| | Good for |
+|---|---|
+| [Raspberry Pi image](#raspberry-pi-image) | a Raspberry Pi that only runs Pharos |
+| [Debian package](#debian-package) | a computer with Debian, Ubuntu or Raspberry Pi OS |
+| [Docker](#docker) | a Linux computer that already runs other containers |
 
-**Debian package**:
+Afterwards open `http://<address>:8788`. The API has no login, so keep it on your
+home network. Image and package are on the
+[releases page](https://github.com/project-pharos/Pharos/releases).
+
+### Raspberry Pi image
+
+Write `pharos_…_rpi-arm64.img.xz` to an SD card with Raspberry Pi Imager and
+boot. The address is `http://pharos.local:8788`. SSH login is `root` / `pharos`;
+change it with `passwd`.
+
+### Debian package
 
 ```bash
 sudo apt install ./pharos_*_all.deb
 ```
 
-Open `http://<address>:8788`.
+### Docker
 
-**Docker**: [`compose.yaml`](packaging/docker/compose.yaml) passes the stick
-through and opens the port:
+**1. Get the files**
 
 ```bash
-echo "PHAROS_STICK=$(ls /dev/serial/by-id/*Sonoff*)" > .env   # next to compose.yaml
+git clone https://github.com/project-pharos/Pharos.git
+cd Pharos/packaging/docker
+```
+
+**2. Enter the stick.** Plug it in, look up its name and put it in place of `NAME`:
+
+```bash
+ls /dev/serial/by-id/
+echo "PHAROS_STICK=/dev/serial/by-id/NAME" > .env
+```
+
+No stick at hand? `PHAROS_STICK=/dev/null` starts Pharos without one.
+
+**3. Start**
+
+```bash
 docker compose up -d
 ```
 
-Details: [`docs/DOCKER.md`](docs/DOCKER.md).
+> [!NOTE]
+> There is no ready-made image yet. Until the next release, build it once before
+> step 3: `docker build -f Dockerfile -t ghcr.io/project-pharos/pharos ../..`
 
-The API has no login, so keep it on your home network.
+**Everyday commands**, in the same folder:
+
+| | |
+|---|---|
+| Update | `docker compose pull && docker compose up -d` |
+| Show messages | `docker compose logs -f` |
+| Stop, keeping the data | `docker compose down` |
+
+Sticks, gateway by RS485, backup and settings: [`docs/DOCKER.md`](docs/DOCKER.md).
 
 ## Set up
 
@@ -143,6 +179,7 @@ tried on a real plant with this version, and what only in tests:
 | Plant that stays on its gateway: fetching measurements | the exchange with the gateway; measurements in daylight not yet |
 | Module search of a new plant | not yet |
 | Switching the module outputs off and on | not yet |
+| Docker container with a radio stick | not yet, only simulated |
 
 ## Independence and interoperability
 
