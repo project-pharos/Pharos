@@ -92,12 +92,6 @@ No stick at hand? `PHAROS_STICK=/dev/null` starts Pharos without one.
 docker compose up -d
 ```
 
-> [!NOTE]
-> While the project is not public, downloading the image needs a login:
-> `docker login ghcr.io` with your GitHub name and, as the password, a token with
-> the right `read:packages`. Or build the image yourself before step 3:
-> `docker build -f Dockerfile -t ghcr.io/project-pharos/pharos ../..`
-
 **Everyday commands**, in the same folder:
 
 | | |
