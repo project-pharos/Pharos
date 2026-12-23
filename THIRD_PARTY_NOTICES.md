@@ -1,12 +1,13 @@
 # Third-party notices
 
-Pharos is MIT-licensed (see `LICENSE`). The Python code and the web interface
-need nothing beyond the Python standard library and `pyserial` (BSD-3-Clause),
-which is installed as a package dependency and not bundled.
+Pharos is under the PolyForm Noncommercial License 1.0.0 with an additional
+permission (see `LICENSE`). The Python code and the web interface need nothing
+beyond the Python standard library and `pyserial` (BSD-3-Clause), which is
+installed as a package dependency and not bundled.
 
 ## Stick firmware (`firmware/`)
 
-Our firmware sources are GPL-3.0 (`firmware/*/LICENSE`). The two firmware
+Our firmware sources are under the same licence as Pharos. The two firmware
 images that ship ready-built contain code of other projects. Their notices are
 in `LICENSES/` and travel with every copy of the images:
 

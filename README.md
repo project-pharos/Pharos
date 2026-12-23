@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-F2A50C.svg">
+  <img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-F2A50C.svg">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-18223F.svg">
   <img alt="CI" src="https://github.com/project-pharos/Pharos/actions/workflows/ci.yml/badge.svg">
 </p>
@@ -146,8 +146,8 @@ tried on a real plant with this version, and what only in tests:
 
 ## Independence and interoperability
 
-Pharos is an independent open-source project for the local monitoring and
-control of compatible photovoltaic equipment. Its purpose is interoperability
+Pharos is an independent project with public source code for the local
+monitoring and control of compatible photovoltaic equipment. Its purpose is interoperability
 with existing hardware, so that users can operate their own equipment locally.
 
 The project is not affiliated with, sponsored by or endorsed by any equipment
@@ -159,5 +159,13 @@ described under [Origin](docs/ARCHITECTURE.md#origin).
 
 ## License
 
-[MIT](LICENSE) © The contributors. The stick firmware is GPL-3.0, see
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+[PolyForm Noncommercial 1.0.0](LICENSE) © The contributors, with an additional
+permission for your own plant:
+
+- **Allowed:** using, changing and passing on Pharos for noncommercial purposes,
+  and running your own plant with it, also when you are paid for feeding in.
+- **Not allowed without our consent:** selling Pharos or devices that contain it,
+  and installing or operating it for others in return for payment.
+
+The text in [LICENSE](LICENSE) is what counts; it also covers the stick firmware.
+Parts of others in it are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
