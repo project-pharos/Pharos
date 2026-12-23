@@ -205,7 +205,9 @@ def find(sys_usb=SYS_USB, sys_block=SYS_BLOCK, probe_serial=True):
                 info.update(state="pharos", version=ver)
                 return info
             info.update(state="foreign" if probe_serial else "serial", board_name=BOARDS[sb]["name"])
-            if best["state"] in ("none", "foreign"):
+            if tty and not os.path.exists(tty):             # plugged in, but not passed to this container
+                info["state"] = "no_access"
+            if best["state"] in ("none", "foreign", "no_access"):
                 best = info
             continue
         if (vid, pid) in BOOTLOADER_IDS:

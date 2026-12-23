@@ -24,7 +24,7 @@
   curves, energy, a map of the radio network and diagnostics.
 - **Control**: switch the module outputs off and on, always with confirmation.
 - **Set up**: an assistant for new plants, for moving a plant from its gateway to
-  the stick, and for plants that stay on their gateway.
+  the stick (with or without reading the gateway), and for plants that stay on their gateway.
 - **Integrate**: a JSON API, for example for Home Assistant.
 
 Pharos does not update the firmware of modules or gateways and does not change
@@ -144,7 +144,14 @@ module list without changing anything on it. Then power the gateway off, or
 let Pharos tell it to stop sending; the stick continues the same network and
 the modules do not have to search.
 
-If the gateway cannot be read any more, set the plant up as a new one.
+The gateway still knows the modules and can take over again later.
+
+### Moving without reading the gateway (experimental)
+
+Without an RS485 adapter the modules can get a new network over the air: they
+report to Pharos and you admit them. There is no easy way back; for the old
+gateway the plant has to be set up anew with the app of its maker. So far tried
+with a single module on the bench only.
 
 ### Keeping the gateway
 

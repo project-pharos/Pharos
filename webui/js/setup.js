@@ -1,6 +1,7 @@
 "use strict";
 /* Pharos — Einrichtung.
  * Neue Anlage:       Weg -> Funkstick -> Netz-Identität -> Module eintragen -> Senden -> Modulsuche -> Zuordnung -> Fertig
+ * Ohne Auslesen:     Weg -> Funkstick -> Netz-Identität -> Senden -> Modulsuche (melden, aufnehmen) -> Zuordnung -> Fertig
  * Bestehende Anlage: Weg -> Funkstick -> altes Gateway auslesen -> Zuordnung -> Module prüfen -> Senden -> Fertig
  * Gateway bleibt:    Weg -> Gateway auslesen und weiter benutzen -> Zuordnung -> Module prüfen -> Fertig
  * Alles, was schaltet oder ändert, fragt vorher nach (confirm: true an den Server). */
@@ -15,24 +16,26 @@
   };
   const PATHS = {
     new: ["path", "stick", "identity", "modules", "send", "search", "assign", "done"],
+    relearn: ["path", "stick", "identity", "send", "search", "assign", "done"],
     migrate: ["path", "stick", "gateway", "assign", "modules", "send", "done"],
     keep: ["path", "gateway", "assign", "modules", "done"],
   };
   // Schlüssel-Tabellen (nur vollständige Literale, damit jeder Text auffindbar bleibt)
-  const PATH_KEYS = { new: ["wiz.path_new", "wiz.path_new_txt"], migrate: ["wiz.path_migrate", "wiz.path_migrate_txt"], keep: ["wiz.path_keep", "wiz.path_keep_txt"] };
+  const PATH_KEYS = { new: ["wiz.path_new", "wiz.path_new_txt"], migrate: ["wiz.path_migrate", "wiz.path_migrate_txt"],
+    relearn: ["wiz.path_relearn", "wiz.path_relearn_txt"], keep: ["wiz.path_keep", "wiz.path_keep_txt"] };
   const SORT_KEYS = { short: "wiz.as_sort_short", signal: "wiz.as_sort_rssi", barcode: "wiz.as_sort_barcode" };
   const AS_LEAD = { mig: "wiz.as_lead_mig", new: "wiz.as_lead_new" };
   const GW_LEAD = { migrate: "wiz.gwr_lead", keep: "wiz.gwk_lead" };
   const GW_TITLE = { migrate: "wiz.gwr_title", keep: "wiz.gwk_title" };
   const GW_STEP = { migrate: "wiz.st_gateway", keep: "wiz.st_gateway_keep" };
-  const RADIO_ST = { pharos: "wiz.rs_pharos", bootloader: "wiz.rs_bootloader", foreign: "wiz.rs_foreign", none: "wiz.rs_none", error: "wiz.rs_error", serial: "wiz.rs_serial",
+  const RADIO_ST = { pharos: "wiz.rs_pharos", bootloader: "wiz.rs_bootloader", foreign: "wiz.rs_foreign", none: "wiz.rs_none", no_access: "wiz.rs_no_access", error: "wiz.rs_error", serial: "wiz.rs_serial",
     gateway: "wiz.rs_gateway" };
   const FLASH_KEYS = { re: "wiz.rs_reflash", first: "wiz.rs_flash" };
   const TX_ERR = { not_permitted: "wiz.tx_e_permit", no_network: "wiz.rs_tx_e_net", stick_not_ready: "wiz.rs_tx_e_clock", coordinator_present: "wiz.rs_tx_e_gw",
     no_coordinator_heard: "wiz.tx_e_not_heard", no_radio: "wiz.rs_tx_e_run", not_sending: "wiz.tx_e_not_sending",
     gateway_mode: "wiz.e_gateway_mode", "read the gateway first": "wiz.gq_e_read" };
   const tk = (table, k) => (table[k] ? t(table[k]) : String(k));
-  const W = { path: "new", step: 0, done: new Set(), ov: null, radio: null, ident: null, read: null, found: null, inv: null, search: null, timer: null, sortBy: "short", dragLabel: null, msg: {} };
+  const W = { path: "new", step: 0, done: new Set(), ov: null, radio: null, ident: null, read: null, found: null, inv: null, search: null, timer: null, sortBy: "short", dragLabel: null, msg: {}, pick: new Set() };
   function steps() { return PATHS[W.path] || PATHS.new; }
   function cur() { return steps()[W.step]; }
   function setMsg(k, html) { W.msg[k] = html; const el = $("#wz-msg-" + k); if (el) el.innerHTML = html || ""; }
@@ -72,6 +75,7 @@
   }
   function redraw() { if ($("#wiz-card")) { $("#wiz-card").innerHTML = RENDER[cur()](); renderSteps(); } }
   function isMig() { return W.path === "migrate" || W.path === "keep"; }
+  function isRelearn() { return W.path === "relearn"; }
   function isKeep() { return W.path === "keep"; }
   function stopPoll() { if (W.timer) { clearTimeout(W.timer); W.timer = null; } }
   function demoNote() { return P.data.snap && P.data.snap.mode === "demo" ? P.notice("info", e(t("wiz.demo_note"))) : ""; }
@@ -81,8 +85,16 @@
     const card = (id, icon) => '<button type="button" class="wiz-choice' + (W.path === id ? " on" : "") + '" data-path="' + id + '" aria-pressed="' + (W.path === id) + '">' +
       P.icon(icon) + "<b>" + e(t(PATH_KEYS[id][0])) + "</b><span>" + e(t(PATH_KEYS[id][1])) + "</span></button>";
     return "<h2>" + e(t("wiz.path_title")) + "</h2>" + '<p class="lead">' + e(t("wiz.path_lead")) + "</p>" + demoNote() +
-      '<div class="wiz-choices">' + card("new", "plus") + card("migrate", "route") + card("keep", "antenna") + "</div>" + nav();
+      '<div class="wiz-choices">' + card("new", "plus") + card("migrate", "route") + card("relearn", "refresh") + card("keep", "antenna") + "</div>" + nav();
   };
+  async function choosePath(id) {
+    if (id === "relearn" && !await P.confirm({ tone: "danger", title: t("wiz.path_relearn"),
+      html: "<p>" + e(t("wiz.rl_warn_back")) + "</p><p>" + e(t("wiz.rl_warn_off")) + "</p><p>" + e(t("wiz.rl_warn_size")) + "</p>", ack: t("wiz.rl_ack"), confirm: t("wiz.rl_go") })) return;
+    W.path = id;
+    P.store.set("wizPath", id);
+    W.done.add("path");
+    go(1);
+  }
 
   /* ---------------- Funkstick ---------------- */
   async function loadRadio() {
@@ -115,12 +127,13 @@
       (r.link ? row("wiz.sn_link", r.link.version + (r.link.bundled && r.link.bundled !== r.link.version ? " → " + r.link.bundled : "")) +
         row("wiz.sn_way", r.link.ethernet ? t("wiz.sn_lan", { ip: r.link.ethernet }) : t("wiz.sn_wifi", { ip: r.link.wifi, dbm: r.link.rssi })) : "") + "</dl>";
     if (r.update) h += P.notice("info", e(t("wiz.sn_update")));
-    if (r.error && state !== "pharos") h += err(r.error);
+    if (r.error && state !== "pharos" && state !== "none" && state !== "no_access") h += err(r.error);
+    if (state === "no_access") h += P.notice("info", e(t("wiz.rs_no_access_hint")));
     if (r.board && r.board_tested === false) h += P.notice("info", e(t("wiz.rs_untested")));
     if (state === "foreign" && !r.flash_without_button) h += P.notice("info", e(t("wiz.rs_button_hint")));
     if (state === "serial") h += P.notice("info", e(t("wiz.rs_foreign_serial")));
     h += '<div class="wiz-acts">' +
-      (r.bundled && state !== "none" && state !== "error" ? '<button type="button" class="btn' + (state === "pharos" && !r.update ? " ghost" : "") + '" data-act="radio-flash">' + P.icon("chip", "sm") + "<span>" + e(t(state === "pharos" ? FLASH_KEYS.re : FLASH_KEYS.first)) + "</span></button>" : "") +
+      (r.bundled && state !== "none" && state !== "no_access" && state !== "error" ? '<button type="button" class="btn' + (state === "pharos" && !r.update ? " ghost" : "") + '" data-act="radio-flash">' + P.icon("chip", "sm") + "<span>" + e(t(state === "pharos" ? FLASH_KEYS.re : FLASH_KEYS.first)) + "</span></button>" : "") +
       '<button type="button" class="btn ghost" data-act="radio-refresh">' + P.icon("refresh", "sm") + "<span>" + e(t("wiz.rs_refresh")) + "</span></button>" +
       (r.connected ? '<button type="button" class="btn ghost" data-act="radio-scan">' + P.icon("search", "sm") + "<span>" + e(t("wiz.rs_scan")) + "</span></button>" : "") + "</div>" +
       msgBox("radio") + networksHTML(r.scan) + stickWayHTML(r);
@@ -166,7 +179,7 @@
   async function radioScan(btn) {
     P.busy(btn, true);
     try { await P.post("/api/radio/scan", {}); } catch (x) { setMsg("radio", srvErr(x)); }
-    await LOAD.stick();
+    await LOAD[cur()]();
   }
 
   /* ---------------- Altes Gateway auslesen (bestehende Anlage) ---------------- */
@@ -219,11 +232,16 @@
 
   /* ---------------- Netz-Identität (neue Anlage) ---------------- */
   LOAD.identity = async function () {
+    if (isRelearn()) await loadRadio();
     try { W.ident = await P.api("/api/setup/identity"); } catch (x) { W.ident = { error: x.data && x.data.error === "no_radio" ? t("wiz.demo_note") : P.errText(x) }; }
-    if (cur() === "identity") { if (W.ident.known) W.done.add("identity"); redraw(); }
+    if (cur() !== "identity") return;
+    if (W.ident.known) W.done.add("identity");
+    const scan = (isRelearn() && W.radio && W.radio.scan) || {};
+    redraw();
+    if (scan.state === "running") W.timer = setTimeout(LOAD.identity, 2000);
   };
   RENDER.identity = function () {
-    let h = "<h2>" + e(t("wiz.id_title")) + "</h2>" + '<p class="lead">' + e(t("wiz.idn_lead")) + "</p>";
+    let h = "<h2>" + e(t("wiz.id_title")) + "</h2>" + '<p class="lead">' + e(t(isRelearn() ? "wiz.rl_id_lead" : "wiz.idn_lead")) + "</p>";
     const i = W.ident;
     if (!i) return h + '<p class="muted">' + e(t("common.loading")) + "</p>" + nav();
     if (i.error) return h + err(i.error) + nav();
@@ -233,9 +251,16 @@
         '<div class="wiz-acts">' + (i.key_set && !W.key ? '<button type="button" class="btn ghost" data-act="id-reveal">' + P.icon("eye", "sm") + "<span>" + e(t("wiz.idn_reveal")) + "</span></button>" : "") + "</div>" +
         P.notice("info", e(t("wiz.idn_keep")));
     }
+    const scan = (isRelearn() && W.radio && W.radio.scan) || {};
+    const old = (scan.networks || []).find(n => n.coordinator && n.pan !== i.pan);
+    if (isRelearn()) {
+      h += networksHTML(scan) + (old ? P.notice("info", e(t("wiz.rl_channel", { ch: old.channel }))) : "") +
+        (W.radio && W.radio.coordinator && W.radio.coordinator.active ? "" : '<div class="wiz-acts"><button type="button" class="btn' + (old || i.known ? " ghost" : "") + '" data-act="radio-scan"' + (scan.state === "running" ? " disabled" : "") + ">" + P.icon("search", "sm") + "<span>" + e(t("wiz.rl_scan")) + "</span></button></div>") + msgBox("radio");
+    }
+    const preset = old && !i.known ? old.channel : i.channel || 22;
     h += '<fieldset class="wiz-prop"><legend>' + e(t(i.known ? "wiz.idn_again" : "wiz.id_gen")) + "</legend>" +
       '<div class="field-row"><div class="field"><label for="wz-id-ch">' + e(t("wiz.id_channel")) + '</label><select class="select" id="wz-id-ch">' +
-      [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26].map(c => '<option value="' + c + '"' + (c === (i.channel || 22) ? " selected" : "") + ">" + c + "</option>").join("") + "</select></div></div>" +
+      [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26].map(c => '<option value="' + c + '"' + (c === preset ? " selected" : "") + ">" + c + "</option>").join("") + "</select></div></div>" +
       '<p class="muted" style="font-size:14px">' + e(t("wiz.idn_channel_hint")) + "</p>" +
       '<div class="wiz-acts"><button type="button" class="btn' + (i.known ? " ghost" : "") + '" data-act="id-new">' + P.icon("plus", "sm") + "<span>" + e(t("wiz.id_gen")) + "</span></button></div>" + msgBox("id") + "</fieldset>";
     return h + nav();
@@ -266,7 +291,7 @@
     W.timer = setTimeout(LOAD.send, 4000);
   };
   RENDER.send = function () {
-    let h = "<h2>" + e(t("wiz.tx_title")) + "</h2>" + '<p class="lead">' + e(t(isMig() ? "wiz.tx_lead_mig" : "wiz.tx_lead_new")) + "</p>";
+    let h = "<h2>" + e(t("wiz.tx_title")) + "</h2>" + '<p class="lead">' + e(t(isMig() ? "wiz.tx_lead_mig" : isRelearn() ? "wiz.rl_tx_lead" : "wiz.tx_lead_new")) + "</p>";
     const r = W.radio;
     if (!r) return h + '<p class="muted">' + e(t("common.loading")) + "</p>" + nav();
     const c = r.coordinator;
@@ -275,6 +300,7 @@
     h += '<dl class="kv" style="max-width:560px">' + row("wiz.tx_state", t(state)) + row("wiz.id_title", t(c.key_set ? "wiz.idn_key_set" : "wiz.idn_key_missing")) +
       row("wiz.tx_other", t(c.other_coordinator ? "wiz.tx_other_yes" : "wiz.tx_other_no")) + row("wiz.tx_seated", (c.seated || []).length) + "</dl>";
     if (!c.may_send) h += P.notice("caution", e(t("wiz.tx_e_permit")));
+    if (isRelearn()) h += (c.foreign_gateways || []).map(g => P.notice("caution", e(t("wiz.rl_heard", { pan: g.pan, dbm: g.rssi })))).join("");
     if (isMig() && !c.active) h += P.notice("info", e(t(c.armed ? "wiz.tx_armed_note" : "wiz.tx_mig_note")));
     h += '<div class="wiz-acts">';
     if (c.active || c.armed) h += '<button type="button" class="btn ghost" data-act="tx-off">' + e(t("wiz.rs_tx_off")) + "</button>";
@@ -464,11 +490,13 @@
       [W.search, W.found] = await Promise.all([P.api("/api/setup/search"), P.api("/api/setup/modules")]);
     } catch (x) { W.search = { error: x.data && x.data.error === "no_radio" ? t("wiz.demo_note") : P.errText(x) }; }
     if (cur() !== "search") return;
+    const focus = document.activeElement && document.activeElement.dataset.pick;
     redraw();
+    if (focus) { const b = $('[data-pick="' + CSS.escape(focus) + '"]'); if (b) b.focus(); }
     if (W.search && W.search.running) W.timer = setTimeout(LOAD.search, 3000);
   };
   RENDER.search = function () {
-    let h = "<h2>" + e(t("wiz.se_title")) + "</h2>" + '<p class="lead">' + e(t("wiz.sen_lead")) + "</p>";
+    let h = "<h2>" + e(t("wiz.se_title")) + "</h2>" + '<p class="lead">' + e(t(isRelearn() ? "wiz.rl_se_lead" : "wiz.sen_lead")) + "</p>";
     const s = W.search;
     if (!s) return h + '<p class="muted">' + e(t("common.loading")) + "</p>" + nav();
     if (s.error) return h + err(s.error) + nav();
@@ -480,23 +508,51 @@
         '<div class="wiz-acts"><button type="button" class="btn ghost" data-act="se-stop">' + e(t("wiz.se_stop")) + "</button></div>";
     } else {
       h += '<fieldset class="wiz-prop"><div class="field-row">' +
-        '<div class="field"><label for="wz-se-mode">' + e(t("wiz.se_mode")) + '</label><select class="select" id="wz-se-mode"><option value="listed">' + e(t("wiz.se_mode_wl")) + '</option><option value="all">' + e(t("wiz.se_mode_all")) + "</option></select></div>" +
-        '<div class="field"><label for="wz-se-min">' + e(t("wiz.se_minutes")) + '</label><input class="input" id="wz-se-min" inputmode="numeric" value="15" style="max-width:120px"></div></div>' +
+        (isRelearn() ? "" : '<div class="field"><label for="wz-se-mode">' + e(t("wiz.se_mode")) + '</label><select class="select" id="wz-se-mode"><option value="listed">' + e(t("wiz.se_mode_wl")) + '</option><option value="all">' + e(t("wiz.se_mode_all")) + "</option></select></div>") +
+        '<div class="field"><label for="wz-se-min">' + e(t("wiz.se_minutes")) + '</label><input class="input" id="wz-se-min" inputmode="numeric" value="' + (isRelearn() ? 60 : 15) + '" style="max-width:120px"></div></div>' +
         '<p class="muted" style="font-size:14px">' + e(t("wiz.se_radio_hint")) + "</p>" +
         '<div class="wiz-acts"><button type="button" class="btn" data-act="se-start">' + P.icon("search", "sm") + "<span>" + e(t("wiz.se_start")) + "</span></button></div></fieldset>";
     }
+    h += askingHTML((W.found && W.found.asking) || []) + joinedHTML(mods);
     const open = mods.filter(m => !m.assigned).length;
     if (open) h += P.notice("info", e(t("wiz.se_unassigned", { n: open })));
     return h + msgBox("se") + nav();
   };
   async function seStart(btn) {
-    const minutes = +$("#wz-se-min").value, all = $("#wz-se-mode").value === "all";
+    const minutes = +$("#wz-se-min").value, all = !!$("#wz-se-mode") && $("#wz-se-mode").value === "all";
     if (!(minutes >= 1 && minutes <= 60)) { setMsg("se", err(t("wiz.se_bad_minutes"))); return; }
-    const okd = await P.confirm({ tone: "caution", title: t("wiz.se_start"), html: "<p>" + e(t(all ? "wiz.se_confirm_all" : "wiz.sen_confirm")) + "</p>", confirm: t("wiz.se_start") });
+    const okd = await P.confirm({ tone: "caution", title: t("wiz.se_start"), html: "<p>" + e(t(all ? "wiz.se_confirm_all" : isRelearn() ? "wiz.rl_se_confirm" : "wiz.sen_confirm")) + "</p>", confirm: t("wiz.se_start") });
     if (!okd) return;
     P.busy(btn, true);
     try { await P.post("/api/setup/search/start", { confirm: true, seconds: Math.round(minutes * 60), everything_in_range: all }); W.done.add("search"); W.msg.se = ""; }
     catch (x) { W.msg.se = srvErr(x); }
+    await LOAD.search();
+  }
+  /* Module, die ein Netz suchen und nicht eingetragen sind: erst nach Vergleich mit dem Aufkleber aufnehmen. */
+  function askingHTML(list) {
+    const seen = new Set(list.map(a => a.serial));
+    W.pick.forEach(s => { if (!seen.has(s)) W.pick.delete(s); });
+    if (!list.length) return W.search.running && isRelearn() ? '<p class="muted">' + e(t("wiz.rl_waiting")) + "</p>" : "";
+    return '<h3 class="wiz-h3">' + e(t("wiz.rl_asking", { n: list.length })) + '</h3><p class="muted">' + e(t("wiz.rl_compare")) + "</p>" +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th></th><th>' + e(t("wiz.as_sort_barcode")) + "</th><th>" + e(t("wiz.as_serial")) + "</th></tr></thead><tbody>" +
+      list.map(a => '<tr><td><input type="checkbox" data-pick="' + e(a.serial) + '"' + (W.pick.has(a.serial) ? " checked" : "") + ' aria-label="' + e(t("wiz.rl_pick", { code: a.barcode })) + '"></td><td class="mono">' + e(a.barcode) + '</td><td class="mono">' + e(a.serial) + "</td></tr>").join("") +
+      '</tbody></table></div><div class="wiz-acts" style="margin-top:12px"><button type="button" class="btn" data-act="se-accept"' + (W.pick.size ? "" : " disabled") + ">" + P.icon("check", "sm") + "<span>" + e(t("wiz.rl_accept")) + "</span></button>" +
+      '<button type="button" class="link-btn" data-act="se-pick-all">' + e(t("wiz.rl_pick_all")) + "</button></div>";
+  }
+  function joinedHTML(mods) {
+    if (!isRelearn() || !mods.length) return "";
+    return '<h3 class="wiz-h3">' + e(t("wiz.rl_joined")) + '</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>' + e(t("wiz.as_sort_barcode")) + "</th><th>" + e(t("gw.state")) + "</th></tr></thead><tbody>" +
+      mods.map(m => '<tr><td class="mono">' + e(m.barcode) + "</td><td>" + e(m.vin != null ? t("wiz.rl_in", { v: P.fmt.num(m.vin, 1) }) : t("wiz.rl_soon")) + "</td></tr>").join("") + "</tbody></table></div><br>";
+  }
+  async function seAccept(btn) {
+    const serials = [...W.pick];
+    if (!serials.length) return;
+    const okd = await P.confirm({ tone: "caution", title: t("wiz.rl_accept"), html: "<p>" + e(t(isRelearn() ? "wiz.rl_accept_confirm" : "wiz.rl_accept_confirm_new", { n: serials.length })) + "</p>", confirm: t("wiz.rl_accept") });
+    if (!okd) return;
+    P.busy(btn, true);
+    try { const r = await P.post("/api/setup/search/accept", { serials, confirm: true }); W.pick.clear(); W.msg.se = ok(t("wiz.rl_accepted", { n: r.admitted })); }
+    catch (x) { W.msg.se = srvErr(x); }
+    stopPoll();
     await LOAD.search();
   }
   async function seStop(btn) {
@@ -604,7 +660,7 @@
     "radio-flash": radioFlash, "radio-refresh": () => LOAD.stick(), "radio-scan": radioScan, "stick-way": stickWay, "gw-read": gwRead,
     "id-new": idNew, "id-reveal": idReveal, "tx-on": b => txSet(b, true, false), "tx-takeover": b => txSet(b, true, true), "tx-off": b => txSet(b, false, false),
     "gw-quiet": b => gwPassive(b, true), "gw-wake": b => gwPassive(b, false),
-    "inv-add": invAdd, "inv-save": b => invSave(b), "se-start": seStart, "se-stop": seStop, "as-save": asSave, "as-reload": () => LOAD.assign(),
+    "inv-add": invAdd, "inv-save": b => invSave(b), "se-start": seStart, "se-stop": seStop, "se-accept": seAccept, "se-pick-all": () => { ((W.found && W.found.asking) || []).forEach(a => W.pick.add(a.serial)); redraw(); }, "as-save": asSave, "as-reload": () => LOAD.assign(),
   };
   function init() {
     $("#wiz-steps").addEventListener("click", ev => { const b = ev.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
@@ -614,7 +670,7 @@
       const b = ev.target.closest("button");
       if (!b) return;
       if (b.dataset.go) return go(W.step + +b.dataset.go);
-      if (b.dataset.path) { W.path = b.dataset.path; P.store.set("wizPath", W.path); W.done.add("path"); return go(1); }
+      if (b.dataset.path) return choosePath(b.dataset.path);
       if (b.dataset.adopt) return gwAdopt(b.dataset.adopt);
       if (b.dataset.act && ACT[b.dataset.act]) return ACT[b.dataset.act](b);
       if (!W.inv) return;
@@ -629,6 +685,7 @@
       const tg = ev.target;
       if (tg.id === "wz-sn-kind") { W.stickNet = tg.value === "net"; $$("[data-sn]", c).forEach(x => { x.hidden = !W.stickNet; }); }
       if (tg.id === "wz-gw-kind") $$("[data-for]", c).forEach(x => { x.hidden = x.dataset.for !== tg.value; });
+      if (tg.dataset.pick) { W.pick[tg.checked ? "add" : "delete"](tg.dataset.pick); const b = $('[data-act="se-accept"]'); if (b) b.disabled = !W.pick.size; return; }
       if (tg.id === "wz-sort") { W.sortBy = tg.value; return redraw(); }
       if (tg.id === "wz-import") return invImport(tg.files && tg.files[0]);
       if (tg.id === "wz-add-str") { W.addTarget = tg.value; const l = $("#wz-add-label"); if (l) l.value = suggestLabel(tg.value); }

@@ -107,6 +107,7 @@ POST = {
     "/api/setup/identity/enter": lambda s, b: _radio(s) and s.enter_identity(b),
     "/api/setup/identity/reveal": lambda s, b: _radio(s) and s.reveal_key(b),
     "/api/setup/search/start": lambda s, b: _radio(s) and s.search_start(b),
+    "/api/setup/search/accept": lambda s, b: _radio(s) and s.search_accept(b),
     "/api/setup/search/stop": lambda s, b: s.search_stop(),
     "/api/setup/modules/forget": lambda s, b: _radio(s) and s.forget_module(b),
     "/api/day/sections": lambda s, b: s.save_sections(b.get("key"), b.get("splits")),

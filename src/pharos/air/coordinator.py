@@ -26,6 +26,7 @@ REPLIES_PER_BLOCK = 4
 ATTEMPTS = 3
 STAR_BLOCK_SLOTS = 52          # length of one star block, see docs/PROTOCOL.md "Search"
 SILENT_BLOCKS = 2              # another coordinator counts as gone after this many blocks without a beacon
+FOREIGN_SECONDS = 20.0         # so long after its last beacon a gateway of another network counts as running
 RESUME_SECONDS = 10.0          # after a start, listen this long before sending again
 STAR_CALL = b"^00Dis_FF\rNS12345"   # what a gateway sends at the start of the star blocks during a search
 DEFAULT_ADMISSION = (20, 20)   # threshold and floor announced in beacons; the stick is a weak sender
@@ -126,6 +127,13 @@ class Coordinator:
         slot, now = self.other.get("slot"), self.clock.stick_slot()
         return slot is not None and now is not None and now - slot <= SILENT_BLOCKS * SLOTS_PER_BLOCK + 10
 
+    def foreign_gateways(self):
+        """Coordinators of other networks heard on this channel just now, for example the old gateway."""
+        own = self.identity.pan if self.identity else None
+        return [{"pan": "%04X" % pan, "rssi": seen["rssi"]} for pan, seen in self.networks.items()
+                if pan != own and seen["channel"] == self.channel and
+                self._wall() - seen.get("coordinator_wall", 0) <= FOREIGN_SECONDS]
+
     def info(self):
         return {"active": self.active, "armed": self.armed, "stopped_because": self.stopped_because,
                 "wanted": self.wanted, "may_send": self.may_send, "configured": self.configured,
@@ -134,7 +142,7 @@ class Coordinator:
                 "queued": len(self.outbox), "seated": [
                     {"index": s.index, "address": s.address, "short_id": s.short_id, "serial": s.serial,
                      "listed": s.listed} for s in (self.roster or ())],
-                "other_coordinator": self.other_recent(), "stats": dict(self.stats), "stick": self.stick_text}
+                "other_coordinator": self.other_recent(), "foreign_gateways": self.foreign_gateways(), "stats": dict(self.stats), "stick": self.stick_text}
 
     # ------------------------------------------------------------------------------- configuration
     def set_identity(self, identity):
@@ -324,14 +332,16 @@ class Coordinator:
         except mac.Malformed:
             self.stats["unreadable"] += 1
             return
+        route = frame.route
+        if route is not None and route.dest == packets.BEACON_GROUP and frame.dst_pan is not None:
+            # before the key is looked at: the beacons of other networks do not open with ours
+            seen = self.networks.setdefault(frame.dst_pan, {"coordinator": False})
+            seen.update(channel=record.channel, rssi=record.rssi, wall=self._wall(), protected=frame.protected)
+            if route.origin == tree.ROOT:
+                seen.update(coordinator=True, coordinator_wall=self._wall())
         if frame.authentic is False:
             self.stats["wrong_key"] += 1
             return
-        route = frame.route
-        if route is not None and route.dest == packets.BEACON_GROUP and frame.dst_pan is not None:
-            seen = self.networks.setdefault(frame.dst_pan, {"coordinator": False})
-            seen.update(channel=record.channel, rssi=record.rssi, wall=self._wall(), protected=frame.protected)
-            seen["coordinator"] = seen["coordinator"] or route.origin == tree.ROOT
         ours = identity is not None and identity.pan in (frame.dst_pan, frame.src_pan)
         ours = ours or (self.open_to_known and frame.src_pan == mac.SEARCH_PAN)
         if ours and route and route.origin not in (0, tree.ROOT) and self.roster is not None:
@@ -380,27 +390,39 @@ class Coordinator:
             if len(data.body) >= 12 and int.from_bytes(data.body[10:12], "big") == identity.pan:
                 self._found(int.from_bytes(data.body[8:10], "big"))
             return
-        module = self.modules.get(route.short_id)
-        if to_me and 1 < route.short_id <= 0x3FF and 0 < route.origin <= 0x3FF:
+        short_id = self._sender(route)
+        module = self.modules.get(short_id)
+        if to_me and 1 < short_id <= 0x3FF and 0 < route.origin <= 0x3FF:
             if module is not None and module.address != route.origin:
                 module.address = route.origin
             if self.searching and data.opcode == packets.OP_REPORT:
-                self._found(route.short_id)
+                self._found(short_id)
             if not self.active and module is not None:
                 index = self._seats().seat_of_address(route.origin)
                 if index is not None:
-                    self.roster.learn(index, module.serial, route.short_id, record.slot)
+                    self.roster.learn(index, module.serial, short_id, record.slot)
         if data.opcode == packets.OP_TEXT_REPLY and route.relay == tree.ROOT:
             text = data.body.split(b"\x00")[0].decode("latin-1")
-            if text and route.short_id and not (self.active and text.startswith("%")):
+            if text and short_id and not (self.active and text.startswith("%")):
                 self.stats["texts"] += 1
-                self.listener.text(route.short_id, text)
+                self.listener.text(short_id, text)
         elif data.opcode == packets.OP_REPORT:
             self._report(data, route, record)
 
+    def _sender(self, route):
+        """Short id of the module that sent a frame.
+
+        A module that comes from another network keeps the short id it had there until it got its new
+        one.  Here that number may belong to a different module, so the seat decides who it is.
+        """
+        seat = next((s for s in self.roster or () if s.address == route.origin), None)
+        if seat is not None and seat.short_id == route.short_id:
+            return self.short_id_of(seat.serial) or route.short_id
+        return route.short_id
+
     def _report(self, data, route, record):
         """Reports arrive directly or are overheard on their way to a relay; each sample counts once."""
-        short_id = route.short_id or route.origin
+        short_id = self._sender(route) or route.origin
         if not route.origin or not short_id:
             return
         if route.relay != tree.ROOT:
@@ -461,7 +483,7 @@ class Coordinator:
         seat = seats.take(request.serial, request.short_id, heard_slot)
         if seat is None:
             return "no_seat"
-        module = self.modules.get(request.short_id)
+        module = self.modules.get(self.short_id_of(request.serial))      # not by the number it brings along
         if module is not None:
             module.address = seat.address
         earliest = heard_slot + 2

@@ -17,7 +17,7 @@ VERSION_GAP = 1.5              # seconds between two commands to modules
 VERSION_RETRY = 10.0           # ask a module again after this long without an answer, then after twice as long ...
 VERSION_RETRY_MAX = 120.0      # ... and so on up to this
 SEARCH_DEFAULT, SEARCH_MAX = 900, 3600
-STRANGERS_KEPT = 50
+STRANGERS_KEPT = 200
 STICK_FILE = "stick.json"      # address and access code of a stick on the network; missing for a stick on USB
 
 
@@ -539,7 +539,10 @@ class Service:
             values = self.live.modules.get(key) if node["assigned"] else self.unassigned.get(node["serial"])
             rows.append(dict(node, label=key if node["assigned"] else "", barcode=labels.code_of(node["serial"]),
                              vin=(values or {}).get("vin"), pin=(values or {}).get("pin")))
-        return {"modules": sorted(rows, key=lambda row: row["short_id"])}
+        known = {row["serial"] for row in rows}
+        return {"modules": sorted(rows, key=lambda row: row["short_id"]), "asking": [
+            {"serial": s["serial"], "barcode": labels.code_of(s["serial"]), "seconds": int(self.clock() - s["seen"])}
+            for s in sorted(self.strangers, key=lambda s: s["serial"]) if s["serial"] not in known]}
 
     def forget_module(self, body):
         need_confirm(body, "removing a module")
@@ -563,6 +566,19 @@ class Service:
             coordinator.begin_search(strangers=strangers, only_new=body.get("only_new") is True)
         self.search = {"started": self.clock(), "until": self.clock() + seconds, "strangers": strangers}
         return dict(self.search_status(), ok=True)
+
+    def search_accept(self, body):
+        """Admit modules that asked for a network.  They get their place when they ask the next time."""
+        need_confirm(body, "admitting modules")
+        self._stick_only()
+        serials = body.get("serials")
+        wanted = {labels.clean_serial(serial) for serial in serials} if isinstance(serials, list) else set()
+        if not wanted or not wanted <= {row["serial"] for row in self.strangers}:
+            raise Refused("only modules that asked for a network can be admitted", 400)
+        with self.radio.hold() as coordinator:
+            admitted = {serial for serial in sorted(wanted) if coordinator.register(serial, found=False) is not None}
+        self.strangers = [row for row in self.strangers if row["serial"] not in admitted]
+        return {"ok": admitted == wanted, "admitted": len(admitted)}
 
     def search_stop(self):
         self.search = None
