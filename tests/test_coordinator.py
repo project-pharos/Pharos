@@ -307,3 +307,44 @@ def test_sending_resumes_after_restart_and_after_the_stick_returns():
     net.bench.seconds(11)
     assert net.c.active and net.c.epoch == 7
     assert Net(wanted=True, may_send=False).c._resume_at is None
+
+
+def _waiting_next_to_a_gateway():
+    net = Net(wanted=True)
+    for position in range(4000, 8000, 800):
+        _foreign_beacon(net, position)
+        net.bench.run(800)
+    assert net.c.armed and not net.c.active and not net.bench.sent
+    return net
+
+
+def _replug(net, noticed):
+    if noticed:                                                    # unplugged; otherwise the port was given away
+        net.c.port_lost()
+        assert not net.c.armed
+    net.bench.replug()
+    net.c.port_opened()
+
+
+@pytest.mark.parametrize("noticed", [True, False])
+def test_a_replugged_stick_does_not_take_a_silent_gateway_for_a_running_one(noticed):
+    net = _waiting_next_to_a_gateway()
+    _replug(net, noticed)                                          # the gateway was switched off meanwhile
+    net.bench.seconds(9)
+    assert not net.c.active and not net.bench.sent                 # listens first
+    net.bench.seconds(3)
+    assert net.c.active and net.bench.allowed
+    net.bench.seconds(8)
+    assert net.beacons()
+
+
+@pytest.mark.parametrize("noticed", [True, False])
+def test_a_replugged_stick_still_waits_for_a_running_gateway(noticed):
+    net = _waiting_next_to_a_gateway()
+    _replug(net, noticed)
+    for position in range(8000, 12000, 800):
+        _foreign_beacon(net, position)
+        net.bench.run(800)
+    assert net.c.armed and not net.c.active and not net.bench.sent
+    net.bench.seconds(10)                                          # now it falls silent: same epoch, same network
+    assert net.c.active and net.c.epoch == 40

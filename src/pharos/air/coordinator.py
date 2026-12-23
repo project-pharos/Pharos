@@ -257,6 +257,9 @@ class Coordinator:
         """The serial port was (re)opened: the stick has forgotten everything."""
         self.outbox.forget()
         self._beacon_blocks.clear()
+        self.other = {}                        # noted in slots of a count that has ended: listen again
+        if self.armed:
+            self.armed, self._resume_on_open = False, True
         self._write(link.HELLO)
         if self.active:
             self._write(link.allow_sending(True))

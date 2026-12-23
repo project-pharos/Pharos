@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Fixed
+- After the radio stick was unplugged and plugged in again, Pharos could take a
+  gateway that had been switched off meanwhile for a running one and never start
+  to send. It now listens anew for ten seconds and then decides.
 
 ## [0.0.1-beta.1]
 First official release. The numbering starts anew here; the entries below with
