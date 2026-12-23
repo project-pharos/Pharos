@@ -22,7 +22,8 @@ The same version is written in two ways:
 | Beta | `2.0.0b2` | `2.0.0-beta.2` |
 | Release | `2.0.0` | `2.0.0` |
 
-A tag with a `-` becomes a pre-release on GitHub. A tag without one is offered
+An alpha becomes a pre-release on GitHub. Any other tag becomes the *latest*
+release, which the download links in the readme point to, and is offered
 as an update to every installation on the "stable" channel. `:latest` of the
 container moves in both cases.
 
@@ -103,4 +104,4 @@ The image contains the source code, so this makes the code public as well.
 | Installed as | How |
 |--------------|-----|
 | Container | `docker compose pull && docker compose up -d`, in the folder of `compose.yaml` |
-| Debian package, Raspberry Pi image | *Settings* in the web interface for releases; for a pre-release install the new `.deb` |
+| Debian package, Raspberry Pi image | *Settings* in the web interface; for an alpha install the new `.deb` |

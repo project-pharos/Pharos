@@ -19,10 +19,10 @@ jobs:
         run: python -m pip install -U pip pytest && python -m pytest -q
       - name: Build .deb
         run: bash packaging/deb/build_deb.sh
-      - name: Fixed names and checksums (download links, self-update)
+      - name: Fixed name and checksum (download links, self-update)
         run: |
           cd dist
-          cp pharos_*_all.deb pharos_latest_all.deb
+          mv pharos_*_all.deb pharos_latest_all.deb
           sha256sum *.deb > SHA256SUMS
       - name: Publish release (assets straight to the Release)
         if: startsWith(github.ref, 'refs/tags/')
@@ -30,8 +30,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ver="${GITHUB_REF_NAME#v}"
-          pre=""
-          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
+          # Alphas are for testing only. Everything else is what the download links and the updater offer.
+          pre="--latest"
+          case "$GITHUB_REF_NAME" in *-alpha*) pre="--prerelease";; esac
           gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" \
             --title "Pharos $ver" \

@@ -35,7 +35,7 @@ jobs:
           TAG: ${{ github.event.inputs.tag }}
         run: |
           cd dist
-          cp pharos_*_rpi-arm64.img.xz pharos_latest_rpi-arm64.img.xz
+          mv pharos_*_rpi-arm64.img.xz pharos_latest_rpi-arm64.img.xz
           # keep the .deb checksums of the release, add the image
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -O sums.old || true
           { grep -v 'img\.xz$' sums.old || true; sha256sum *_rpi-arm64.img.xz; } > SHA256SUMS

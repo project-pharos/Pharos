@@ -59,12 +59,23 @@ fi
 systemctl daemon-reload || true
 systemctl enable pharos.service || true
 systemctl restart pharos.service || true
+# say where to go on; on a system that is not running (building an image) there is no address yet
+if [ -d /run/systemd/system ]; then
+  port="$(sed -n 's/^port *= *\([0-9][0-9]*\).*/\1/p' /etc/pharos/pharos.toml 2>/dev/null | head -n 1)"
+  address="$(hostname -I 2>/dev/null | cut -d ' ' -f 1)"
+  echo ""
+  echo "  Pharos is running. Open this address in a browser:"
+  echo "      http://${address:-localhost}:${port:-8788}"
+  echo ""
+fi
 POST
 cat > "$stage/DEBIAN/prerm" <<'PRE'
 #!/bin/sh
 set -e
 systemctl stop pharos.service || true
 [ "$1" = "upgrade" ] || systemctl disable pharos.service || true
+# written by Python while running, unknown to the package manager
+find /opt/pharos -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
 PRE
 chmod 0755 "$stage/DEBIAN/postinst" "$stage/DEBIAN/prerm"
 

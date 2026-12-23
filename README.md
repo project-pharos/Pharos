@@ -48,25 +48,42 @@ Three ways to the same program:
 
 | | Good for |
 |---|---|
-| [Raspberry Pi image](#raspberry-pi-image) | a Raspberry Pi that only runs Pharos |
-| [Debian package](#debian-package) | a computer with Debian, Ubuntu or Raspberry Pi OS |
+| [Debian package](#debian-package) | a Raspberry Pi or computer that is already running: Raspberry Pi OS, Debian or Ubuntu |
+| [Raspberry Pi image](#raspberry-pi-image) | a Raspberry Pi that only runs Pharos, nothing installed yet |
 | [Docker](#docker) | a Linux computer that already runs other containers |
 
 Afterwards open `http://<address>:8788`. The API has no login, so keep it on your
 home network. Image and package are on the
 [releases page](https://github.com/project-pharos/Pharos/releases).
 
-### Raspberry Pi image
-
-Write `pharos_…_rpi-arm64.img.xz` to an SD card with Raspberry Pi Imager and
-boot. The address is `http://pharos.local:8788`. SSH login is `root` / `pharos`;
-change it with `passwd`.
-
 ### Debian package
 
+For Raspberry Pi OS and Debian from version 12, Ubuntu from 24.04. Open a terminal
+and paste these two lines:
+
 ```bash
-sudo apt install ./pharos_*_all.deb
+wget -O /tmp/pharos.deb https://github.com/project-pharos/Pharos/releases/latest/download/pharos_latest_all.deb
+sudo apt install -y /tmp/pharos.deb
 ```
+
+At the end it shows the address to open in the browser. Pharos starts by itself
+from now on, also after a restart of the computer.
+
+To update, use *Settings* in the web interface or paste the two lines again. To
+remove it: `sudo apt remove pharos`. Your plant and its history stay in
+`/var/lib/pharos` in both cases.
+
+### Raspberry Pi image
+
+1. Download
+   [`pharos_latest_rpi-arm64.img.xz`](https://github.com/project-pharos/Pharos/releases/latest/download/pharos_latest_rpi-arm64.img.xz).
+2. Open Raspberry Pi Imager, choose your Pi, then *Use custom* and the downloaded
+   file, and write it to an SD card.
+3. Put the card into the Pi, connect a network cable and the radio stick, and
+   switch it on.
+4. After a few minutes open `http://pharos.local:8788`.
+
+SSH login is `root` / `pharos`; change it with `passwd`.
 
 ### Docker
 

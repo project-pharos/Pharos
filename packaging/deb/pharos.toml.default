@@ -14,7 +14,9 @@ port = "auto"
 # "allowed": the stick may run the network once this was confirmed in the web
 # interface, and never while another gateway is heard.  "off": listen only.
 sending = "allowed"
-# Transmit power in dBm; limited to what the stick can do.
+# Transmit power in dBm; limited to what the stick can do.  8 was enough on a plant with
+# 22 modules.  Mind the legal limits of your country before raising it: the gain of the
+# antenna counts as well.
 power_dbm = 8
 # Optional file that receives every frame heard (contains addresses of the plant).
 # log = "/var/lib/pharos/radio.jsonl"

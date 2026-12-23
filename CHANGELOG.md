@@ -6,6 +6,19 @@ versioning.
 
 ## [Unreleased]
 
+## [2.0.0-beta.3]
+### Changed
+- One file for each way to install, under a name that stays the same:
+  `pharos_latest_all.deb` and `pharos_latest_rpi-arm64.img.xz`. The readme has
+  the commands to paste.
+- Betas are offered as updates in the web interface. So far only final releases
+  were, so an installed beta never found a newer one.
+- The Debian package shows the address to open in the browser after installing.
+- The transmit power stays at 8 dBm by default, now tried on a plant with 22
+  modules.
+### Fixed
+- Removing the Debian package left files behind in `/opt/pharos`.
+
 ## [2.0.0-beta.2]
 ### Licence
 - Our own sources of the Makerdiary stick firmware are GPL-3.0 again. Its USB ID is
