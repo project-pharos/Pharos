@@ -46,7 +46,7 @@ class FakeGateway:
                 at = len(self.entries)
             chunk = self.entries[at:at + count]
             answer = bytearray(session.write_entries(1, self.first + at, self.position, chunk, free=self.free))
-            header = bytes(answer[3:9])                      # free, special, backlog, number high
+            header = bytes(answer[3:9])                      # free, special, capacity, number high
             if remembered and header == self._last_header:   # unchanged fields are left out
                 answer[1] = 0x1E
                 del answer[3:9]

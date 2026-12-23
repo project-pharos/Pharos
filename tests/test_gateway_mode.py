@@ -73,10 +73,14 @@ def test_plant_stays_on_its_gateway(plant):
     assert service.nodes()["nodes"]["A2"]["address"] == 13 and service.topology()["parents"]["A2"].startswith("@")
 
     assert gateway.power == []                                     # reading never switches
+    assert service.radio_summary()["pv_on"] is None                # and a gateway does not tell how it stands
     with pytest.raises(Refused):
         service.set_power({"on": False})
     assert service.set_power({"on": False, "confirm": True})["ok"]
     assert wait(lambda: gateway.power == [0]) and service.state()["pv_on"] is False
+    assert wait(lambda: service.radio_summary()["pv_on"] is False)          # confirmed off must not read as "on"
+    assert service.set_power({"on": True, "confirm": True}) == {"ok": True, "on": True, "confirmed": False}
+    assert wait(lambda: gateway.power == [0, 1]) and wait(lambda: service.radio_summary()["pv_on"] is True)
 
     for refused in (lambda: service.set_sending({"on": True, "confirm": True}),
                     lambda: service.search_start({"confirm": True}),

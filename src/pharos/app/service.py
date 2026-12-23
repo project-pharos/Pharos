@@ -13,7 +13,8 @@ from ..wired import reader
 from .gateway import open_line
 
 VERSION_GAP = 1.5              # seconds between two commands to modules
-VERSION_RETRY = 120.0          # ask a module again after this long without an answer
+VERSION_RETRY = 10.0           # ask a module again after this long without an answer, then after twice as long ...
+VERSION_RETRY_MAX = 120.0      # ... and so on up to this
 SEARCH_DEFAULT, SEARCH_MAX = 900, 3600
 STRANGERS_KEPT = 50
 
@@ -54,7 +55,7 @@ class Service:
         self.gateways = []                                         # result of the last read of an old gateway
         self.started = clock()
         self._labels = {}
-        self._asked = {}                                           # short id -> time of the last version question
+        self._asked = {}                                           # short id -> when to ask for its version again, tries
         self._asked_at = 0.0
         self._stop = threading.Event()
         self._index()
@@ -137,9 +138,11 @@ class Service:
             for short_id, module in coordinator.modules.items():
                 if module.address is None or module.serial in self.versions:
                     continue
-                if now - self._asked.get(short_id, -VERSION_RETRY) < VERSION_RETRY:
+                due, tries = self._asked.get(short_id, (now, 0))
+                if now < due:
                     continue
-                self._asked[short_id] = self._asked_at = now
+                self._asked_at = now
+                self._asked[short_id] = now + min(VERSION_RETRY * 2 ** tries, VERSION_RETRY_MAX), min(tries + 1, 8)
                 coordinator.ask(short_id, "Version")
                 return
 
@@ -328,7 +331,7 @@ class Service:
             if not coordinator.active:
                 raise Refused("not_sending")
             coordinator.set_power(on)
-            return {"ok": True, "on": on, "confirmed": coordinator.power_confirmed}
+            return {"ok": True, "on": on, "confirmed": coordinator.power_confirmed is on}
 
     def set_sending(self, body):
         if self.radio is None:

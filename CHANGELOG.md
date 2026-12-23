@@ -11,6 +11,22 @@ versioning.
 ### Added
 - The container image is also built from every state of `master`, as `:edge`.
   `PHAROS_VERSION` in `.env` chooses the version for `compose.yaml`.
+### Changed
+- Tried in daylight on a plant with 22 modules: measurements over the gateway and
+  over the stick, handing the network from one to the other with the modules
+  awake, and switching the module outputs off and on both ways. The table in the
+  readme is updated.
+- Plant on its gateway: 16 entries are fetched at once instead of 4, which
+  catches up faster and leaves room for larger plants.
+- A module that did not answer the question for its version is asked again after
+  10 seconds, then at growing intervals, instead of after two minutes. Until the
+  version is known its power is missing, also in the total.
+### Fixed
+- Plant on its gateway: the web interface showed the module outputs as switched
+  on after they had been switched off, and as switched off before the user had
+  switched at all. It now shows what the gateway confirmed, or "unknown".
+- The answer to a switching request said "confirmed" while the old state was still
+  in force.
 
 ## [2.0.0-beta.1]
 ### Licence

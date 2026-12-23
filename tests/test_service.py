@@ -1,10 +1,13 @@
 """The service from first start to running plant, on an in-memory stick."""
+import contextlib
 import os
 import stat
+import types
 
 import pytest
 
 from bench import Bench
+from pharos.app import service as service_module
 from pharos.app.radio import Radio
 from pharos.app.service import Refused, Service
 from pharos.plant.store import Store
@@ -189,3 +192,24 @@ def test_demo_mode_shows_values_without_hardware(tmp_path):
     state = service.state()
     assert state["mode"] == "demo" and state["module_count"] == 22 and state["total_power_w"] > 0
     assert service.set_power({"on": False, "confirm": True})["demo"]
+
+
+def test_a_lost_version_answer_is_asked_for_again_soon(tmp_path, monkeypatch):
+    """The power of a module is unknown until its version is, so the first repetitions come quickly."""
+    asked, now = [], [1000.0]
+    module = types.SimpleNamespace(serial=SERIAL % 3, address=2)
+    coordinator = types.SimpleNamespace(active=True, modules={3: module},
+                                        ask=lambda short_id, text: asked.append((now[0] - 1000.0, short_id, text)))
+    service = Service(Store(str(tmp_path)))
+    service.radio = types.SimpleNamespace(hold=lambda: contextlib.nullcontext(coordinator))
+    monkeypatch.setattr(service_module, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
+    for _ in range(600):
+        service._ask_versions()
+        now[0] += 1
+    assert [at for at, *_ in asked] == [0, 10, 30, 70, 150, 270, 390, 510]
+    assert {row[1:] for row in asked} == {(3, "Version")}
+    service.versions[SERIAL % 3] = "Module 1.0 (41)"
+    now[0] += 1000
+    service._ask_versions()
+    assert len(asked) == 8                                 # known now
+    service.history.close()

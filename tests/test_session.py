@@ -40,10 +40,10 @@ class Plant:
 def test_answer_with_fields_left_out_uses_what_was_remembered():
     inbox = session.Inbox()
     entry = session.Entry(0x31, 5, 16, 9, bytes(15))
-    full = session.write_entries(1, 0x0102, 3 * 12000 + 77, [entry], free=6, backlog=0x0304)
+    full = session.write_entries(1, 0x0102, 3 * 12000 + 77, [entry], free=6, capacity=0x0304)
     assert session.read_entries(full, inbox) == (3 * 12000 + 77, 0x0102, 6, [entry])
     short = bytearray(full)
-    short[1] = 0x1E                                        # free, special, backlog and number high left out
+    short[1] = 0x1E                                        # free, special, capacity and number high left out
     del short[3:9]
     short[3] = 0x03                                        # low byte of the number moves on
     assert session.read_entries(bytes(short), inbox) == (3 * 12000 + 77, 0x0103, 6, [entry])
@@ -114,10 +114,10 @@ def test_text_commands_wait_for_room_and_their_answers_come_back():
 def test_power_is_only_told_when_asked_and_off_is_repeated():
     plant = Plant()
     plant.steps(5)
-    assert plant.gateway.power == [] and not plant.session.power_confirmed      # never switched by itself
+    assert plant.gateway.power == [] and plant.session.power_confirmed is None  # never switched by itself
     plant.session.set_power(False)
     plant.steps(2)
-    assert plant.gateway.power == [0] and plant.session.power_confirmed and not plant.session.power_on
+    assert plant.gateway.power == [0] and plant.session.power_confirmed is False and not plant.session.power_on
     plant.clock[0] += session.REASSERT_SECONDS + 1
     plant.steps(2)
     assert plant.gateway.power == [0, 0]                   # in case the gateway forgot
@@ -126,6 +126,7 @@ def test_power_is_only_told_when_asked_and_off_is_repeated():
     plant.clock[0] += 2 * session.REASSERT_SECONDS
     plant.steps(2)
     assert plant.gateway.power == [0, 0, 1]                # "on" is told once and never repeated
+    assert plant.session.power_confirmed is True
 
     again = Plant(power_on=False)                          # an "off" from before a restart is told again at once
     again.steps(1)

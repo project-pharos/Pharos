@@ -170,7 +170,9 @@ entry: second(1) status(2) duty(1) state(1) then 40 bits: vin(12) minute(4) vout
 The generation is the number in brackets at the end of a module's version text.
 Until Pharos knows it, it does not show current and power for that module.
 Pharos has so far only run with modules of generation `0x41`; the two other
-current scales have not been tried on real modules.
+current scales have not been tried on real modules. The power calculated for
+generation `0x41` is plausible, but has not been compared with an independent
+meter or the inverter.
 
 ## 6. Search
 
@@ -262,7 +264,7 @@ collected and hands it commands:
 | `0xB00` → `0xB01` | one byte: 1 lets the modules produce, 0 switches them off; the answer repeats it |
 
 The header of `0x149` is `version(1) left out(1) [count(1)] [free(1)]
-[special(2)] [backlog(2)] [number high(1)] number low(1) position(2)`. A bit
+[special(2)] [capacity(2)] [number high(1)] number low(1) position(2)`. A bit
 in `left out` marks a field that is missing because it did not change; the
 gateway does that once the host says it remembers the last answer. The upper
 two bits of `version` extend `position` to the 16 minute cycle.
@@ -270,11 +272,19 @@ two bits of `version` extend `position` to the 16 minute cycle.
 Entries of kind `0x31` are measurements in the single record form (15 bytes,
 see `wire/measure.py`), kind `0x07` is the answer to a text command.
 
+Measured on a gateway with 22 modules: an answer holds as many entries as were
+asked for, up to the 64 tried, and takes about 11 ms plus 6 ms per entry at
+38400 baud. The modules together produced about 11 entries a second. Pharos asks
+for 16 at once. `capacity` was always 512, with entries waiting or without, so it
+is presumably the size of the store and not its filling.
+
 Pharos sends `0xB00` only when the user switches. A gateway that restarts may
 no longer know that the plant is switched off, so an "off" is told again every
 five minutes and at once after anything a restart can look like from the host:
 a new connection, an unanswered request, a break in the numbering of the
-entries. Pharos never sends "on" by itself.
+entries. Pharos never sends "on" by itself. It knows of no way to ask a gateway
+whether the modules are switched on, so until the user switches for the first
+time it shows the state as unknown.
 
 The entries are numbered with 16 bits. When the gateway answers with another
 number than asked for, Pharos follows it. A gateway that is ahead by less than

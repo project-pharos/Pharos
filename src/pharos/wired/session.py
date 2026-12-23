@@ -8,7 +8,7 @@ collected and hands it commands:
   the first entry wanted, which also releases everything before it.  With ``count`` 0 the gateway just
   tells which number comes next.  The answer ``0x149`` is ::
 
-      version(1) left out(1) [count(1)] [free(1)] [special(2)] [backlog(2)] [number high(1)]
+      version(1) left out(1) [count(1)] [free(1)] [special(2)] [capacity(2)] [number high(1)]
       number low(1) position(2)   then per entry   kind(1) short id(2) address(2) sequence(1) size(1) data
 
   A bit in ``left out`` says that a field is missing because its value did not change.  The gateway
@@ -34,11 +34,14 @@ from . import reader
 ASK_ENTRIES, ENTRIES = 0x148, 0x149
 SET_POWER, POWER = 0xB00, 0xB01
 KIND_MEASUREMENT = 0x31
-BATCH = 4                      # entries asked for at once
+# Entries asked for at once.  The gateway tried gives as many as asked for, up to 64 in one answer, at about
+# 6 ms per entry and 11 ms per exchange.  16 make an answer of a tenth of a second and some 150 entries a
+# second; a module produces one every two seconds.
+BATCH = 16
 REASSERT_SECONDS = 300         # see Session.step
 COMMAND_TRIES = 3
 
-_FIELDS = ((0x01, "count", 1), (0x02, "free", 1), (0x04, "special", 2), (0x08, "backlog", 2), (0x10, "high", 1))
+_FIELDS = ((0x01, "count", 1), (0x02, "free", 1), (0x04, "special", 2), (0x08, "capacity", 2), (0x10, "high", 1))
 _NO_SIGNAL = types.SimpleNamespace(rssi=None)      # a gateway does not tell how strongly it heard a module
 
 
@@ -54,7 +57,7 @@ class Inbox:
 
     def forget(self):
         self.known = False
-        self.values = {"count": 0, "free": 0, "special": 0, "backlog": 0, "high": 0}
+        self.values = {"count": 0, "free": 0, "special": 0, "capacity": 0, "high": 0}
 
 
 class Entry(collections.namedtuple("Entry", "kind short_id address sequence data")):
@@ -93,11 +96,11 @@ def read_entries(body, inbox):
     return position, number, inbox.values["free"], entries
 
 
-def write_entries(version, number, position, entries, free=8, backlog=0):
+def write_entries(version, number, position, entries, free=8, capacity=512):
     """The gateway's side of :func:`read_entries`, with every field present (for tests and simulation)."""
     raw = (position // SLOTS_PER_MINUTE) << 14 | position % SLOTS_PER_MINUTE
     out = bytearray([version & 0x3F | (raw >> 16 & 3) << 6, 0, len(entries), free, 0, 0])
-    out += backlog.to_bytes(2, "big") + bytes([number >> 8 & 0xFF, number & 0xFF]) + (raw & 0xFFFF).to_bytes(2, "big")
+    out += capacity.to_bytes(2, "big") + bytes([number >> 8 & 0xFF, number & 0xFF]) + (raw & 0xFFFF).to_bytes(2, "big")
     for entry in entries:
         out += bytes([entry.kind]) + entry.short_id.to_bytes(2, "big") + entry.address.to_bytes(2, "big") + \
             bytes([entry.sequence & 0xFF, len(entry.data)]) + entry.data
@@ -122,7 +125,7 @@ class Session:
         self.modules = dict(modules or {})         # short id -> Module
         self.identity = identity
         self.power_on = bool(power_on)
-        self.power_confirmed = False
+        self.power_confirmed = None                # what the gateway confirmed last: on, off or not known
         self.address, self.own_serial, self.version = None, "", ""
         self.active = False                        # the gateway answers
         self.stats = collections.Counter()
@@ -162,7 +165,7 @@ class Session:
         break in the numbering of the entries.  "On" is never repeated.
         """
         if not self.power_on:
-            self._power_due = True
+            self.power_confirmed, self._power_due = None, True
 
     @property
     def channel(self):
@@ -175,7 +178,7 @@ class Session:
     # ------------------------------------------------------------------------------- what the service asks for
     def set_power(self, on):
         """Let the modules produce power or switch them off.  Sent with the next exchange."""
-        self.power_on, self.power_confirmed, self._power_due = bool(on), False, True
+        self.power_on, self._power_due = bool(on), True
         self.listener.changed()
 
     def ask(self, short_id, text):
@@ -229,7 +232,7 @@ class Session:
         answer = self._talk.ask(self.address, SET_POWER, bytes([value]), expect=POWER)
         self.stats["power_told"] += 1
         if answer[:1] == bytes([value]):
-            self.power_confirmed, self._power_due, self._power_told = True, False, self._now()
+            self.power_confirmed, self._power_due, self._power_told = bool(value), False, self._now()
             self.listener.changed()
 
     def _send_command(self):

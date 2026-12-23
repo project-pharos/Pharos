@@ -170,12 +170,12 @@ tried on a real plant with this version, and what only in tests:
 | | Real plant |
 |---|---|
 | Reading a gateway over RS485: identity and module list | yes |
-| Handing a network from its gateway to the stick, also by silencing the gateway | at night, with the modules asleep |
-| The same with the modules awake, and measurements over the stick | not yet |
-| Plant that stays on its gateway: fetching measurements | the exchange with the gateway; measurements in daylight not yet |
+| Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
+| Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
+| Switching the module outputs off and on, over the stick and through the gateway | yes |
 | Module search of a new plant | not yet |
-| Switching the module outputs off and on | not yet |
-| Docker container with a radio stick | not yet, only simulated |
+| Docker container | stick and gateway are found and read; sending and switching not yet |
+| Raspberry Pi image | not yet, only started in an emulation |
 
 ## Independence and interoperability
 
