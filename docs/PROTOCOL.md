@@ -150,6 +150,17 @@ its network again, two of the 22 modules found no seat within 20 minutes, in a
 second try three within seven minutes. When the stick took over, it had those
 three back in 75 seconds.
 
+A module obeys the power bit of the beacons it hears even when it has no seat, but it sends no
+measurements then. Seen on a plant with nine modules and a gateway `G8.59`: the gateway had been started
+again the evening before and no host had asked it for anything since. In daylight its beacons were
+complete, it listed all nine modules as joined and confirmed every command, and switching off showed at
+the inverter. Yet not one entry arrived, on the air no report was heard, and no module answered a text
+command. Asking the gateway for up to 50 seconds and switching off and on changed nothing. When the
+stick took over the same network, it answered ten join requests and all nine modules reported within
+88 seconds. Why the gateway had not seated them is not known; that no host was asking it while the
+modules woke up is one guess, that it had been silenced and started again the day before another. So
+neither the module list of a gateway nor a reaction to the power bit proves that a module is connected.
+
 ### Data packets
 
 ```
