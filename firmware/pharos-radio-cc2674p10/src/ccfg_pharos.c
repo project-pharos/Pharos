@@ -4,4 +4,8 @@
 #define SET_CCFG_BL_CONFIG_BL_LEVEL           0x0
 #define SET_CCFG_BL_CONFIG_BL_PIN_NUMBER      0x0F
 #define SET_CCFG_BL_CONFIG_BL_ENABLE          0xC5
+/* Quarz und Speicherschutz wie in der Firmware des Herstellers. */
+#define SET_CCFG_MODE_CONF_XOSC_CAP_MOD           0x0
+#define SET_CCFG_MODE_CONF_XOSC_CAPARRAY_DELTA    0xD5
+#define SET_CCFG_TRUSTZONE_FLASH_CFG_NSADDR_BOUNDARY  0x1
 #include <startup_files/ccfg.c>

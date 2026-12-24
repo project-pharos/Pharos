@@ -6,6 +6,6 @@
  "board": "sonoff_dongle_mp10",
  "format": "esp",
  "tested": false,
- "sha256": "696b5ae65e7105bef87970d55d5e9031d9856477aef11a08dc5fc634b6bfb92b",
- "first_sha256": "122bc7442ec11f9684faf900b4f343c5063bb9c8f98a1fd768d8800b2c4867df"
+ "sha256": "19d95154353548e8766e8e43307dd6c8bb68a6e60b89e927d75502157860f17f",
+ "first_sha256": "373e4ed09edab2774331e6330adca4cb48a528a4daedcdac2b4066fad07bae4d"
 }

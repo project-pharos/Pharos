@@ -31,8 +31,9 @@ void radio_lines(bool reset, bool bootloader);   /* both lines at once, as they 
 int  radio_read(uint8_t *data, int size, int wait_ms);
 void radio_write(const uint8_t *data, int size);
 
-void usb_start(void (*received)(const uint8_t *data, int size));
-void usb_write(const uint8_t *data, int size);   /* drops the data when nobody reads it */
+/* Not usb_write and the like: the ESP32-S3 has functions of these names in its ROM, and the linker takes those. */
+void usb_port_start(void (*received)(const uint8_t *data, int size));
+void usb_port_write(const uint8_t *data, int size);   /* drops the data when nobody reads it */
 
 void bridge_start(void);
 void bridge_status(char *out, size_t size);

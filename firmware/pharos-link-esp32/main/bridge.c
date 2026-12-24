@@ -29,7 +29,7 @@ static void from_radio(void *arg) {
     s_from_radio += n;
     xSemaphoreTake(s_lock, portMAX_DELAY);
     if (s_client >= 0) { if (!s_lost && !send_all(s_client, buf, n)) s_lost = true; }
-    else usb_write(buf, n);
+    else usb_port_write(buf, n);
     xSemaphoreGive(s_lock);
   }
 }
@@ -115,7 +115,7 @@ static void network(void *arg) {
 
 void bridge_start(void) {
   s_lock = xSemaphoreCreateMutex();
-  usb_start(from_usb);
+  usb_port_start(from_usb);
   xTaskCreatePinnedToCore(from_radio, "from_radio", 4096, NULL, 12, NULL, 1);
   xTaskCreatePinnedToCore(network, "bridge", 6144, NULL, 11, NULL, 1);
 }

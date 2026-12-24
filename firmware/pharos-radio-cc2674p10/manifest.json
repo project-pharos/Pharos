@@ -6,6 +6,6 @@
  "chip": "CC2674P10",
  "format": "bin",
  "bl_config": "C5FE0FC5",
- "sha256": "c5bd69d738f03f68244f1816130c67207db7fdc756409f84b154cc493531c82c",
+ "sha256": "8411d01969048b2bf0e51ed19c97fa5234876934b3f4692ea517017a21f82f98",
  "tested": false
 }

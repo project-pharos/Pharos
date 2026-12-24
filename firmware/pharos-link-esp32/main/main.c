@@ -1,4 +1,4 @@
-/* Pharos link for the Sonoff Dongle Max: start-up, light, button and the watch over a new version. */
+/* Pharos link for both Sonoff Dongle Max: start-up, light, button and the watch over a new version. */
 #include "app.h"
 #include "driver/gpio.h"
 #include "driver/ledc.h"

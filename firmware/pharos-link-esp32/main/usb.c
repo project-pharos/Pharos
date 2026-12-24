@@ -23,7 +23,7 @@ static void reader(void *arg) {
   }
 }
 
-void usb_start(void (*received)(const uint8_t *, int)) {
+void usb_port_start(void (*received)(const uint8_t *, int)) {
   s_received = received;
   uart_config_t u = { .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
                       .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT };
@@ -33,7 +33,7 @@ void usb_start(void (*received)(const uint8_t *, int)) {
   xTaskCreatePinnedToCore(reader, "from_usb", 3072, NULL, 12, NULL, 1);
 }
 
-void usb_write(const uint8_t *data, int size) {
+void usb_port_write(const uint8_t *data, int size) {
   size_t room = 0;
   uart_get_tx_buffer_free_size(PORT, &room);
   if (room >= (size_t)size) uart_write_bytes(PORT, data, size);
@@ -86,7 +86,7 @@ static void on_lines(int itf, cdcacm_event_t *e) {
   else if (held) { held = false; radio_reset(dtr); }
 }
 
-void usb_start(void (*received)(const uint8_t *, int)) {
+void usb_port_start(void (*received)(const uint8_t *, int)) {
   static const char language[] = { 0x09, 0x04, 0 };
   static const char *text[] = { language, "Pharos", "SONOFF Dongle Max CC2674P10", s_serial, "Pharos" };
   uint8_t mac[6];
@@ -101,7 +101,7 @@ void usb_start(void (*received)(const uint8_t *, int)) {
   tinyusb_cdcacm_init(&acm);
 }
 
-void usb_write(const uint8_t *data, int size) {
+void usb_port_write(const uint8_t *data, int size) {
   if (!tud_cdc_n_connected(PORT)) return;
   tinyusb_cdcacm_write_queue(PORT, data, size);
   tinyusb_cdcacm_write_flush(PORT, 0);
