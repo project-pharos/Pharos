@@ -291,7 +291,7 @@ def open_and_flash(tty, image, board, progress=None, serial_mod=None, opener=Non
             if bsl.sync():
                 break
         else:
-            raise BslError("ROM-Bootloader meldet sich nicht (DTR/RTS-Folge der Platine?)")
+            raise BslError(board.get("no_answer") or "ROM-Bootloader meldet sich nicht (DTR/RTS-Folge der Platine?)")
         return flash_image(bsl, image, board, progress)
     finally:
         try:

@@ -1,14 +1,29 @@
-# Netzwerk-Firmware für den SONOFF Dongle Max (ESP32)
+# Netzwerk-Firmware für den SONOFF Dongle Max (ESP32 und ESP32-S3)
 
 Bindet den Stick über **LAN (auch PoE) oder WLAN** an Pharos an. Der Funkchip im Stick behält seine eigene Firmware
-([`pharos-radio-efr32mg24`](../pharos-radio-efr32mg24/README.md)); der ESP32 reicht nur dessen Bytes weiter.
+([`pharos-radio-efr32mg24`](../pharos-radio-efr32mg24/README.md) oder
+[`pharos-radio-cc2674p10`](../pharos-radio-cc2674p10/README.md)); der ESP32 reicht nur dessen Bytes weiter.
 
-**Stand 0.2.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
+| Stick | Chips | Fertige Firmware |
+|---|---|---|
+| Dongle Max „Dongle-M“ | ESP32, EFR32MG24 | dieser Ordner, `pharos_link_esp32*.bin` |
+| Dongle Max „Dongle-MP10“ | ESP32-S3, CC2674P10 | [`pharos-link-esp32s3`](../pharos-link-esp32s3), `pharos_link_esp32s3*.bin` |
+
+Beide entstehen aus demselben Quelltext; was sie unterscheidet, steht in `main/board.h`. Den Dongle-MP10 braucht diese
+Firmware auch für den Betrieb über USB: Dort ist der ESP32-S3 selbst der USB-Anschluss, und mit der Firmware des
+Herstellers kommt Pharos nicht an den Bootloader des Funkchips.
+
+**Dongle-MP10, Stand 0.3.0:** Am echten Stick erprobt: LAN, USB, Zugangscode, Updates beider Chips. **Noch nicht erprobt:**
+WLAN, Einrichtungs-WLAN, PoE, Dauerbetrieb.
+
+**Dongle-M, Stand 0.2.0:** Am echten Stick über LAN erprobt: Zugangscode, Updates beider Chips, Ablehnen falscher und beschädigter
 Dateien, Rückkehr nach einer abstürzenden Version, Empfang und Senden (Antwortzeit im Mittel 8 ms), ein neues Modul am
-Labornetzteil. **Noch nicht erprobt:**
-WLAN, Einrichtungs-WLAN, PoE, Betrieb an einer Anlage.
+Labornetzteil, eine Anlage mit neun Modulen über LAN (gut eine Stunde). **Noch nicht erprobt:**
+WLAN, Einrichtungs-WLAN, PoE.
 
 ## Erste Installation (einmalig über USB)
+
+### Dongle-M
 
 Vorher die vorhandene Firmware sichern, sie lässt sich sonst nicht wiederherstellen:
 
@@ -20,6 +35,19 @@ esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0 pharos_link_esp32_usb.bi
 ```
 
 Zurück: `esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0 dongle-max-original.bin`.
+
+### Dongle-MP10
+
+USB und LAN abziehen, die Taste gedrückt halten, USB einstecken, nach zwei Sekunden loslassen: Der ESP32-S3 wartet dann
+in seinem Bootloader und erscheint meist als `/dev/ttyACM0`.
+
+```bash
+esptool --port /dev/ttyACM0 read-flash 0 0x1000000 dongle-mp10-original.bin
+esptool --port /dev/ttyACM0 write-flash 0 ../pharos-link-esp32s3/pharos_link_esp32s3_usb.bin
+```
+
+Danach den Stick kurz abziehen. Mit dieser Firmware geht es später ohne Taste in den Bootloader: den Port mit 1200 Baud öffnen
+und wieder schließen.
 
 ## Einrichten
 
@@ -73,7 +101,7 @@ ins Heimnetz, nicht ins Internet. Reißt die Verbindung ab, sperrt der Funkchip 
 
 ## Bauen
 
-`./build.sh` (Docker und python3; ESP-IDF 5.5.1). Ergebnis: `pharos_link_esp32.bin` für Updates,
-`pharos_link_esp32_usb.bin` für die erste Installation, `manifest.json`.
+`./build.sh esp32` oder `./build.sh esp32s3` (Docker und python3; ESP-IDF 5.5.1). Ergebnis: `pharos_link_<chip>.bin` für
+Updates, `pharos_link_<chip>_usb.bin` für die erste Installation, `manifest.json`.
 
 [Lizenz von Pharos](../../LICENSE), [Drittanbieterhinweise](../../THIRD_PARTY_NOTICES.md).

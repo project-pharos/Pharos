@@ -23,7 +23,7 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 | `pharos.system` | Network, Wi-Fi and time of the computer; self-update |
 | `pharos.app` | The service, its HTTP API, settings, import from Pharos 1.x, program entry |
 | `webui` | The web interface (plain HTML, CSS and JavaScript, no build step) |
-| `firmware` | Firmware of the radio sticks; `pharos-link-esp32` is the network side of the Sonoff Dongle Max |
+| `firmware` | Firmware of the radio sticks; `pharos-link-esp32` is the network side of both Sonoff Dongle Max, `pharos-link-esp32s3` its ready-built image for the Dongle-MP10 |
 
 [PROTOCOL.md](PROTOCOL.md) describes the wireless and serial interfaces.
 `pharos.wire`, `pharos.air` and `pharos.wired` implement them.

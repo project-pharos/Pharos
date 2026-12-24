@@ -45,6 +45,8 @@ module parameters.
       [Pharos link firmware](firmware/pharos-link-esp32/README.md), installed once
       by USB with `esptool`. Prefer Ethernet: the modules switch off by themselves
       when the radio network is gone for about ten seconds.
+    - Sonoff Dongle Max (Dongle-MP10, CC2674P10; new), by USB or over the network. It needs
+      the link firmware for both, installed once by USB with a press of its button.
   - the gateway the plant already has, connected by RS485 (USB adapter, built-in
     port or a network adapter for that line).
 - To move a plant from its gateway to the stick you need both once.
@@ -214,7 +216,8 @@ tried on a real plant with this version, and what only in tests:
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
-| Sonoff Dongle Max as the radio stick | only for five minutes by USB, from a desk: six of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
+| Sonoff Dongle Max (Dongle-M) as the radio stick | about an hour over Ethernet: nine of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
+| Sonoff Dongle Max with CC2674P10 (Dongle-MP10) | two and a half minutes on a plant, from a desk: took over the running network, nine of nine modules reported. Both chips written by USB and over Ethernet. Wi-Fi and PoE not tried |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |
 

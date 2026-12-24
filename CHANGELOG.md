@@ -14,6 +14,9 @@ versioning.
   Tried over Ethernet: access, updates of both chips, the way back after a faulty
   version, and a new module on a bench supply: search, values, switching off and on,
   the return after an outage. Not yet tried: Wi-Fi, PoE and a plant.
+- Sonoff Dongle Max with CC2674P10 (Dongle-MP10) as a radio stick, by USB and over the
+  network, with firmware for both of its chips. Tried on a plant with nine modules for
+  two and a half minutes; Wi-Fi and PoE not yet tried.
 - Description of the move from the previous controller over an RS485 network adapter.
 - The assistant can move a plant to the stick without reading its gateway (experimental):
   modules without a network report to Pharos and are admitted after a look at the

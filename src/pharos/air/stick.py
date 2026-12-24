@@ -72,6 +72,8 @@ BOARDS = {
         "bsl_sequences": [[(True, True, 0.0), (False, True, 0.1), (True, True, 0.6)]],
         "run_sequence": [(True, True, 0.0)],
         "open_lines": (True, True),
+        "no_answer": "Funkchip meldet sich nicht. Der Stick braucht zuerst einmal die Netzwerk-Firmware von Pharos "
+                     "(firmware/pharos-link-esp32/README.md)",
         "link": "esp32s3",
     },
 }

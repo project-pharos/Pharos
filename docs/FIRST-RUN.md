@@ -8,8 +8,10 @@ values and without a stick.
 ## New plant
 
 1. **Radio stick** – plug the stick in. If it does not run the Pharos firmware
-   yet, the assistant writes it. The two Sonoff sticks need no button for that; for
-   the Makerdiary stick the assistant says when to hold it. The Sonoff Dongle Max has
+   yet, the assistant writes it. The Sonoff sticks need no button for that; for
+   the Makerdiary stick the assistant says when to hold it. The Sonoff Dongle Max
+   with CC2674P10 (Dongle-MP10) first needs the link firmware named below, also for USB.
+   The Dongle-M has
    to be set to USB with 115200 baud in its own web interface. The network mode of
    its maker is not supported; to use it over Ethernet or Wi-Fi it needs the
    [Pharos link firmware](../firmware/pharos-link-esp32/README.md).

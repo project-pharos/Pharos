@@ -291,3 +291,16 @@ def test_the_cc26x4_flasher_refuses_other_chips_and_images():
     with pytest.raises(tibsl.BslError, match="kein CC26x4"):
         tibsl.flash_image(tibsl.Bsl(chip), good, board)
     assert chip.flash.count(0xFF) == len(chip.flash) and chip.ccfg[0] == 0x11      # nothing written, nothing erased
+
+
+def test_a_dongle_mp10_without_the_link_firmware_says_what_is_missing():
+    """The manufacturer's ESP32-S3 firmware does not pass DTR and RTS on."""
+    board = stick.BOARDS["sonoff_dongle_mp10"]
+    with open(stick.bundled("sonoff_dongle_mp10")["path"], "rb") as firmware:
+        image = firmware.read()
+    chip = DongleMP10()
+    chip.lines = lambda before, after: None
+    serial = types.SimpleNamespace(Serial=port_class(chip))
+    with pytest.raises(tibsl.BslError, match="Netzwerk-Firmware"):
+        tibsl.open_and_flash(__file__, image, board, serial_mod=serial)
+    assert chip.runs == "zigbee"
