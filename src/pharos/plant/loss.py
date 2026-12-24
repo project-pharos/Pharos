@@ -5,6 +5,8 @@
 ``off``   every module shall stay on.
 
 The modules save the setting themselves, so it is written only where it differs, a few times at most.
+Not being reported as saved is no reason to begin writing: all modules of a real plant said so of a
+setting they had kept over several nights.  It only counts after a change made here.
 """
 import threading
 import time
@@ -50,7 +52,10 @@ class LossSetting:
         return self._wanted() is not None and self.known[serial]["shuts_down"] != self._wanted()
 
     def _done(self, serial):
-        return self._wanted() is None or not self._differs(serial) and self.known[serial]["stored"]
+        if self._wanted() is None:
+            return True
+        plan = self._plans.get(serial)
+        return not self._differs(serial) and (self.known[serial]["stored"] or plan is None or not plan.writes)
 
     def next(self, serials):
         """The next module among those that are awake with something to send to it: ``(serial, text)`` or None."""

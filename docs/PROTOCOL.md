@@ -193,6 +193,11 @@ with 22 modules while its previous controller ran it. After the command many
 modules went on answering `N`, for reasons unknown. Pharos therefore repeats a
 change only a few times, at growing intervals.
 
+Weeks later the stick ran that plant and Pharos asked again, in weak daylight. 20
+of the 22 modules answered within seven minutes, all with `N` and `01`. Nothing
+had written the setting since the evening before at least, so it had outlasted a
+night without power. `N` alone is therefore no reason for Pharos to write.
+
 Measured on one module (generation `0x41`, `H9.0012`) on a bench supply of 30 V,
 with a meter at its output and nothing else connected:
 

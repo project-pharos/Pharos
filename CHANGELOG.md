@@ -22,6 +22,7 @@ versioning.
 - Rapid shutdown on AC loss can be chosen under *Settings → Modules*: determined
   by the system, enabled or disabled. A table shows what every module reports.
   Without a choice Pharos only reads the setting and changes nothing.
+  With one it writes only to modules whose setting differs.
 ### Fixed
 - A module from another network keeps its old short id until it gets a new one. Its place
   and its values could go to the module that has this number in the plant.

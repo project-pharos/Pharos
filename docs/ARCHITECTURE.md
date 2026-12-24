@@ -97,6 +97,7 @@ modules, identity, `set_power`, `ask`.
   `"confirm": true` (`app/service.py`, `need_confirm`).
 - What the modules do without a network (rapid shutdown on AC loss) is only read
   until the user chooses it. Then it is written to modules of the inventory that
-  are awake and differ, at most four times in a row (`plant/loss.py`).
+  are awake and differ, at most four times in a row (`plant/loss.py`). A module
+  that has the setting already is not written, even if it reports it as not saved.
 - The stick firmware sends nothing that the host has not scheduled, and nothing
   at all until the host enables sending after each start.
