@@ -82,10 +82,26 @@ def test_a_module_that_differs_is_changed_once_and_checked(mode):
     assert modules.keeper.state("a")["setting"] == mode
 
 
-def test_a_module_that_is_right_already_is_not_written():
-    modules = Modules("off", shuts_down=False)
+@pytest.mark.parametrize("saved", [True, False])
+@pytest.mark.parametrize("mode", ["on", "off"])
+def test_a_module_that_is_right_already_is_not_written(mode, saved):
+    # all modules of a real plant had kept the setting over several nights and still answered "not saved"
+    modules = Modules(mode, shuts_down=mode == "on")
+    modules.setting["a"] = loss.Setting(mode == "on", saved)
     modules.run(2 * DAY, step=10)
-    assert not modules.writes and modules.keeper.state("a")["progress"] == "done"
+    assert not modules.writes and len(modules.asked) == 2
+    assert modules.keeper.state("a")["progress"] == "done"
+
+
+def test_a_restart_does_not_begin_writing_again():
+    before = Modules("off", saves=False)
+    before.run(DAY / 2, step=10)
+    assert len(before.writes) == keeper.WRITES
+    after = Modules("off", saves=False)
+    after.setting = before.setting
+    after.keeper = keeper.LossSetting(before.keeper.known, "off", now=lambda: after.now)
+    after.run(2 * DAY, step=10)
+    assert not after.writes and after.keeper.state("a")["setting"] == "off"
 
 
 def test_writing_is_given_up_after_a_few_attempts():
