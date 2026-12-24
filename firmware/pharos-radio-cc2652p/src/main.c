@@ -1,4 +1,4 @@
-/* Pharos-Funkstick fuer TI CC2652P (SONOFF ZBDongle-P). Empfang am echten Stick erprobt (08.12.2026: Gateway-Beacons
+/* Pharos-Funkstick fuer TI CC2652P (SONOFF ZBDongle-P) und, mit eigenem board.h, CC2674P10 (Dongle-MP10). Empfang am echten Stick erprobt (08.12.2026: Gateway-Beacons
  * lueckenlos), Senden auf Kanal 26 gegen den nRF-Stick gemessen (Zeitpunkt, Leistung, Inhalt, Sperren).
  *
  * Gleiches Host-Protokoll wie firmware/pharos-radio (PROTOCOL.md, Version 2), nur ueber UART (CP2102N, 460800 Bd)
@@ -42,19 +42,16 @@
 #include <driverlib/rf_ieee_mailbox.h>
 #include <driverlib/rf_data_entry.h>
 #include <driverlib/interrupt.h>
-#include <rf_patches/rf_patch_cpe_ieee_802_15_4.h>
 #include <ti/drivers/rf/RF.h>
 #include <ti/drivers/Power.h>
 #include <ti/drivers/power/PowerCC26X2.h>
 #include <NoRTOS.h>
-#include "board.h"
+#include <board.h>                                            /* je Stick: Pins, Funk-Patch, Einstellungen, Leistung */
 
-#define FW_VERSION   "pharos-radio 0.5.1 Leuchtfeuer CC2652P (Senden gesperrt bis Freigabe)"
+#define FW_VERSION   "pharos-radio 0.5.1 Leuchtfeuer " BOARD_CHIP " (Senden gesperrt bis Freigabe)"
 #define RAT_HZ       4000000u
 #define SLOT_TICKS   20000u               /* 5 ms */
-#define TX_LEAD      (85u * 4u)           /* Trigger 85 us nach der Slotgrenze -> SFD bei +180 us wie altes Gateway/nRF-Stick
-                                              (gemessen 08.12. mit nRF als Empfaenger: 40 us gaben SFD +135,2 us,
-                                              Streuung 0,3 us, bei 0/5/14/17 dBm gleich) */
+#define TX_LEAD      (BOARD_TX_LEAD_US * 4u)  /* Trigger nach der Slotgrenze -> SFD bei +180 us wie altes Gateway/nRF-Stick */
 #define SFD_CALC_US  180u
 #define TX_POST_TICKS (700u * 4u)         /* Sendebefehl 700 us vor der Slotgrenze an den Treiber (Empfangsluecke) */
 #define CCA_DBM      (-75)
@@ -125,21 +122,19 @@ static void put_result(uint8_t id, uint8_t res, uint32_t hs) { uint8_t b[6] = { 
 /* Einstellungen wie TI SysConfig "IEEE 802.15.4-2006, 250 kbps, OQPSK, DSSS = 1:8" fuer CC2652P (radioconfig
  * cc2652p_ieee_15_4_pg21, SDK lpf2-8.33): CMD_RADIO_SETUP_PA mit getrennten Listen fuer Standard-PA und 20-dBm-PA.
  * Ohne die Listen (Entwurf 0.4) lief der Empfang nie an (live 08.12.). Coex/HPOSC entfallen (Quarz, kein Coex). */
-static uint32_t ov_common[] = {
-  0x000F8883,                                                 /* Rx: LNA-Bias-Offset +15 (Trim auf Maximum) */
-  0x00F388D3,                                                 /* Tx: DCDC IPEAK=3, Dither aus */
-  0xFFFFFFFF };
+static uint32_t ov_common[] = { BOARD_RF_COMMON, 0xFFFFFFFF };
 static uint32_t ov_txstd[] = {
   0x00000000,                                                 /* TX_STD_POWER_OVERRIDE (rf_power_set) */
   0x00000000,                                                 /* ANADIV (rf_init) */
   0x00008783,                                                 /* RTIM-Offset Standard-PA */
   0x050206C3,                                                 /* Synth-Mux Standard-PA */
   HW_REG_OVERRIDE(0x60A8, 0x0401),                            /* TXRX-Pin: 0 in RX, hochohmig in Ruhe/TX */
+  BOARD_RF_TXSTD_MORE
   0xFFFFFFFF };
 static uint32_t ov_tx20[] = {
   0x00000000,                                                 /* TX20_POWER_OVERRIDE (rf_power_set) */
   0x00000000,                                                 /* ANADIV (rf_init) */
-  0x00038783,                                                 /* RTIM-Offset 20-dBm-PA */
+  BOARD_RF_TX20_RTIM,                                         /* RTIM-Offset 20-dBm-PA */
   0x010206C3,                                                 /* Synth-Mux 20-dBm-PA */
   HW_REG_OVERRIDE(0x60A8, 0x0001),                            /* TXRX-Pin: 0 in RX/TX, hochohmig in Ruhe */
   0xFFFFFFFF };
@@ -147,13 +142,12 @@ static uint32_t ov_tx20[] = {
  * darueber der 20-dBm-PA (Wert 0xFFFF im Setup = 20-dBm-PA, Rohwert in TX20_POWER_OVERRIDE). */
 typedef struct { int8_t dbm; uint32_t raw; uint8_t high; } pa_t;
 static const pa_t pa_table[] = {
-  { -20, 0x04C6, 0 }, { -15, 0x06CA, 0 }, { -10, 0x0ACF, 0 }, { -5, 0x12D6, 0 }, { -3, 0x1893, 0 },
-  { 0, 0x2853, 0 }, { 1, 0x2856, 0 }, { 2, 0x3259, 0 }, { 3, 0x385D, 0 }, { 4, 0x4E63, 0 }, { 5, 0x7217, 0 },
+  BOARD_PA_STANDARD,
   { 14, 0x1B27D6, 1 }, { 15, 0x1B2FDA, 1 }, { 16, 0x1B39DE, 1 }, { 17, 0x1B4FE5, 1 }, { 18, 0x3047E0, 1 },
   { 19, 0x3F61E2, 1 }, { 20, 0x3F75F5, 1 } };
 static uint8_t channel = 22;
 static int8_t tx_dbm = 0;
-static uint16_t tx_power_raw = 0x2853;                       /* Setup-Feld: Standard-PA-Rohwert oder 0xFFFF */
+static uint16_t tx_power_raw = BOARD_PA_0DBM;                /* Setup-Feld: Standard-PA-Rohwert oder 0xFFFF */
 static uint8_t rxbuf[RXQ_N][RXE_SIZE] __attribute__((aligned(4)));
 static dataQueue_t rxq;
 static rfc_CMD_IEEE_RX_t cmd_rx;
@@ -171,7 +165,7 @@ const PowerCC26X2_Config PowerCC26X2_config = {
   .calibrateRCOSC_LF = true, .calibrateRCOSC_HF = true, .enableTCXOFxn = NULL };
 const RFCC26XX_HWAttrsV2 RFCC26XX_hwAttrs = {
   .hwiPriority = (uint8_t)~0, .swiPriority = 0, .xoscHfAlwaysNeeded = true, .globalCallback = NULL, .globalEventMask = 0 };
-static RF_Mode rf_mode = { .rfMode = RF_MODE_AUTO, .cpePatchFxn = &rf_patch_cpe_ieee_802_15_4, .mcePatchFxn = 0, .rfePatchFxn = 0 };
+static RF_Mode rf_mode = { .rfMode = RF_MODE_AUTO, .cpePatchFxn = &BOARD_RF_PATCH, .mcePatchFxn = 0, .rfePatchFxn = 0 };
 static RF_Object rf_obj;
 static RF_Handle rfh;
 static RF_CmdHandle rx_ch = -1, tx_ch = -1;
@@ -249,7 +243,7 @@ static const pa_t *pa_find(int8_t dbm) {
 
 static void rf_init(void) {
   const pa_t *e = pa_find(tx_dbm);
-  ov_txstd[0] = TX_STD_POWER_OVERRIDE(e->high ? 0x2853 : e->raw);
+  ov_txstd[0] = TX_STD_POWER_OVERRIDE(e->high ? BOARD_PA_0DBM : e->raw);
   ov_txstd[1] = 0x05320703;                                   /* ANADIV Standard-PA (RFCAnaDivTxOverride(0,0)) */
   ov_tx20[0] = TX20_POWER_OVERRIDE(e->high ? e->raw : 0x1B27D6);
   ov_tx20[1] = 0x01C20703;                                    /* ANADIV 20-dBm-PA (RFCAnaDivTxOverride(0,255)) */

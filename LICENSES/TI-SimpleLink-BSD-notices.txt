@@ -1,7 +1,7 @@
 Texas Instruments SimpleLink Low Power F2 SDK
 Tag lpf2-8.33.00.16; commit 3615ad5d3f4f271258d18a2f5ce1785064ff9a58
 
-The following notices cover the BSD-3-Clause source/header files in the SDK areas used by the CC2652P build. The SDK-wide TI limited license is not substituted for these per-component BSD grants. Paths below are relative to the upstream SDK.
+The following notices cover the BSD-3-Clause source/header files in the SDK areas used by the CC2652P and CC2674P10 builds. The SDK-wide TI limited license is not substituted for these per-component BSD grants. Paths below are relative to the upstream SDK.
 
 ========================================================================
 Files:
@@ -1820,3 +1820,163 @@ WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
 OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+========================================================================
+Files:
+source/ti/devices/cc13x4_cc26x4/driverlib/aon_batmon.c
+source/ti/devices/cc13x4_cc26x4/driverlib/aon_event.c
+source/ti/devices/cc13x4_cc26x4/driverlib/aon_ioc.h
+source/ti/devices/cc13x4_cc26x4/driverlib/aon_rtc.c
+source/ti/devices/cc13x4_cc26x4/driverlib/aon_rtc.h
+source/ti/devices/cc13x4_cc26x4/driverlib/aux_sysif.c
+source/ti/devices/cc13x4_cc26x4/driverlib/ccfgread.h
+source/ti/devices/cc13x4_cc26x4/driverlib/chipinfo.c
+source/ti/devices/cc13x4_cc26x4/driverlib/chipinfo.h
+source/ti/devices/cc13x4_cc26x4/driverlib/cpu.c
+source/ti/devices/cc13x4_cc26x4/driverlib/cpu.h
+source/ti/devices/cc13x4_cc26x4/driverlib/ddi.c
+source/ti/devices/cc13x4_cc26x4/driverlib/ddi.h
+source/ti/devices/cc13x4_cc26x4/driverlib/gpio.h
+source/ti/devices/cc13x4_cc26x4/driverlib/interrupt.c
+source/ti/devices/cc13x4_cc26x4/driverlib/interrupt.h
+source/ti/devices/cc13x4_cc26x4/driverlib/ioc.c
+source/ti/devices/cc13x4_cc26x4/driverlib/osc.c
+source/ti/devices/cc13x4_cc26x4/driverlib/osc.h
+source/ti/devices/cc13x4_cc26x4/driverlib/prcm.c
+source/ti/devices/cc13x4_cc26x4/driverlib/prcm.h
+source/ti/devices/cc13x4_cc26x4/driverlib/pwr_ctrl.h
+source/ti/devices/cc13x4_cc26x4/driverlib/setup.c
+source/ti/devices/cc13x4_cc26x4/driverlib/setup_rom.c
+source/ti/devices/cc13x4_cc26x4/driverlib/setup_rom.h
+source/ti/devices/cc13x4_cc26x4/driverlib/sys_ctrl.c
+source/ti/devices/cc13x4_cc26x4/driverlib/sys_ctrl.h
+source/ti/devices/cc13x4_cc26x4/driverlib/uart.c
+source/ti/devices/cc13x4_cc26x4/driverlib/uart.h
+
+Copyright (c) 2015 - 2022, Texas Instruments Incorporated
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1) Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+
+2) Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+3) Neither the name of the ORGANIZATION nor the names of its contributors may
+    be used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+Files:
+source/ti/devices/cc13x4_cc26x4/driverlib/rfc.c
+source/ti/devices/cc13x4_cc26x4/driverlib/rfc.h
+
+Copyright (c) 2015 - 2017, Texas Instruments Incorporated
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1) Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+
+2) Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+3) Neither the name of the ORGANIZATION nor the names of its contributors may
+    be used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+Files:
+source/ti/devices/cc13x4_cc26x4/rf_patches/rf_patch_cpe_multi_protocol.c
+source/ti/devices/cc13x4_cc26x4/rf_patches/rf_patch_cpe_multi_protocol.h
+
+Copyright (c) 2015-2023, Texas Instruments Incorporated
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1) Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+
+2) Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+3) Neither the name of the ORGANIZATION nor the names of its contributors may
+    be used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+Files:
+source/ti/devices/cc13x4_cc26x4/startup_files/ccfg.c
+
+Copyright (C) 2020-2022, Texas Instruments Incorporated - http://www.ti.com/
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1) Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+
+2) Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+3) Neither the name of the copyright holder nor the names of its contributors
+    may be used to endorse or promote products derived from this software
+    without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.

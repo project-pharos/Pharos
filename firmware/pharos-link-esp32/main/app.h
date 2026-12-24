@@ -1,21 +1,9 @@
-/* Pharos link: network, USB and update side of the Sonoff Dongle Max.  The radio chip has its own firmware. */
+/* Pharos link: network, USB and update side of the Sonoff Dongle Max, both kinds.  The radio chip has its own firmware. */
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#define PIN_RADIO_RX   13        /* from the radio chip */
-#define PIN_RADIO_TX   17
-#define PIN_RADIO_RESET 15       /* low = the radio chip is held in reset */
-#define PIN_RADIO_BOOT 12        /* high at reset = its bootloader stays */
-#define PIN_LED_R      4
-#define PIN_LED_G      14
-#define PIN_LED_B      2
-#define PIN_BUTTON     34        /* low = pressed */
-#define PIN_ETH_MDC    23
-#define PIN_ETH_MDIO   18
-#define PIN_ETH_POWER  5
-#define ETH_PHY_ADDR   1
+#include "board.h"
 
 #define LINK_PORT      6638
 #define SETUP_ADDRESS  "192.168.4.1"
@@ -39,8 +27,12 @@ int  net_scan(char *out, size_t size);           /* JSON array */
 
 void radio_start(void);
 void radio_reset(bool bootloader);
+void radio_lines(bool reset, bool bootloader);   /* both lines at once, as they are now */
 int  radio_read(uint8_t *data, int size, int wait_ms);
 void radio_write(const uint8_t *data, int size);
+
+void usb_start(void (*received)(const uint8_t *data, int size));
+void usb_write(const uint8_t *data, int size);   /* drops the data when nobody reads it */
 
 void bridge_start(void);
 void bridge_status(char *out, size_t size);

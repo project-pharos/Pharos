@@ -19,7 +19,7 @@ CODE = "ein guter code"
 VERSION = b"pharos-radio 0.5.1 test"
 
 
-def image(version="9.9.9", project=netstick.PROJECT):
+def image(version="9.9.9", project=b"pharos_link_esp32"):
     head = b"\xe9" + bytes(31) + netstick.APP_MAGIC + bytes(12) + version.encode().ljust(32, b"\0") + project.ljust(32, b"\0")
     return head + bytes(70000)
 
@@ -149,7 +149,7 @@ def test_the_port_behaves_like_a_serial_one(fake):
 
 @pytest.fixture
 def shipped(tmp_path, monkeypatch):
-    folder = tmp_path / "firmware" / netstick.FW_DIR
+    folder = tmp_path / "firmware" / "pharos-link-esp32"
     folder.mkdir(parents=True)
     data = image("0.2.0")
     (folder / "link.bin").write_bytes(data)
@@ -175,6 +175,15 @@ def test_an_update_needs_the_code_and_an_undamaged_file(fake, shipped):
     assert not fake.requests
     with pytest.raises(stick.StickError, match="keine Netzwerk-Firmware"):
         netstick.check_image(image(project=b"something_else"))
+
+
+def test_each_kind_of_dongle_gets_its_own_link_firmware():
+    ours, other = image(), image(project=b"pharos_link_esp32s3")
+    assert netstick.check_image(ours) == netstick.check_image(other, "sonoff_dongle_mp10") == "9.9.9"
+    for data, board in ((other, "sonoff_dongle_m"), (ours, "sonoff_dongle_mp10")):
+        with pytest.raises(stick.StickError, match="keine Netzwerk-Firmware"):
+            netstick.check_image(data, board)
+    assert netstick.bundled("sonoff_dongle_mp10")["chip"] == "ESP32-S3" and netstick.bundled()["chip"] == "ESP32"
 
 
 def test_looking_at_the_status_does_not_disturb_the_connection(fake, tmp_path):

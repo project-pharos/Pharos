@@ -8,9 +8,8 @@
 #define PORT UART_NUM_2
 
 void radio_start(void) {
-  /* GPIO12 also chooses the flash voltage when the ESP32 starts; it is low then and only driven here. */
   gpio_config_t io = { .pin_bit_mask = 1ULL << PIN_RADIO_RESET | 1ULL << PIN_RADIO_BOOT, .mode = GPIO_MODE_OUTPUT };
-  gpio_set_level(PIN_RADIO_RESET, 1); gpio_set_level(PIN_RADIO_BOOT, 0);
+  radio_lines(false, false);
   gpio_config(&io);
   uart_config_t u = { .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
                       .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT };
@@ -20,14 +19,19 @@ void radio_start(void) {
   uart_set_rx_timeout(PORT, 2);
 }
 
+void radio_lines(bool reset, bool bootloader) {
+  gpio_set_level(PIN_RADIO_BOOT, bootloader ? RADIO_BOOT_ON : !RADIO_BOOT_ON);
+  gpio_set_level(PIN_RADIO_RESET, !reset);
+}
+
 void radio_reset(bool bootloader) {
-  gpio_set_level(PIN_RADIO_BOOT, bootloader);
+  radio_lines(false, bootloader);
   vTaskDelay(pdMS_TO_TICKS(20));
-  gpio_set_level(PIN_RADIO_RESET, 0);
+  radio_lines(true, bootloader);
   vTaskDelay(pdMS_TO_TICKS(50));
-  gpio_set_level(PIN_RADIO_RESET, 1);
+  radio_lines(false, bootloader);
   vTaskDelay(pdMS_TO_TICKS(300));
-  gpio_set_level(PIN_RADIO_BOOT, 0);
+  radio_lines(false, false);
 }
 
 int radio_read(uint8_t *data, int size, int wait_ms) {

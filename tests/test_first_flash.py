@@ -102,6 +102,45 @@ class DonglePlus:
         return bytes(self.flash) == image
 
 
+class DongleMP10(DonglePlus):
+    """The CC2674P10 stick: its configuration has a page of its own.  The ESP32-S3 in front of it watches DTR and RTS."""
+
+    board, product, usb_id = "sonoff_dongle_mp10", "SONOFF Dongle Max CC2674P10", ("303a", "4001")
+    wafer = tibsl.WAFER_X4
+
+    def __init__(self):
+        super().__init__()
+        self.flash, self.ccfg, self.held = bytearray(b"\xff" * tibsl.FLASH_SIZE_X4), bytearray(b"\x11" * tibsl.PAGE_X4), False
+
+    def lines(self, before, after):
+        if after == (False, True):
+            self.held = True
+        elif self.held:
+            self.held = False
+            self.runs = "bootloader" if after[0] else "pharos" if self.flash[0] != 0xFF else "zigbee"
+
+    def _command(self, command, body):
+        if command == tibsl.CMD_MEMORY_READ:
+            assert struct.unpack(">I", body[:4])[0] == tibsl.ICEPICK_ID_X4
+            return struct.pack("<I", 0x20000000 | self.wafer << 12 | 0x02F)
+        if command == tibsl.CMD_SECTOR_ERASE:
+            assert struct.unpack(">I", body)[0] == tibsl.CCFG_X4
+            self.ccfg[:] = b"\xff" * len(self.ccfg)
+            return None
+        at = struct.unpack(">I", body[:4])[0] if command == tibsl.CMD_CRC32 else self.at
+        if at < tibsl.CCFG_X4 or command not in (tibsl.CMD_CRC32, tibsl.CMD_SEND_DATA):
+            return super()._command(command, body)
+        if command == tibsl.CMD_CRC32:
+            return struct.pack(">I", binascii.crc32(self.ccfg[:struct.unpack(">I", body[4:8])[0]]))
+        self.ccfg[at - tibsl.CCFG_X4:at - tibsl.CCFG_X4 + len(body)] = body
+        self.at += len(body)
+        return None
+
+    def holds(self, image):
+        size = len(image) - tibsl.PAGE_X4
+        return bytes(self.flash[:size]) == image[:size] and bytes(self.ccfg) == image[size:]
+
+
 def port_class(chip):
     """``serial.Serial`` with ``chip`` behind it."""
 
@@ -159,7 +198,7 @@ def port_class(chip):
     return Port
 
 
-@pytest.fixture(params=[DonglePlus, DongleMax], ids=lambda kind: kind.board)
+@pytest.fixture(params=[DonglePlus, DongleMax, DongleMP10], ids=lambda kind: kind.board)
 def plugged_in(request, tmp_path, monkeypatch):
     """A stick on ttyUSB0 and a Pharos that has not been set up."""
     chip = request.param()
@@ -170,7 +209,7 @@ def plugged_in(request, tmp_path, monkeypatch):
     (tmp_path / "dev" / "ttyUSB0").touch()
     monkeypatch.setattr(stick, "DEV", str(tmp_path / "dev"))
     monkeypatch.setattr(stick, "SYS_TTY", str(tmp_path / "tty"))
-    monkeypatch.setattr(stick, "_usb_devices", lambda sys_usb=None: [(str(device), "10c4", "ea60")])
+    monkeypatch.setattr(stick, "_usb_devices", lambda sys_usb=None: [(str(device), *getattr(chip, "usb_id", ("10c4", "ea60")))])
     pyserial = types.ModuleType("serial")                  # the tests run without the real one
     pyserial.Serial, pyserial.SerialException = port_class(chip), type("SerialException", (OSError,), {})
     monkeypatch.setitem(sys.modules, "serial", pyserial)
@@ -235,3 +274,20 @@ def test_every_stick_comes_with_all_it_needs(board_id):
         text = rules.read()
     for vendor, product in board.get("usb_ids", [stick.PHAROS_ID]):
         assert 'ATTRS{idVendor}=="%s", ATTRS{idProduct}=="%s"' % (vendor, product) in text
+
+
+def test_the_cc26x4_flasher_refuses_other_chips_and_images():
+    board = stick.BOARDS["sonoff_dongle_mp10"]
+    with open(stick.bundled("sonoff_dongle_mp10")["path"], "rb") as firmware:
+        good = firmware.read()
+    bl = len(good) - tibsl.PAGE_X4 + tibsl.BL_CONFIG_OFF_X4
+    assert tibsl.check_image(good, board)["pin"] == 15
+    for bad in (good[:-4], good[tibsl.PAGE_X4:-tibsl.PAGE_X4], good[:bl] + b"\0\0\0\0" + good[bl + 4:],
+                good[:bl + 1] + b"\x07" + good[bl + 2:]):         # no bootloader, or on another pin
+        with pytest.raises(tibsl.BslError):
+            tibsl.check_image(bad, board)
+    chip = DongleMP10()
+    chip.wafer, chip.runs, chip.timeout = 0xBB41, "bootloader", 0
+    with pytest.raises(tibsl.BslError, match="kein CC26x4"):
+        tibsl.flash_image(tibsl.Bsl(chip), good, board)
+    assert chip.flash.count(0xFF) == len(chip.flash) and chip.ccfg[0] == 0x11      # nothing written, nothing erased

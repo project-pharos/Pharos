@@ -13,6 +13,11 @@
 #include "freertos/task.h"
 #include "lwip/sockets.h"
 #include "mdns.h"
+#if CONFIG_IDF_TARGET_ESP32S3
+#include "driver/spi_master.h"
+#include "esp_eth_mac_ch390.h"
+#include "esp_eth_phy_ch390.h"
+#endif
 
 #define SETUP_MS     600000      /* after the button */
 #define LOST_MS      120000      /* without any network the setup network opens by itself */
@@ -38,14 +43,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
   else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) s_sta_ip = false;
 }
 
-static void ethernet_start(void) {
+#if CONFIG_IDF_TARGET_ESP32
+static esp_eth_handle_t ethernet_chip(void) {    /* IP101 behind the MAC of the ESP32 */
   gpio_config_t p = { .pin_bit_mask = 1ULL << PIN_ETH_POWER, .mode = GPIO_MODE_OUTPUT };
   gpio_config(&p); gpio_set_level(PIN_ETH_POWER, 1); vTaskDelay(pdMS_TO_TICKS(50));
-  esp_netif_inherent_config_t base = ESP_NETIF_INHERENT_DEFAULT_ETH();
-  base.route_prio = 128;                         /* above Wi-Fi */
-  esp_netif_config_t nc = { .base = &base, .stack = ESP_NETIF_NETSTACK_DEFAULT_ETH };
-  s_eth = esp_netif_new(&nc);
-  esp_netif_set_hostname(s_eth, g_config.name);
   eth_mac_config_t mc = ETH_MAC_DEFAULT_CONFIG();
   eth_phy_config_t pc = ETH_PHY_DEFAULT_CONFIG();
   eth_esp32_emac_config_t ec = ETH_ESP32_EMAC_DEFAULT_CONFIG();
@@ -54,7 +55,40 @@ static void ethernet_start(void) {
   pc.phy_addr = ETH_PHY_ADDR; pc.reset_gpio_num = -1;
   esp_eth_config_t cfg = ETH_DEFAULT_CONFIG(esp_eth_mac_new_esp32(&ec, &mc), esp_eth_phy_new_ip101(&pc));
   esp_eth_handle_t h = NULL;
-  if (esp_eth_driver_install(&cfg, &h) != ESP_OK) return;
+  return esp_eth_driver_install(&cfg, &h) == ESP_OK ? h : NULL;
+}
+#else
+static esp_eth_handle_t ethernet_chip(void) {    /* CH390 with its own MAC, on SPI */
+  gpio_config_t p = { .pin_bit_mask = 1ULL << PIN_ETH_RESET, .mode = GPIO_MODE_OUTPUT };
+  gpio_config(&p); gpio_set_level(PIN_ETH_RESET, 0); vTaskDelay(pdMS_TO_TICKS(10));
+  gpio_set_level(PIN_ETH_RESET, 1); vTaskDelay(pdMS_TO_TICKS(50));
+  spi_bus_config_t bus = { .sclk_io_num = PIN_ETH_SCLK, .mosi_io_num = PIN_ETH_MOSI, .miso_io_num = PIN_ETH_MISO,
+                           .quadwp_io_num = -1, .quadhd_io_num = -1 };
+  if (spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO) != ESP_OK || gpio_install_isr_service(0) != ESP_OK) return NULL;
+  spi_device_interface_config_t dev = { .mode = 0, .clock_speed_hz = ETH_SPI_HZ, .queue_size = 16, .spics_io_num = PIN_ETH_CS };
+  eth_ch390_config_t ec = ETH_CH390_DEFAULT_CONFIG(SPI2_HOST, &dev);
+  ec.int_gpio_num = PIN_ETH_INT;
+  eth_mac_config_t mc = ETH_MAC_DEFAULT_CONFIG();
+  mc.rx_task_stack_size = 4096;
+  eth_phy_config_t pc = ETH_PHY_DEFAULT_CONFIG();
+  pc.reset_gpio_num = -1;
+  esp_eth_config_t cfg = ETH_DEFAULT_CONFIG(esp_eth_mac_new_ch390(&ec, &mc), esp_eth_phy_new_ch390(&pc));
+  esp_eth_handle_t h = NULL;
+  if (esp_eth_driver_install(&cfg, &h) != ESP_OK) return NULL;
+  uint8_t mac[6];                                /* the address the ESP32 reserves for a network cable */
+  if (esp_read_mac(mac, ESP_MAC_ETH) == ESP_OK) esp_eth_ioctl(h, ETH_CMD_S_MAC_ADDR, mac);
+  return h;
+}
+#endif
+
+static void ethernet_start(void) {
+  esp_netif_inherent_config_t base = ESP_NETIF_INHERENT_DEFAULT_ETH();
+  base.route_prio = 128;                         /* above Wi-Fi */
+  esp_netif_config_t nc = { .base = &base, .stack = ESP_NETIF_NETSTACK_DEFAULT_ETH };
+  s_eth = esp_netif_new(&nc);
+  esp_netif_set_hostname(s_eth, g_config.name);
+  esp_eth_handle_t h = ethernet_chip();
+  if (!h) return;
   esp_netif_attach(s_eth, esp_eth_new_netif_glue(h));
   esp_eth_start(h);
 }

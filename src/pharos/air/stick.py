@@ -60,6 +60,19 @@ BOARDS = {
         "usb_ids": [("10c4", "ea60")], "product_hints": ("sonoff dongle max mg24",),
         # The ESP32 between USB and the radio chip restarts if DTR goes off before RTS; both on leaves it alone.
         "open_lines": (True, True),
+        "link": "esp32",
+    },
+    "sonoff_dongle_mp10": {
+        "name": "SONOFF Dongle Max CC2674P10 (Dongle-MP10)", "chip": "TI CC2674P10", "tx_dbm_max": 17,
+        "fw_dir": "pharos-radio-cc2674p10", "flasher": "ti_bsl", "baud": 115200,
+        "tested": False,
+        "usb_ids": [("303a", "4001")], "product_hints": ("sonoff dongle max cc2674p10",),
+        "ccfg_page": True, "bsl_pin": 15, "bsl_level": 0, "bsl_baud": 115200,
+        # The ESP32-S3 is the USB port: RTS alone holds the radio chip in reset, DTR chooses what starts after that.
+        "bsl_sequences": [[(True, True, 0.0), (False, True, 0.1), (True, True, 0.6)]],
+        "run_sequence": [(True, True, 0.0)],
+        "open_lines": (True, True),
+        "link": "esp32s3",
     },
 }
 DEFAULT_BOARD = "mdk_nrf52840"
@@ -351,8 +364,8 @@ def flash(path=None, progress=None, timeout_bootloader=20.0, timeout_app=25.0, f
             "expected": man.get("version")}
 
 
-def flash_serial(st, path=None, progress=None, timeout_app=15.0, opener=None):
-    """``opener`` gives the port of a stick that is not on USB."""
+def flash_serial(st, path=None, progress=None, timeout_app=15.0, opener=None, starter=None):
+    """``opener`` gives the port of a stick that is not on USB, ``starter`` starts its radio chip again."""
     from . import gecko, tibsl
     b = board(st.get("board"))
     man = bundled(st.get("board")) if path is None else {"path": path, "version": None}
@@ -365,10 +378,11 @@ def flash_serial(st, path=None, progress=None, timeout_app=15.0, opener=None):
     if not st.get("tty"):
         raise StickError("Funkstick ohne seriellen Port")
     try:
-        if opener is not None:
-            r = gecko.open_and_flash(st["tty"], data, b, progress=progress, opener=opener)
+        more = {} if opener is None else {"opener": opener}
+        if b["flasher"] == "gecko":
+            r = gecko.open_and_flash(st["tty"], data, b, progress=progress, **more)
         else:
-            r = (gecko if b["flasher"] == "gecko" else tibsl).open_and_flash(st["tty"], data, b, progress=progress)
+            r = tibsl.open_and_flash(st["tty"], data, b, progress=progress, starter=starter, **more)
     except (gecko.GeckoError, tibsl.BslError) as e:
         raise StickError(str(e))
     time.sleep(1.0)

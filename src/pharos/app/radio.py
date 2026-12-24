@@ -171,7 +171,7 @@ class Radio:
         info["update"] = bool(info["state"] == "pharos" and wanted and info.get("version") and
                               wanted not in info["version"].split())
         if info.get("link"):
-            fits = netstick.bundled()
+            fits = netstick.bundled(info.get("board"))
             info["link"] = dict(info["link"], bundled=fits and fits["version"])
             info["update"] = info["update"] or bool(fits and fits["version"] != info["link"]["version"])
         info["error"] = info.get("error") or self.error or (self.driver.error if self.driver else None)

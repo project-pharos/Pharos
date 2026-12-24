@@ -3,14 +3,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
-#include "driver/uart.h"
 #include "esp_app_desc.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lwip/sockets.h"
-
-#define USB UART_NUM_0
 
 static volatile int s_client = -1;
 static volatile bool s_lost;                     /* sending failed: the connection has to go */
@@ -32,26 +29,13 @@ static void from_radio(void *arg) {
     s_from_radio += n;
     xSemaphoreTake(s_lock, portMAX_DELAY);
     if (s_client >= 0) { if (!s_lost && !send_all(s_client, buf, n)) s_lost = true; }
-    else {
-      size_t room = 0;                           /* nobody may be reading USB: never wait for it */
-      uart_get_tx_buffer_free_size(USB, &room);
-      if (room >= (size_t)n) uart_write_bytes(USB, buf, n);
-    }
+    else usb_write(buf, n);
     xSemaphoreGive(s_lock);
   }
 }
 
-static void from_usb(void *arg) {
-  static uint8_t buf[512];
-  for (;;) {
-    int n = uart_read_bytes(USB, buf, 1, portMAX_DELAY);
-    if (n <= 0) continue;
-    size_t more = 0;
-    uart_get_buffered_data_len(USB, &more);
-    if (more > sizeof buf - 1) more = sizeof buf - 1;
-    if (more) { int m = uart_read_bytes(USB, buf + 1, more, 0); if (m > 0) n += m; }
-    if (s_client < 0) { s_to_radio += n; radio_write(buf, n); }
-  }
+static void from_usb(const uint8_t *data, int n) {
+  if (s_client < 0) { s_to_radio += n; radio_write(data, n); }
 }
 
 static bool read_line(int fd, char *out, int size) {
@@ -131,13 +115,8 @@ static void network(void *arg) {
 
 void bridge_start(void) {
   s_lock = xSemaphoreCreateMutex();
-  uart_config_t u = { .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
-                      .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT };
-  uart_driver_install(USB, 8192, 8192, 0, NULL, 0);
-  uart_param_config(USB, &u);
-  uart_set_rx_timeout(USB, 2);
+  usb_start(from_usb);
   xTaskCreatePinnedToCore(from_radio, "from_radio", 4096, NULL, 12, NULL, 1);
-  xTaskCreatePinnedToCore(from_usb, "from_usb", 3072, NULL, 12, NULL, 1);
   xTaskCreatePinnedToCore(network, "bridge", 6144, NULL, 11, NULL, 1);
 }
 

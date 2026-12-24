@@ -106,7 +106,7 @@ static esp_err_t get_status(httpd_req_t *q) {
   char net[420], link[200], out[900];
   net_status(net, sizeof net); bridge_status(link, sizeof link);
   const esp_app_desc_t *a = esp_app_get_description();
-  snprintf(out, sizeof out, "{\"device\":\"pharos-link\",\"board\":\"sonoff_dongle_m\",\"name\":\"%s\",\"version\":\"%s\",\"set_up\":%s,"
+  snprintf(out, sizeof out, "{\"device\":\"pharos-link\",\"board\":\"" BOARD_ID "\",\"name\":\"%s\",\"version\":\"%s\",\"set_up\":%s,"
            "\"uptime_s\":%lld,\"free_memory\":%lu,%s,\"link\":{\"port\":%d,%s}}", g_config.name, a->version,
            g_config.code[0] ? "true" : "false", esp_timer_get_time() / 1000000, (unsigned long)esp_get_free_heap_size(),
            net, LINK_PORT, link);

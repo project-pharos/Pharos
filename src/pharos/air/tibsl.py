@@ -17,6 +17,17 @@ CCFG_SIZE = 0x58
 BL_CONFIG_OFF = 0x30
 FCFG_FLASH_SIZE_REG = 0x4003002C
 
+# CC13x4/CC26x4: the configuration has a page of its own outside of the flash.  An image holds the used pages of
+# the flash and then that page.
+CCFG_X4 = 0x50000000
+PAGE_X4 = 0x800
+FLASH_SIZE_X4 = 0x100000
+CCFG_SIZE_X4 = 0x7C
+BL_CONFIG_OFF_X4 = 0x28
+IMAGE_START_OFF_X4 = 0x40
+ICEPICK_ID_X4 = 0x50000B18
+WAFER_X4 = 0xBB78
+
 
 class BslError(Exception):
     pass
@@ -25,17 +36,29 @@ class BslError(Exception):
 def ccfg_bl_config(image, flash_size=FLASH_SIZE_CC26X2):
     if len(image) < flash_size:
         raise BslError("Abbild kleiner als der Flash (%d < %d): CCFG fehlt" % (len(image), flash_size))
-    off = flash_size - CCFG_SIZE + BL_CONFIG_OFF
+    return _bl_config(image, flash_size - CCFG_SIZE + BL_CONFIG_OFF)
+
+
+def _bl_config(image, off):
     raw = struct.unpack_from("<I", image, off)[0]
     return {"raw": raw, "enable": (raw >> 24) & 0xFF == 0xC5, "backdoor": raw & 0xFF == 0xC5,
             "pin": (raw >> 8) & 0xFF, "level": (raw >> 16) & 1}
 
 
 def check_image(image, board):
-    fs = int(board.get("flash_size", FLASH_SIZE_CC26X2))
-    if len(image) != fs:
-        raise BslError("Abbild muss genau %d Byte gross sein (ist %d)" % (fs, len(image)))
-    bl = ccfg_bl_config(image, fs)
+    if board.get("ccfg_page"):
+        if len(image) % PAGE_X4 or not 2 * PAGE_X4 <= len(image) <= FLASH_SIZE_X4 + PAGE_X4:
+            raise BslError("Abbild hat eine ungueltige Groesse (%d Byte)" % len(image))
+        ccfg = image[-PAGE_X4:]
+        if ccfg[CCFG_SIZE_X4:].count(0xFF) != PAGE_X4 - CCFG_SIZE_X4 or \
+                struct.unpack_from("<I", ccfg, IMAGE_START_OFF_X4)[0] != 0:
+            raise BslError("Abbild ohne gueltige CCFG-Seite - abgelehnt")
+        bl = _bl_config(ccfg, BL_CONFIG_OFF_X4)
+    else:
+        fs = int(board.get("flash_size", FLASH_SIZE_CC26X2))
+        if len(image) != fs:
+            raise BslError("Abbild muss genau %d Byte gross sein (ist %d)" % (fs, len(image)))
+        bl = ccfg_bl_config(image, fs)
     if not bl["enable"]:
         raise BslError("CCFG schaltet den ROM-Bootloader ab - abgelehnt (Stick waere ohne Programmiergeraet verloren)")
     if not bl["backdoor"]:
@@ -173,9 +196,42 @@ def _crc(data):
     return binascii.crc32(data) & 0xFFFFFFFF
 
 
+def _write_pages(bsl, image, page_size):
+    written = 0
+    for a in range(0, len(image), page_size):
+        page = image[a:a + page_size]
+        if page.count(0xFF) == len(page):
+            continue
+        bsl.write(a, page)
+        written += len(page)
+    return written
+
+
+def _flash_x4(bsl, image, bl, say):
+    if bsl.read32(ICEPICK_ID_X4) >> 12 & 0xFFFF != WAFER_X4:
+        raise BslError("Der Funkchip ist kein CC26x4 - nichts geschrieben")
+    app, ccfg = image[:-PAGE_X4], image[-PAGE_X4:]
+    say("erase")
+    bsl.bank_erase()
+    bsl.sector_erase(CCFG_X4)                      # the chip puts values there that keep the bootloader reachable
+    say("writing")
+    written = _write_pages(bsl, app, PAGE_X4)
+    if bsl.crc32(0, len(app)) != _crc(app):
+        raise BslError("Pruefung nach dem Schreiben fehlgeschlagen (CRC) - CCFG nicht geschrieben, Bootloader bleibt")
+    say("ccfg")
+    bsl.write(CCFG_X4, ccfg[:CCFG_SIZE_X4])
+    if bsl.crc32(CCFG_X4, CCFG_SIZE_X4) != _crc(ccfg[:CCFG_SIZE_X4]):
+        raise BslError("Pruefung der CCFG fehlgeschlagen (CRC)")
+    say("reset")
+    bsl.reset()
+    return {"ok": True, "bytes": written + CCFG_SIZE_X4, "bl_config": "%08X" % bl["raw"], "crc32": "%08X" % _crc(image)}
+
+
 def flash_image(bsl, image, board, progress=None):
     say = progress or (lambda *_: None)
     bl = check_image(image, board)
+    if board.get("ccfg_page"):
+        return _flash_x4(bsl, image, bl, say)
     fs = len(image)
     try:
         pages = bsl.read32(FCFG_FLASH_SIZE_REG) & 0xFF
@@ -193,13 +249,7 @@ def flash_image(bsl, image, board, progress=None):
     bsl.bank_erase()
     body = fs - PAGE
     say("writing")
-    written = 0
-    for a in range(0, body, PAGE):
-        page = image[a:a + PAGE]
-        if page.count(0xFF) == len(page):
-            continue
-        bsl.write(a, page)
-        written += len(page)
+    written = _write_pages(bsl, image[:body], PAGE)
     if bsl.crc32(0, body) != _crc(image[:body]):
         raise BslError("Pruefung nach dem Schreiben fehlgeschlagen (CRC) - CCFG nicht geschrieben, Bootloader bleibt")
     say("ccfg")
@@ -212,10 +262,21 @@ def flash_image(bsl, image, board, progress=None):
             "bl_config": "%08X" % bl["raw"], "crc32": "%08X" % _crc(image)}
 
 
-def open_and_flash(tty, image, board, progress=None, serial_mod=None):
+def open_and_flash(tty, image, board, progress=None, serial_mod=None, opener=None, starter=None):
+    """``opener`` gives the port of a stick that is not on USB, ``starter`` starts its radio chip again."""
+    check_image(image, board)
+    if opener is not None:
+        with opener(tty) as port:
+            starter(True)
+            bsl = Bsl(port)
+            try:
+                if not bsl.sync():
+                    raise BslError("ROM-Bootloader meldet sich nicht")
+                return flash_image(bsl, image, board, progress)
+            finally:
+                starter(False)
     if serial_mod is None:
         import serial as serial_mod
-    check_image(image, board)
     s = serial_mod.Serial()
     s.port = tty
     s.baudrate = int(board.get("bsl_baud", 115200))

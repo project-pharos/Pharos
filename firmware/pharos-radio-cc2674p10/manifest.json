@@ -1,0 +1,11 @@
+{
+ "file": "pharos_radio_cc2674p10.bin",
+ "version": "0.5.1",
+ "name": "Leuchtfeuer",
+ "board": "sonoff_dongle_mp10",
+ "chip": "CC2674P10",
+ "format": "bin",
+ "bl_config": "C5FE0FC5",
+ "sha256": "c5bd69d738f03f68244f1816130c67207db7fdc756409f84b154cc493531c82c",
+ "tested": false
+}

@@ -1,5 +1,5 @@
-Notices for the ESP-IDF 5.5.1 parts in firmware/pharos-link-esp32 (https://github.com/espressif/esp-idf).
-ESP-IDF itself, Mbed TLS and the mDNS component are under the Apache License 2.0, printed first.
+Notices for the ESP-IDF 5.5.1 parts in firmware/pharos-link-esp32 and firmware/pharos-link-esp32s3 (https://github.com/espressif/esp-idf).
+ESP-IDF itself, Mbed TLS and the components mDNS, CH390 and esp_tinyusb are under the Apache License 2.0, printed first.
 
 ==== Apache License 2.0 ====
 

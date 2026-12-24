@@ -1,4 +1,4 @@
-"""A stick that hangs on the network instead of a USB port (Sonoff Dongle Max with the Pharos link firmware).
+"""A stick that hangs on the network instead of a USB port (either Sonoff Dongle Max with the Pharos link firmware).
 
 The ESP32 of the stick carries the bytes of the radio chip over one TCP connection and offers a few HTTP
 requests for its state and its updates.  Both ask for proof of the access code, which itself never crosses
@@ -16,9 +16,7 @@ import time
 from . import stick
 
 LINK_PORT, HTTP_PORT = 6638, 80
-BOARD = "sonoff_dongle_m"
-FW_DIR = "pharos-link-esp32"
-PROJECT = b"pharos_link_esp32"
+BOARD = "sonoff_dongle_m"                          # until the stick has said which one it is
 APP_MAGIC = b"\x32\x54\xcd\xab"
 NOBODY = {"SETUP": "Der Stick hat noch keinen Zugangscode: zuerst seine eigene Seite im Browser oeffnen",
           "BUSY": "Mit dem Stick ist schon ein anderes Programm verbunden"}
@@ -124,9 +122,14 @@ class NetPort:
         self.close()
 
 
-def bundled():
-    """The version of the link firmware that belongs to this Pharos."""
-    folder = os.path.join(stick.FW_ROOT, FW_DIR)
+def _board(name):
+    """The board a stick names, if Pharos has a link firmware for it."""
+    return name if stick.BOARDS.get(name, {}).get("link") else BOARD
+
+
+def bundled(board=BOARD):
+    """The version of the link firmware for this stick that belongs to this Pharos."""
+    folder = os.path.join(stick.FW_ROOT, "pharos-link-" + stick.BOARDS[_board(board)]["link"])
     try:
         with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as handle:
             manifest = json.load(handle)
@@ -135,10 +138,10 @@ def bundled():
         return None
 
 
-def check_image(data):
-    """Refuse everything that is not an ESP32 image of the link firmware.  Returns its version."""
+def check_image(data, board=BOARD):
+    """Refuse everything that is not an image of the link firmware for this stick.  Returns its version."""
     if len(data) < 65536 or data[0] != 0xE9 or data[32:36] != APP_MAGIC or \
-            data[80:112].split(b"\0")[0] != PROJECT:
+            data[80:112].split(b"\0")[0] != b"pharos_link_" + stick.BOARDS[_board(board)]["link"].encode():
         raise stick.StickError("Die Datei ist keine Netzwerk-Firmware fuer diesen Stick")
     return data[48:80].split(b"\0")[0].decode("ascii", "replace")
 
@@ -157,11 +160,12 @@ class Remote:
 
     def find(self, probe_serial=True):
         """Like :func:`pharos.air.stick.find`."""
-        board = stick.board(BOARD)
         info = {"state": "none", "network": True, "host": self.host, "tty": self.tty, "board": BOARD,
-                "board_name": board["name"], "flash_without_button": True}
+                "board_name": stick.board(BOARD)["name"], "flash_without_button": True}
         try:
             info["link"] = self.state()
+            info["board"] = _board(info["link"].get("board"))
+            info["board_name"] = stick.board(info["board"])["name"]
         except (OSError, ValueError, http.client.HTTPException) as reason:
             return dict(info, error="Der Stick unter %s ist nicht erreichbar (%s)" % (self.host, reason))
         if not probe_serial:
@@ -206,14 +210,20 @@ class Remote:
                                    "Der Stick hat abgelehnt: %s" % reply.get("error"))
         return reply
 
+    def start_radio(self, bootloader=False):
+        """Start the radio chip again, into its own program or its bootloader."""
+        self.post("/api/radio/bootloader" if bootloader else "/api/radio/restart")
+
     def update_link(self, say=lambda *_: None, patience=60.0):
         """Bring the link firmware to the version bundled with this Pharos, up or down.  True if it was written."""
-        manifest = bundled()
-        if manifest is None or self.state()["version"] == manifest["version"]:
+        now = self.state()
+        board = _board(now.get("board"))
+        manifest = bundled(board)
+        if manifest is None or now["version"] == manifest["version"]:
             return False
         with open(manifest["path"], "rb") as handle:
             data = handle.read()
-        if hashlib.sha256(data).hexdigest() != manifest["sha256"] or check_image(data) != manifest["version"]:
+        if hashlib.sha256(data).hexdigest() != manifest["sha256"] or check_image(data, board) != manifest["version"]:
             raise stick.StickError("Pruefsumme der mitgelieferten Netzwerk-Firmware stimmt nicht")
         say("link")
         self.post("/api/update", data, timeout=90.0)
@@ -238,4 +248,5 @@ class Remote:
             raise stick.StickError(str(reason))
         if found["state"] in ("none", "error"):
             raise stick.StickError(found.get("error") or "Der Stick antwortet nicht")
-        return dict(stick.flash_serial(found, progress=progress, opener=self.open), link_updated=linked)
+        return dict(stick.flash_serial(found, progress=progress, opener=self.open, starter=self.start_radio),
+                    link_updated=linked)

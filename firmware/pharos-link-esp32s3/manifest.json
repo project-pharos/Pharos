@@ -1,0 +1,11 @@
+{
+ "file": "pharos_link_esp32s3.bin",
+ "first": "pharos_link_esp32s3_usb.bin",
+ "version": "0.3.0",
+ "chip": "ESP32-S3",
+ "board": "sonoff_dongle_mp10",
+ "format": "esp",
+ "tested": false,
+ "sha256": "696b5ae65e7105bef87970d55d5e9031d9856477aef11a08dc5fc634b6bfb92b",
+ "first_sha256": "122bc7442ec11f9684faf900b4f343c5063bb9c8f98a1fd768d8800b2c4867df"
+}

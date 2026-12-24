@@ -7,3 +7,5 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="7154", GROUP="dial
 SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="Sonoff Zigbee 3.0 USB Dongle Plus", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-cc2652p"
 # SONOFF Dongle Max (Dongle-M, EFR32MG24 hinter ESP32 und CP2102N)
 SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="SONOFF Dongle Max MG24", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-efr32mg24"
+# SONOFF Dongle Max CC2674P10 (Dongle-MP10, CC2674P10 hinter ESP32-S3)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="4001", ATTRS{product}=="SONOFF Dongle Max CC2674P10", GROUP="dialout", MODE="0660", SYMLINK+="pharos-radio-cc2674p10"
