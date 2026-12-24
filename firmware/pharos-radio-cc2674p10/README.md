@@ -11,8 +11,9 @@ UART mit 115200 Baud. Davor sitzt ein ESP32-S3 mit der [Netzwerk-Firmware](../ph
 
 - Flashen aus Pharos ohne Taste, über USB und über LAN, je rund 6 Sekunden, mit Prüfsumme über Programm und Konfiguration.
 - Empfang: 45 von 45 Beacons eines anderen Pharos-Sticks in 60 s bei rund -75 dBm. Uhr 2 ppm neben diesem Stick.
-- Senden mit 17 dBm an einer Anlage mit neun Modulen: Der Stick übernahm das laufende Netz, alle neun meldeten nach 38 s Messwerte
-  und folgten seinem Zeitraster. Der Test dauerte zweieinhalb Minuten, der Stick stand am Schreibtisch (-91 bis -105 dBm).
+- Senden mit 17 dBm an einer Anlage mit neun Modulen: Der Stick übernahm das laufende Netz, einmal über USB (zweieinhalb Minuten),
+  einmal über LAN (gut eine Minute). Alle neun meldeten Messwerte, nach 38 und 50 s, und folgten seinem Zeitraster. Er stand am
+  Schreibtisch (-90 bis -105 dBm), einzelne Module waren dort zeitweise nicht zu hören.
 - Sendezeitpunkt: SFD 177 bis 182 µs nach der Slotgrenze (Soll 180), bestimmt aus dem Zeitraster der Module.
 
 **Noch nicht erprobt:** Anmeldung eines neuen Moduls, Aus- und Einschalten, Dauerbetrieb, Leistung mit einem Messempfänger.

@@ -217,7 +217,7 @@ tried on a real plant with this version, and what only in tests:
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
 | Sonoff Dongle Max (Dongle-M) as the radio stick | about an hour over Ethernet: nine of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
-| Sonoff Dongle Max with CC2674P10 (Dongle-MP10) | two and a half minutes on a plant, from a desk: took over the running network, nine of nine modules reported. Both chips written by USB and over Ethernet. Wi-Fi and PoE not tried |
+| Sonoff Dongle Max with CC2674P10 (Dongle-MP10) | two tests of a few minutes on a plant, by USB and over Ethernet, from a desk: took over the running network, nine of nine modules reported. Both chips written by USB and over Ethernet. Wi-Fi and PoE not tried |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |
 
