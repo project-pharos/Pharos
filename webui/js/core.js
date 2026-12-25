@@ -291,6 +291,9 @@
       if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
     }
   };
+  /** Kennung der Stick-Firmware ohne den eingebauten Zusatz in Klammern: "(Senden gesperrt bis Freigabe)" beschreibt
+   *  nur, wie die Firmware startet, nicht ob sie gerade sendet; das zeigt die Zeile „Senden“. */
+  P.fwText = v => (v == null ? v : String(v).replace(/\s*\([^)]*\)\s*$/, ""));
   P.notice = function (tone, html, icon) {
     const ic = icon || (tone === "danger" ? "shield" : tone === "caution" ? "alert" : "info");
     return '<div class="notice ' + tone + '">' + P.icon(ic) + "<div>" + html + "</div></div>";
