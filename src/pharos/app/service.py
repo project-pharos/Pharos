@@ -7,6 +7,7 @@ from ..air import netstick
 from ..air.coordinator import Module
 from ..air.identity import Identity
 from ..plant import inventory, labels
+from ..plant.compare import Comparison
 from ..plant.history import HistoryDB
 from ..plant.live import Live, is_fresh
 from ..plant.loss import LossSetting
@@ -48,6 +49,7 @@ class Service:
         self.settings = store.read("settings.json") or {}
         self.loss = LossSetting(store.read("signal_loss.json"), self.settings.get("signal_loss"))
         self.history = HistoryDB(store.path("history.sqlite"), clock=clock)
+        self.comparison = Comparison(self.history, clock=clock)
         self.live = Live(store.read("energy.json"), save=lambda state: store.write("energy.json", state),
                          recorder=self.history, clock=clock)
         try:
@@ -272,6 +274,10 @@ class Service:
 
     def days(self):
         return {"dates": self.history.dates(), "db": self.history.status()}
+
+    def compare(self):
+        """Modules that have delivered less than the others of their roof section for days."""
+        return self.comparison.run(self.plant, self.sections())
 
     def sections(self):
         """Where the user split a string into roof sections: "input.string" -> positions."""

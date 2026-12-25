@@ -981,6 +981,8 @@ details.adv.inner > summary { font-size: 15px; color: var(--ink-2); border-radiu
 .dv-cells i { display: block; height: 100%; }
 .dv-e { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .dv-e small.bad { color: var(--bad); font-weight: 600; }
+.cmp-list { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; }
+.cmp-hint { margin-top: 6px; font-size: 13.5px; color: var(--ink-3); }
 .dv-gap { display: block; height: 5px; border: 0; padding: 0; margin: 0; background: transparent; cursor: row-resize; }
 .dv-gap:hover { background: var(--line); }
 .dv-gap.on { height: 9px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 14px) center / 100% 2px no-repeat; }

@@ -22,6 +22,10 @@
 
 - **Read**: power, voltages, current and temperature of every module, day
   curves, energy, a map of the radio network and diagnostics.
+- **Find weak modules**: Pharos compares every module with the others of its
+  roof section, day after day, and says when one has delivered noticeably less
+  for several days, and whether all day long (dirt, snow, a defect) or in some
+  hours only (shade).
 - **Control**: switch the module outputs off and on, and choose whether the
   modules switch off by themselves on AC loss; always with confirmation.
 - **Set up**: an assistant for new plants, for moving a plant from its gateway to
@@ -214,6 +218,7 @@ tried on a real plant with this version, and what only in tests:
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
+| Finding weak modules | run on the recorded history of a plant with 22 modules: two modules of one string delivered about half of what their neighbours did, all day, for as long as the records went back; the cause is not yet checked on the roof |
 | Sonoff Dongle Max as the radio stick | only for five minutes by USB, from a desk: six of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |

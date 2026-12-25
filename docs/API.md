@@ -43,6 +43,7 @@ network.
 | `/api/day?date=YYYY-MM-DD&bin=300` | values of one day per module |
 | `/api/day/dates` | days with data |
 | `/api/day/sections` | roof sections per string, as set in the day view |
+| `/api/compare` | every module against the median of its roof section over the last four weeks, day by day; `findings` lists those that delivered noticeably less for several days in a row |
 | `/api/mesh/topology` | through which module each module reaches the stick |
 | `/api/mesh/nodes` | short id, tree address, depth, signal and age per module |
 | `/api/mesh/status` | whether the stick sends and whether the modules may produce |

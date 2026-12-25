@@ -1,6 +1,7 @@
 /* Tagesverlauf je String: Median, Band schwächstes–stärkstes Modul, ausgewähltes Modul; Heatmap relativ zum besten
  * Modul des Dachteils (oder in Watt); rechts Tagesertrag und Abweichung vom Median. Daten: /api/day (
-  * Minutenmittel der Verlaufsdatenbank). Dachteile: Trenner zwischen zwei Modulen anklicken (gespeichert je String). */
+  * Minutenmittel der Verlaufsdatenbank). Dachteile: Trenner zwischen zwei Modulen anklicken (gespeichert je String).
+ * Reiter „Wochen“: Anteil jedes Moduls am Median seines Dachteils, Tag für Tag (/api/compare). */
 (function () {
   "use strict";
   const P = window.P;
@@ -34,16 +35,98 @@
     return d;
   }
 
-  D.open = function (key) {
+  D.open = function (key, opts) {
     const L = P.modules.layout();
     let s = null;
     L.mppts.forEach(m => m.strings.forEach(x => { if (x.key === key) s = x; }));
     if (!s) return;
-    st = { key, name: s.name, labels: s.modules.map(x => x.label), tab: "day", date: today(), mode: "rel", data: null, sel: null, cursor: null, err: null };
+    opts = opts || {};
+    st = { key, name: s.name, labels: s.modules.map(x => x.label), tab: opts.tab || "day", date: today(), mode: "rel", data: null,
+      sel: opts.sel || null, cursor: null, err: null, cmp: null, cmpErr: null };
     render();
     dlg().showModal();
     load();
+    if (st.tab === "weeks") loadWeeks(false);
   };
+
+  /* ---------------- Vergleich über Wochen ---------------- */
+  let cmp = null, cmpAt = 0, cmpWait = null, cmpErr = null, cmpErrAt = 0;
+  /** Ergebnis von /api/compare; höchstens alle 30 min neu, nach einem Fehler erst nach 10 min, mit fresh sofort. */
+  D.compare = function (fresh) {
+    if (!fresh && cmp && Date.now() - cmpAt < 30 * 60000) return Promise.resolve(cmp);
+    if (!fresh && cmpErr && Date.now() - cmpErrAt < 10 * 60000) return Promise.reject(cmpErr);
+    if (!cmpWait) {
+      cmpWait = P.api("/api/compare", { timeout: 60000 })
+        .then(r => { cmp = r; cmpAt = Date.now(); cmpErr = null; return r; },
+          x => { cmpErr = x; cmpErrAt = Date.now(); throw x; })
+        .finally(() => { cmpWait = null; });
+    }
+    return cmpWait;
+  };
+  const dm = iso => new Date(iso + "T12:00:00").toLocaleDateString(document.documentElement.lang || "de", { day: "2-digit", month: "2-digit" });
+  function ranges(hours) {
+    const out = [];
+    let a = null, b = null;
+    (hours || []).forEach(h => { if (a != null && h === b + 1) b = h; else { if (a != null) out.push([a, b + 1]); a = b = h; } });
+    if (a != null) out.push([a, b + 1]);
+    return out.map(([x, y]) => t("cmp.range", { a: x, b: y })).join(", ");
+  }
+  /** Ein Befund als Satz (HTML). */
+  D.sentence = function (f, r) {
+    const parts = ((r && r.sections) || []).filter(s => s.key === f.key).length;
+    const where = parts > 1 ? t("cmp.where_part", { string: f.string, part: f.part }) : f.string;
+    const since = f.run_days >= f.days ? t("cmp.since_start", { date: dm(f.since) }) : t("cmp.since_days", { n: f.since_days });
+    const text = t(f.pattern === "hours" ? "cmp.hours" : "cmp.all_day",
+      { since, where, loss: Math.round((1 - f.run_share) * 100), hours: ranges(f.low_hours) });
+    return "<b>" + P.esc(f.label) + "</b> " + P.esc(text);
+  };
+  async function loadWeeks(fresh) {
+    if (!st) return;
+    st.cmp = null; st.cmpErr = null;
+    render();
+    try {
+      const r = await D.compare(fresh);
+      if (st) st.cmp = r;
+    } catch (x) { if (st) st.cmpErr = P.errText(x); }
+    render();
+  }
+  const pct = s => { const d = Math.round((s - 1) * 100); return (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + " %"; };
+  function weeksHTML() {
+    if (st.cmpErr) return '<p class="err-txt">' + P.esc(st.cmpErr) + "</p>";
+    const r = st.cmp;
+    if (!r) return '<p class="muted">' + P.esc(t("common.loading")) + "</p>";
+    const mods = r.modules || {}, dates = r.dates || [];
+    if (!dates.length || !st.labels.some(l => mods[l] && mods[l].days)) return P.notice("info", P.esc(t("cmp.none")));
+    const sp = new Set(((st.data && st.data.sections) || {})[st.key] || []);
+    let h = '<div class="dv-heat">';
+    st.labels.forEach((l, row) => {
+      const m = mods[l] || { daily: [], verdict: "unknown", share: null };
+      const by = {};
+      (m.daily || []).forEach(([d, s]) => { by[d] = s; });
+      const cells = dates.map(d => {
+        const s = by[d];
+        const tip = s == null ? t("cmp.cell_none", { label: l, date: dm(d) }) : t("cmp.cell", { label: l, date: dm(d), p: Math.round(s * 100) });
+        return '<i title="' + P.esc(tip) + '" style="background:' + (s == null ? "var(--surface-2)" : heat((s - 0.6) / 0.4)) + '"></i>';
+      });
+      const right = m.verdict === "alone" ? '<small title="' + P.esc(t("cmp.alone")) + '">' + P.esc(t("cmp.alone_short")) + "</small>"
+        : m.share == null || m.verdict === "unknown" ? '<small title="' + P.esc(t("cmp.unknown")) + '">–</small>'
+          : '<small class="' + (m.verdict === "weak" ? "bad" : "") + '">' + pct(m.share) + "</small>";
+      h += '<div class="dv-row' + (st.sel === l ? " sel" : "") + '" data-row="' + P.esc(l) + '">' +
+        '<span class="dv-lab">' + P.esc(l) + "</span>" +
+        '<span class="dv-cells" style="grid-template-columns:repeat(' + dates.length + ',1fr)">' + cells.join("") + "</span>" +
+        '<span class="dv-e">' + right + "</span></div>";
+      if (row < st.labels.length - 1) h += '<button type="button" class="dv-gap' + (sp.has(row + 1) ? " on" : "") + '" data-gap="' + (row + 1) + '" aria-label="' + P.esc(t("dv.gap_aria", { a: l, b: st.labels[row + 1] })) + '"></button>';
+    });
+    h += "</div>" +
+      '<div class="dv-scale"><span>' + P.esc(dm(dates[0])) + " – " + P.esc(dm(dates[dates.length - 1])) + '</span><span class="dv-ramp"></span><span>' + P.esc(t("cmp.scale")) + "</span><span>" + P.esc(t("cmp.right")) + "</span></div>";
+    const mine = (r.findings || []).filter(f => st.labels.includes(f.label));
+    if (mine.length) h += P.notice("caution", '<ul class="cmp-list">' + mine.map(f => "<li>" + D.sentence(f, r) + "</li>").join("") + "</ul>");
+    const f = st.sel && mine.find(x => x.label === st.sel);
+    if (f && f.hours && f.hours.length) {
+      h += '<p class="muted">' + P.esc(t("cmp.hours_line", { label: f.label, list: f.hours.map(([hr, s]) => t("cmp.hour", { h: hr, p: Math.round(s * 100) })).join(" · ") })) + "</p>";
+    }
+    return h + '<p class="muted">' + P.esc(t("cmp.hint")) + "</p>";
+  }
 
   async function load() {
     if (!st) return;
@@ -160,9 +243,11 @@
     if (!st) return;
     const d = dlg();
     let h = '<div class="dv-body"><div class="dv-head"><h2 id="dayv-title">' + P.esc(t("dv.title", { name: st.name })) + '</h2><button type="button" class="btn ghost icon" data-dv="close" aria-label="' + P.esc(t("common.close")) + '">' + P.icon("close") + "</button></div>" +
-      seg("dv-tab", [["now", t("dv.tab_now")], ["day", t("dv.tab_day")]], st.tab);
+      seg("dv-tab", [["now", t("dv.tab_now")], ["day", t("dv.tab_day")], ["weeks", t("dv.tab_weeks")]], st.tab);
     if (st.tab === "now") {
       h += nowHTML();
+    } else if (st.tab === "weeks") {
+      h += weeksHTML();
     } else {
       h += '<div class="dv-ctl"><div class="dv-nav"><button type="button" class="btn ghost" data-dv="prev" aria-label="' + P.esc(t("dv.prev")) + '">‹</button>' +
         '<input type="date" class="input" data-dv="date" value="' + st.date + '" max="' + today() + '"><button type="button" class="btn ghost" data-dv="next" aria-label="' + P.esc(t("dv.next")) + '"' + (st.date >= today() ? " disabled" : "") + ">›</button></div>" +
@@ -204,12 +289,13 @@
     try {
       const r = await P.post("/api/day/sections", { key: st.key, splits });
       if (st && st.data) { st.data.sections = Object.assign({}, st.data.sections, { [st.key]: r.splits }); render(); }
+      if (st && st.tab === "weeks") loadWeeks(true);
     } catch (x) { /* Anzeige bleibt */ }
   }
   function onChange(ev) {
     if (!st) return;
     const e = ev.target;
-    if (e.name === "dv-tab") { st.tab = e.value; render(); }
+    if (e.name === "dv-tab") { st.tab = e.value; render(); if (st.tab === "weeks" && !st.cmp) loadWeeks(false); }
     else if (e.name === "dv-mode") { st.mode = e.value; render(); }
     else if (e.dataset.dv === "date" && /^\d{4}-\d{2}-\d{2}$/.test(e.value)) { st.date = e.value; load(); }
   }

@@ -147,14 +147,24 @@ class HistoryDB:
         with self.lock:
             return [r[0] for r in self.conn.execute("SELECT DISTINCT date FROM daily ORDER BY date")]
 
-    def day(self, date, bin_s=300):
+    def minutes(self, date):
+        """Minute values (label, ts, pin) of one local day."""
         t0 = int(time.mktime(time.strptime(date, "%Y-%m-%d")))
-        t1 = int(time.mktime(time.strptime(date, "%Y-%m-%d")) + 26 * 3600)
         with self.lock:
             rows = self.conn.execute("SELECT label, ts, pin FROM minute WHERE ts >= ? AND ts < ? AND pin IS NOT NULL",
-                                     (t0, t1)).fetchall()
+                                     (t0 - 2 * 3600, t0 + 26 * 3600)).fetchall()
+        return [r for r in rows if _day(r[1]) == date]
+
+    def labels(self, since_date):
+        """Modules with minute values since the start of this local day."""
+        t0 = int(time.mktime(time.strptime(since_date, "%Y-%m-%d")))
+        with self.lock:
+            return [r[0] for r in self.conn.execute("SELECT DISTINCT label FROM minute WHERE ts >= ?", (t0,))]
+
+    def day(self, date, bin_s=300):
+        rows = self.minutes(date)
+        with self.lock:
             daily = dict(self.conn.execute("SELECT label, wh FROM daily WHERE date = ?", (date,)).fetchall())
-        rows = [r for r in rows if _day(r[1]) == date]
         if not rows:
             return None
         bins = sorted({int(ts // bin_s) * bin_s for _l, ts, _p in rows})

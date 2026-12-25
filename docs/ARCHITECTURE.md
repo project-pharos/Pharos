@@ -7,7 +7,7 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 ```
  browser ── HTTP ──┐
                    │
-              app/api.py ── app/service.py ──┬── plant/   inventory, live values, history, files
+              app/api.py ── app/service.py ──┬── plant/   inventory, live values, history, weak modules, files
                                              │
                                              └── app/radio.py ── air/driver.py ── USB ── radio stick ))) modules
                                                                  air/coordinator.py

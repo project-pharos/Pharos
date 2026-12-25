@@ -6,6 +6,11 @@ versioning.
 
 ## [Unreleased]
 ### Added
+- Finding weak modules: every module is compared with the median of its roof section,
+  minute by minute and only while it reported, over the last four weeks. A module that
+  delivered at most 90 % for at least four days with enough light in a row is shown on
+  the modules page, with how much less, since when, and whether all day or in some hours
+  only. The day view has a new tab *Weeks* with the share of every module day by day.
 - Sonoff Dongle Max (Dongle-M, EFR32MG24) as a radio stick, connected by USB. The
   assistant writes the firmware over the Zigbee or Thread firmware the stick comes
   with, without a button. Tried on the bench, not yet on a plant.

@@ -72,6 +72,7 @@ GET = {
     "/api/day": lambda s, q: s.day(q.get("date") or __import__("time").strftime("%Y-%m-%d"), q.get("bin") or 300),
     "/api/day/dates": lambda s, q: s.days(),
     "/api/day/sections": lambda s, q: {"sections": s.sections()},
+    "/api/compare": lambda s, q: s.compare(),
     "/api/mesh/topology": lambda s, q: s.topology(),
     "/api/mesh/nodes": lambda s, q: s.nodes(),
     "/api/mesh/status": lambda s, q: s.radio_summary(),
