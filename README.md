@@ -6,7 +6,7 @@
 
 <p align="center">
   Read and control module-level PV optimizers on their 2.4 GHz radio network,
-  locally, with a Raspberry Pi and a USB radio stick or the gateway you already have.
+  locally, with a Raspberry Pi and a radio stick or the gateway you already have.
   No cloud, no separate controller.
 </p>
 
@@ -22,12 +22,13 @@
 
 - **Read**: power, voltages, current and temperature of every module, day
   curves, energy, a map of the radio network and diagnostics.
-- **Control**: switch the module outputs off and on, always with confirmation.
+- **Control**: switch the module outputs off and on, and choose whether the
+  modules switch off by themselves on AC loss; always with confirmation.
 - **Set up**: an assistant for new plants, for moving a plant from its gateway to
-  the stick, and for plants that stay on their gateway.
+  the stick (with or without reading the gateway), and for plants that stay on their gateway.
 - **Integrate**: a JSON API, for example for Home Assistant.
 
-Pharos does not update the firmware of modules or gateways and does not change
+Pharos does not update the firmware of modules or gateways and changes no other
 module parameters.
 
 ## What you need
@@ -35,9 +36,15 @@ module parameters.
 - Raspberry Pi 3, 4, 5 or Zero 2 W (64 bit), or any Debian-based Linux with
   Python 3.11 or newer, or any Linux with Docker
 - One of:
-  - a USB radio stick: Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P;
-    not the "-E" variant) or a Makerdiary nRF52840 MDK USB Dongle. The assistant
-    writes the bundled stick firmware.
+  - a radio stick. The assistant writes the bundled firmware:
+    - Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CC2652P; not the "-E"
+      variant), by USB
+    - Makerdiary nRF52840 MDK USB Dongle, by USB
+    - Sonoff Dongle Max (Dongle-M, EFR32MG24; new), by USB or over the network:
+      Ethernet, also with PoE, or Wi-Fi. For the network the stick needs the
+      [Pharos link firmware](firmware/pharos-link-esp32/README.md), installed once
+      by USB with `esptool`. Prefer Ethernet: the modules switch off by themselves
+      when the radio network is gone for about ten seconds.
   - the gateway the plant already has, connected by RS485 (USB adapter, built-in
     port or a network adapter for that line).
 - To move a plant from its gateway to the stick you need both once.
@@ -138,7 +145,14 @@ module list without changing anything on it. Then power the gateway off, or
 let Pharos tell it to stop sending; the stick continues the same network and
 the modules do not have to search.
 
-If the gateway cannot be read any more, set the plant up as a new one.
+The gateway still knows the modules and can take over again later.
+
+### Moving without reading the gateway (experimental)
+
+Without an RS485 adapter the modules can get a new network over the air: they
+report to Pharos and you admit them. There is no easy way back; for the old
+gateway the plant has to be set up anew with the app of its maker. So far tried
+with a single module on the bench only.
 
 ### Keeping the gateway
 
@@ -158,6 +172,12 @@ Pharos switches power electronics.
 - Through a gateway Pharos only fetches values; it tells the gateway to switch
   only when you ask for it. An "off" given through Pharos is repeated every
   five minutes so that it survives a restart of the gateway.
+- Rapid shutdown on AC loss is a setting inside the modules. Pharos leaves it as
+  it is until you choose otherwise. When it is disabled, the lines from the roof
+  carry high DC voltage even during a power failure, and unplugging the stick or
+  the gateway switches nothing off. Nor can Pharos switch off modules it does not
+  reach. Whether that is allowed depends on where you live and on your
+  installation.
 - Pharos is not a certified rapid-shutdown device and does not replace one.
 
 ## Development
@@ -190,9 +210,11 @@ tried on a real plant with this version, and what only in tests:
 | Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
 | Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
 | Switching the module outputs off and on, over the stick and through the gateway | yes |
+| Rapid shutdown on AC loss | read over the stick: 20 of 22 modules answered within seven minutes. Changing it: not yet on a plant; on the bench one module took both settings and behaved accordingly |
 | Modules returning to the stick by themselves after seven minutes without any network | yes, all 22 within two minutes and without a search |
 | Modules returning to a gateway that had been silent | not always all: one to three of 22 found no seat; the stick took them in |
 | Module search of a new plant | not yet |
+| Sonoff Dongle Max as the radio stick | only for five minutes by USB, from a desk: six of nine modules reported. On the bench over Ethernet with one new module: search, values, switching off and on. Wi-Fi and PoE not tried |
 | Docker container | stick and gateway are found and read; sending and switching not yet |
 | Raspberry Pi image | not yet, only started in an emulation |
 
@@ -220,6 +242,6 @@ permission for your own plant:
   and installing or operating it for others in return for payment.
 
 The text in [LICENSE](LICENSE) is what counts. It also covers the firmware of the
-Sonoff stick; the firmware of the Makerdiary stick is
-[GPL-3.0](firmware/pharos-radio/LICENSE). Parts of others in both are listed in
+Sonoff sticks; the firmware of the Makerdiary stick is
+[GPL-3.0](firmware/pharos-radio/LICENSE). Parts of others in them are listed in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

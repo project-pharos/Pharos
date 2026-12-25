@@ -159,6 +159,21 @@ def test_new_plant_gets_its_own_network_and_finds_its_modules(tmp_path):
               packets.Data.unpack(f.body).opcode == packets.OP_SEARCH_GRANT]
     assert [(g.serial, g.pan, g.channel, g.key) for g in grants] == [(SERIAL % 1, pan, 22, key)]
     assert [s["serial"] for s in service.setup()["strangers"]] == [SERIAL % 77]
+    asking = service.found_modules()["asking"]
+    assert [(a["serial"], a["barcode"]) for a in asking] == [(SERIAL % 77, service.check_id(SERIAL % 77)["barcode"])]
+    with pytest.raises(Refused):
+        service.search_accept({"serials": [SERIAL % 77]})                      # needs a confirmation
+    with pytest.raises(Refused):
+        service.search_accept({"serials": [SERIAL % 78], "confirm": True})     # never asked
+    assert service.search_accept({"serials": [SERIAL % 77], "confirm": True}) == {"ok": True, "admitted": 1}
+    assert service.found_modules()["asking"] == [] and plant.c.short_id_of(SERIAL % 77) is not None
+    start = plant.bench.slot
+    plant.bench.hear(mac.build(packets.Data(packets.OP_SEARCH_REQUEST, stranger.pack(), sender=13, seq=6).pack(),
+                               seq=5, dst_pan=0, src_pan=mac.SEARCH_PAN, dst=mac.Route(tree.ROOT, 13, tree.ROOT, 0)))
+    plant.seconds(9)
+    assert [packets.SearchGrant.unpack(packets.Data.unpack(f.body).body).serial for f in plant.sent(None, since=start)
+            if f.body and packets.kind_of(f.body) == packets.DATA and
+            packets.Data.unpack(f.body).opcode == packets.OP_SEARCH_GRANT] == [SERIAL % 77]
     plant.seconds(120)
     assert not service.search_status()["running"] and not plant.c.searching     # ends by itself
     assert all(f.protected for f in plant.sent(key, since=plant.bench.slot - 800))
@@ -213,3 +228,18 @@ def test_a_lost_version_answer_is_asked_for_again_soon(tmp_path, monkeypatch):
     service._ask_versions()
     assert len(asked) == 8                                 # known now
     service.history.close()
+
+
+def test_a_network_created_during_a_scan_keeps_its_channel(tmp_path):
+    from pharos.air.driver import Driver
+    plant = Plant(tmp_path)
+    driver = Driver(plant.c, "nowhere", opener=lambda name: None)
+
+    def set_up(_seconds):                                        # somebody goes on with the assistant meanwhile
+        if plant.c.identity is None:
+            plant.service.new_identity({"channel": 15, "confirm": True})
+        else:
+            assert plant.c.switch(True, confirm=True) == (False, "stick_not_ready")
+    driver._stop.wait = set_up
+    driver.scan(channels=(11, 25, 26))
+    assert plant.c.channel == plant.c.identity.channel == 15 and driver.scan_state["state"] == "done"

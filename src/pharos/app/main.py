@@ -6,12 +6,13 @@ import sys
 import threading
 
 from .. import __version__
+from ..air.netstick import Remote
 from ..plant.store import Store
 from ..system import network, update
 from . import api
 from .gateway import GatewayRadio
 from .radio import Radio
-from .service import Service
+from .service import STICK_FILE, Service
 
 DEFAULT_CONFIG = "/etc/pharos/pharos.toml"
 DEFAULTS = {"api": {"host": "0.0.0.0", "port": 8788}, "data": {"dir": None},
@@ -43,10 +44,13 @@ def build(config, demo=False):
     service = [None]
 
     def stick():
+        away = store.read(STICK_FILE) or {}                        # a stick on the network, set by the assistant
+        remote = Remote(away["host"], away.get("code")) if away.get("host") else None
         return Radio(store, lambda *args: service[0].on_samples(*args), lambda *args: service[0].on_text(*args),
                      lambda *args: service[0].on_stranger(*args), port=config["radio"]["port"],
                      may_send=str(config["radio"]["sending"]).lower() in ("allowed", "on", "true", "1"),
-                     power_dbm=int(config["radio"]["power_dbm"]), log_path=config["radio"].get("log") or None)
+                     power_dbm=int(config["radio"]["power_dbm"]), log_path=config["radio"].get("log") or None,
+                     remote=remote)
 
     def gateway(settings):
         return GatewayRadio(store, lambda *args: service[0].on_samples(*args),

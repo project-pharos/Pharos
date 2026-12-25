@@ -52,7 +52,8 @@ network.
 | `/api/setup/identity` | channel and network id; never the key |
 | `/api/setup/modules` | all modules known to the coordinator |
 | `/api/setup/search` | state of a running module search |
-| `/api/settings/registry`, `/api/settings/values` | settings of the computer (network, Wi-Fi, time) |
+| `/api/settings/registry`, `/api/settings/values` | settings: rapid shutdown of the modules, network, Wi-Fi, time |
+| `/api/view/modules_signal_loss` | what every module does when the network disappears, as it reported last |
 | `/api/system/network`, `/api/system/time` | network and clock |
 | `/api/update` | installed version, update settings and state |
 
@@ -70,6 +71,18 @@ curl -X POST http://pharos.local:8788/api/action/pv \
 
 The stick has to be sending, or the gateway has to answer (`not_sending` otherwise).
 
+Rapid shutdown on AC loss, that is, what the modules do when they hear no
+network any more:
+
+```bash
+curl -X POST http://pharos.local:8788/api/settings -H 'Content-Type: application/json' \
+     -d '{"values": {"modules.signal_loss": "off"}, "confirm": ["modules.signal_loss"]}'
+```
+
+`on`: they switch off. `off`: they stay on. `auto`: Pharos changes nothing. Each
+module gets the setting when it is awake; the table at
+`/api/view/modules_signal_loss` tells how far that is.
+
 ## Setting up
 
 | Path | Body | Effect |
@@ -78,6 +91,7 @@ The stick has to be sending, or the gateway has to answer (`not_sending` otherwi
 | `/api/inventory/check_id` | `value` | turn a serial number or sticker code into both |
 | `/api/inventory/import` | `xml`, `apply` | read the plant file of a previous controller; stored only with `apply` |
 | `/api/radio/flash` | `confirm` | write the bundled firmware to the stick |
+| `/api/radio/connection` | `host`, `code` | use the stick at that address on the network; an empty `host` means USB |
 | `/api/radio/scan` | | listen on every channel for networks |
 | `/api/radio/tx` | `on`, `confirm`, `takeover` | switch sending; `takeover` waits for another gateway to fall silent |
 | `/api/setup/identity/new` | `channel`, `confirm` | create a network identity |
@@ -86,8 +100,9 @@ The stick has to be sending, or the gateway has to answer (`not_sending` otherwi
 | `/api/setup/gateway/read` | `device` or `host`, `port` | read identity and module list from a gateway |
 | `/api/setup/gateway/adopt` | `address`, `confirm` | the stick shall continue the network read before |
 | `/api/setup/gateway/use` | `address`, `confirm` | keep the plant on that gateway and work through it |
-| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`) |
+| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`); afterwards disconnect the gateway from power for some seconds, older ones send empty beacons otherwise |
 | `/api/setup/search/start` | `seconds`, `everything_in_range`, `confirm` | open the network for modules without one |
+| `/api/setup/search/accept` | `serials`, `confirm` | admit modules that asked for a network; `asking` in `/api/setup/modules` lists them |
 | `/api/setup/search/stop` | | close it again |
 | `/api/setup/modules/forget` | `serial`, `confirm` | remove a module that has no label |
 

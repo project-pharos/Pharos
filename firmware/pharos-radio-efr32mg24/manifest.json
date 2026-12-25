@@ -1,0 +1,10 @@
+{
+ "file": "pharos_radio_efr32mg24.gbl",
+ "version": "0.5.1",
+ "name": "Leuchtfeuer",
+ "board": "sonoff_dongle_m",
+ "chip": "EFR32MG24",
+ "format": "gbl",
+ "sha256": "f473d96b85d8e45e5736c81452d49259e01bfa5a90423eacf7cff23209f5707a",
+ "tested": false
+}

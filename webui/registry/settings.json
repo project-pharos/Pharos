@@ -6,6 +6,28 @@
  ],
  "groups": [
   {
+   "id": "modules",
+   "order": 10,
+   "icon": "shield",
+   "label": {
+    "de": "Module",
+    "en": "Modules"
+   },
+   "description": {
+    "de": "Was die Module tun sollen, wenn das Funknetz ausfällt.",
+    "en": "What the modules shall do when the radio network is lost."
+   },
+   "subgroups": [
+    {
+     "id": "shutdown",
+     "label": {
+      "de": "Rapid Shutdown",
+      "en": "Rapid shutdown"
+     }
+    }
+   ]
+  },
+  {
    "id": "network",
    "order": 70,
    "icon": "wifi",
@@ -79,6 +101,51 @@
   }
  ],
  "settings": [
+  {
+   "id": "modules.signal_loss",
+   "group": "modules",
+   "subgroup": "shutdown",
+   "backend": "plant",
+   "target": "signal_loss",
+   "type": "enum",
+   "choices": [
+    {
+     "value": "auto",
+     "label": {
+      "de": "Automatisch durch das System bestimmt",
+      "en": "Determined by the system"
+     }
+    },
+    {
+     "value": "on",
+     "label": {
+      "de": "Aktiviert",
+      "en": "Enabled"
+     }
+    },
+    {
+     "value": "off",
+     "label": {
+      "de": "Deaktiviert",
+      "en": "Disabled"
+     }
+    }
+   ],
+   "default": "auto",
+   "label": {
+    "de": "Rapid Shutdown bei Netzausfall (AC Loss)",
+    "en": "Rapid shutdown on AC loss"
+   },
+   "help": {
+    "de": "Was die Module tun, wenn sie kein Signal mehr hören, zum Beispiel weil der Strom ausfällt und mit ihm Funkstick oder Gateway. „Aktiviert“: Sie schalten sich selbst ab. „Deaktiviert“: Sie bleiben an und liefern weiter Strom. Dann liegt auf den Leitungen vom Dach auch bei Stromausfall hohe Gleichspannung an, und Ausstecken des Funksticks schaltet nichts ab. „Automatisch“: Pharos ändert nichts, jedes Modul behält seine Einstellung. Die Module speichern die Einstellung selbst; wer gerade schläft, bekommt sie, sobald es hell ist.",
+    "en": "What the modules do when they hear no signal any more, for example because the power fails and with it the radio stick or gateway. “Enabled”: they switch themselves off. “Disabled”: they stay on and keep producing. The lines from the roof then carry high DC voltage even during a power failure, and unplugging the radio stick switches nothing off. “Determined by the system”: Pharos changes nothing, every module keeps its setting. The modules save the setting themselves; those that are asleep get it as soon as there is daylight."
+   },
+   "apply": {
+    "restart": []
+   },
+   "risk": "danger",
+   "advanced": false
+  },
   {
    "id": "network.dns_servers",
    "group": "network",
@@ -733,6 +800,83 @@
   }
  ],
  "views": [
+  {
+   "id": "modules.signal_loss_status",
+   "group": "modules",
+   "subgroup": "shutdown",
+   "label": {
+    "de": "Rapid Shutdown je Modul",
+    "en": "Rapid shutdown by module"
+   },
+   "help": {
+    "de": "Welche Einstellung jedes Modul zuletzt gemeldet hat und ob sie schon so ist wie oben gewählt.",
+    "en": "Which setting each module reported last and whether it is already as chosen above."
+   },
+   "advanced": false,
+   "data": "/api/view/modules_signal_loss",
+   "columns": [
+    {
+     "key": "module",
+     "label": {
+      "de": "Modul",
+      "en": "Module"
+     }
+    },
+    {
+     "key": "setting",
+     "label": {
+      "de": "Bei Netzausfall",
+      "en": "On AC loss"
+     },
+     "values": {
+      "on": {
+       "de": "schaltet ab",
+       "en": "switches off"
+      },
+      "off": {
+       "de": "bleibt an",
+       "en": "stays on"
+      },
+      "unknown": {
+       "de": "noch nicht gelesen",
+       "en": "not read yet"
+      }
+     }
+    },
+    {
+     "key": "progress",
+     "label": {
+      "de": "Stand",
+      "en": "Status"
+     },
+     "values": {
+      "done": {
+       "de": "in Ordnung",
+       "en": "as chosen"
+      },
+      "waiting": {
+       "de": "wartet auf das Modul",
+       "en": "waiting for the module"
+      },
+      "not_saved": {
+       "de": "übernommen, aber vom Modul nicht als gespeichert gemeldet",
+       "en": "taken over, but not reported as saved by the module"
+      },
+      "refused": {
+       "de": "vom Modul nicht übernommen, neuer Versuch morgen",
+       "en": "not taken over by the module, next attempt tomorrow"
+      }
+     }
+    },
+    {
+     "key": "seen",
+     "label": {
+      "de": "Zuletzt gelesen",
+      "en": "Last read"
+     }
+    }
+   ]
+  },
   {
    "id": "system.device_status",
    "group": "system",

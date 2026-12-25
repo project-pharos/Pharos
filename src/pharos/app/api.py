@@ -98,6 +98,7 @@ POST = {
     "/api/radio/tx": lambda s, b: s.set_sending(b),
     "/api/radio/scan": _scan,
     "/api/radio/flash": _flash,
+    "/api/radio/connection": lambda s, b: _radio(s) and s.choose_stick(b),
     "/api/setup/gateway/read": lambda s, b: _radio(s) and s.read_gateway(b),
     "/api/setup/gateway/adopt": lambda s, b: _radio(s) and s.adopt_gateway(b),
     "/api/setup/gateway/use": lambda s, b: _radio(s) and s.use_gateway(b),
@@ -106,6 +107,7 @@ POST = {
     "/api/setup/identity/enter": lambda s, b: _radio(s) and s.enter_identity(b),
     "/api/setup/identity/reveal": lambda s, b: _radio(s) and s.reveal_key(b),
     "/api/setup/search/start": lambda s, b: _radio(s) and s.search_start(b),
+    "/api/setup/search/accept": lambda s, b: _radio(s) and s.search_accept(b),
     "/api/setup/search/stop": lambda s, b: s.search_stop(),
     "/api/setup/modules/forget": lambda s, b: _radio(s) and s.forget_module(b),
     "/api/day/sections": lambda s, b: s.save_sections(b.get("key"), b.get("splits")),
@@ -156,7 +158,7 @@ def make_handler(service, webui_dir):
             if path == "/api/settings/registry":
                 return self._json(registry)
             if path == "/api/settings/values":
-                return self._answer(lambda: settings.values(registry))
+                return self._answer(lambda: settings.values(registry, service))
             if path == "/api/settings/meta":
                 return self._json({})
             if path.startswith("/api/view/"):
@@ -179,7 +181,7 @@ def make_handler(service, webui_dir):
                 return self._answer(lambda: POST[path](service, body))
             if path == "/api/settings":
                 return self._answer(lambda: settings.apply(registry, body.get("values") or {},
-                                                           body.get("confirm") or []))
+                                                           body.get("confirm") or [], service))
             if path.startswith("/api/action/"):
                 return self._answer(lambda: settings.run_action(path[len("/api/action/"):], service, body))
             return self._json({"error": "not found", "path": path}, 404)

@@ -5,7 +5,38 @@ All notable changes to this project are documented here. The format is based on
 versioning.
 
 ## [Unreleased]
+### Added
+- Sonoff Dongle Max (Dongle-M, EFR32MG24) as a radio stick, connected by USB. The
+  assistant writes the firmware over the Zigbee or Thread firmware the stick comes
+  with, without a button. Tried on the bench, not yet on a plant.
+- The Sonoff Dongle Max can hang on the network (Ethernet, PoE or Wi-Fi) with a firmware
+  of our own for its ESP32: setup page, access code, and updates that come with Pharos.
+  Tried over Ethernet: access, updates of both chips, the way back after a faulty
+  version, and a new module on a bench supply: search, values, switching off and on,
+  the return after an outage. Not yet tried: Wi-Fi, PoE and a plant.
+- Description of the move from the previous controller over an RS485 network adapter.
+- The assistant can move a plant to the stick without reading its gateway (experimental):
+  modules without a network report to Pharos and are admitted after a look at the
+  sticker. There is no easy way back to the gateway. Tried with one module on a bench
+  supply.
+- Rapid shutdown on AC loss can be chosen under *Settings → Modules*: determined
+  by the system, enabled or disabled. A table shows what every module reports.
+  Without a choice Pharos only reads the setting and changes nothing.
+  With one it writes only to modules whose setting differs.
 ### Fixed
+- A module from another network keeps its old short id until it gets a new one. Its place
+  and its values could go to the module that has this number in the plant.
+- The channel scan did not list other networks once Pharos had a key of its own.
+- A stick that is plugged in but not passed to the container was reported as one with
+  foreign firmware.
+- A network created while the channels were still being scanned ended up on the channel
+  the stick had before. Sending can now only be switched on after the scan.
+- After letting a gateway run its network again, the assistant says to disconnect it from
+  power for a moment. An older gateway (G8.59) sent empty beacons until then.
+- A gateway behind an RS485 network adapter was sometimes not found, because the
+  adapter lost the first question after connecting.
+- The beacons of an older gateway (G8.59) are recognised. Before, the stick could have
+  started to send while such a gateway was still running the network.
 - After the radio stick was unplugged and plugged in again, Pharos could take a
   gateway that had been switched off meanwhile for a running one and never start
   to send. It now listens anew for ten seconds and then decides.

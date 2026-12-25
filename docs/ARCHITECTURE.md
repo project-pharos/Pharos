@@ -17,13 +17,13 @@ a data directory and serves a web interface and an HTTP API. It needs Python
 | Package | Content |
 |---------|---------|
 | `pharos.wire` | Formats only, no state: checks, AES-CCM, radio frames, tree addresses, packets, measurements |
-| `pharos.air` | The network over time: slot clock, seats, outbox, coordinator, the thread that owns the serial port, stick detection and flashing |
+| `pharos.air` | The network over time: slot clock, seats, outbox, coordinator, the thread that owns the serial port, stick detection and flashing, a stick on the network (`netstick`) |
 | `pharos.wired` | A gateway on its serial line: reading identity and module list (`reader`), running a plant through it (`session`) |
 | `pharos.plant` | Inventory, serial numbers and sticker codes, data files, live values, history database |
 | `pharos.system` | Network, Wi-Fi and time of the computer; self-update |
 | `pharos.app` | The service, its HTTP API, settings, import from Pharos 1.x, program entry |
 | `webui` | The web interface (plain HTML, CSS and JavaScript, no build step) |
-| `firmware` | Firmware of the radio sticks |
+| `firmware` | Firmware of the radio sticks; `pharos-link-esp32` is the network side of the Sonoff Dongle Max |
 
 [PROTOCOL.md](PROTOCOL.md) describes the wireless and serial interfaces.
 `pharos.wire`, `pharos.air` and `pharos.wired` implement them.
@@ -53,6 +53,7 @@ The terms are in [LICENSE](../LICENSE) and
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Pharos 1.x is under
 GPL-3.0; its copyright holder has licensed the parts retained in 2.0, the
 firmware of the CC2652P stick included, under the licence of this repository.
+The firmware for the EFR32MG24 is derived from it and under the same licence.
 The firmware of the Makerdiary stick stays under GPL-3.0. Third-party components
 remain under their own licences.
 
@@ -80,6 +81,7 @@ modules, identity, `set_power`, `ask`.
 | `plant.json` | name, inverter inputs, strings, modules with label and serial number |
 | `network.json` | network identity, short ids, state of the coordinator, and whether the plant runs on the stick or on its gateway. Contains the network key; mode 0600 |
 | `settings.json` | settings changed in the web interface |
+| `signal_loss.json` | what every module reported to do when the network disappears |
 | `versions.json` | version text of every module, so that current and power are right immediately after a restart |
 | `energy.json` | energy counters |
 | `history.sqlite` | minute values per module |
@@ -93,5 +95,9 @@ modules, identity, `set_power`, `ask`.
 - Every API call that switches, changes the network or deletes something
   answers `409` with `needs_confirm` unless the request carries
   `"confirm": true` (`app/service.py`, `need_confirm`).
+- What the modules do without a network (rapid shutdown on AC loss) is only read
+  until the user chooses it. Then it is written to modules of the inventory that
+  are awake and differ, at most four times in a row (`plant/loss.py`). A module
+  that has the setting already is not written, even if it reports it as not saved.
 - The stick firmware sends nothing that the host has not scheduled, and nothing
   at all until the host enables sending after each start.

@@ -140,3 +140,11 @@ def test_silent_line():
     assert reader.find(conversation, range(0x1201, 0x1203)) == []
     with pytest.raises(reader.NoAnswer):
         conversation.ask(0x1201, reader.ASK_VERSION, expect=reader.VERSION, attempts=1)
+
+
+def test_a_network_adapter_may_lose_the_first_message():
+    gateway = FakeGateway()
+    write, lost = gateway.write, []
+    gateway.write = lambda data: write(data) if lost else lost.append(data)
+    assert [g.address for g in reader.find(reader.Conversation(gateway), range(0x1201, 0x1203))] == [0x1201]
+    assert len(lost) == 1
