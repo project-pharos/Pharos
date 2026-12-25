@@ -123,7 +123,7 @@
     const state = r.connected ? "pharos" : r.state;
     h += '<dl class="kv" style="max-width:560px">' + row("gw.state", tk(RADIO_ST, state)) +
       (r.board_name ? row("wiz.stick_type", t("wiz.rs_board", { name: r.board_name, dbm: r.tx_dbm_max })) : "") +
-      (r.version ? row("gw.version", r.version) : "") +
+      (r.version ? row("gw.version", P.fwText(r.version)) : "") +
       (r.bundled ? row("wiz.stick_bundled", r.bundled.version) : "") +
       (r.link ? row("wiz.sn_link", r.link.version + (r.link.bundled && r.link.bundled !== r.link.version ? " → " + r.link.bundled : "")) +
         row("wiz.sn_way", r.link.ethernet ? t("wiz.sn_lan", { ip: r.link.ethernet }) : t("wiz.sn_wifi", { ip: r.link.wifi, dbm: r.link.rssi })) : "") + "</dl>";
@@ -172,7 +172,7 @@
     setMsg("radio", '<p class="muted">' + e(t("wiz.rs_flashing")) + "</p>");
     try {
       const r = await P.post("/api/radio/flash", { confirm: true }, { timeout: 120000 });
-      W.msg.radio = ok(t("wiz.rs_flashed", { v: r.version || "?" }));
+      W.msg.radio = ok(t("wiz.rs_flashed", { v: P.fwText(r.version) || "?" }));
     } catch (x) { W.msg.radio = srvErr(x); }
     setTimeout(LOAD.stick, 6000);
     await LOAD.stick();

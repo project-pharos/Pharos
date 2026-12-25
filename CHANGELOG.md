@@ -24,6 +24,9 @@ versioning.
   Without a choice Pharos only reads the setting and changes nothing.
   With one it writes only to modules whose setting differs.
 ### Fixed
+- The firmware of the radio stick was shown with the note "(Senden gesperrt bis Freigabe)",
+  also while the stick was sending. The note only says how the firmware starts; whether
+  the stick sends is shown in the line *Sending*.
 - A module from another network keeps its old short id until it gets a new one. Its place
   and its values could go to the module that has this number in the plant.
 - The channel scan did not list other networks once Pharos had a key of its own.

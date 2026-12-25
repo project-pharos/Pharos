@@ -110,7 +110,7 @@
     const row = (k, v) => "<div><dt>" + e(window.t(k)) + "</dt><dd>" + e(v == null || v === "" ? "–" : v) + "</dd></div>";
     const pv = P.modules.pvState();
     $("#dg-gw").innerHTML = row("gw.state", !P.data.online ? window.t("conn.offline") : snap.connected ? window.t("gw.connected") : window.t("gw.disconnected")) +
-      row("gw.version", gw.version) + row("gw.channel", gw.channel) +
+      row("gw.version", P.fwText(gw.version)) + row("gw.channel", gw.channel) +
       row("gw.sending", gw.sending ? window.t("gw.sending_on") : gw.armed ? window.t("gw.sending_armed") : window.t("gw.sending_off")) +
       row("gw.pv", pv === true ? window.t("pv.is_on") : pv === false ? window.t("pv.is_off") : window.t("pv.unknown")) +
       row("diag.seated", ms.seated) + (gw.error ? row("gw.error", gw.error) : "");

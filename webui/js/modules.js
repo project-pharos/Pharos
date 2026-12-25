@@ -396,7 +396,7 @@
     const rows = [
       ["gw.state", !P.data.online ? window.t("conn.offline") : snap.connected ? window.t("gw.connected") : window.t("gw.disconnected"), "gw.state_tip"],
       ["gw.mode", modeTxt, "gw.mode_tip"],
-      ["gw.version", g.version || "–", "gw.version_tip"],
+      ["gw.version", P.fwText(g.version) || "–", "gw.version_tip"],
       ["gw.channel", g.channel != null ? String(g.channel) : "–", "gw.channel_tip"],
       ["gw.sending", mode === "radio" ? sendTxt : mode === "gateway" ? window.t("gw.sending_gateway") : "–", "gw.sending_tip"],
       ["gw.last", P.fmt.isNum(snap.last_poll) ? P.fmt.ago(snap.last_poll) : "–", "gw.last_tip"],
