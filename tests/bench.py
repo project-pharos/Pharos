@@ -94,5 +94,12 @@ class Bench:
             self.slot += 1
             self.time += link.SLOT_SECONDS
 
+    def replug(self):
+        """The stick starts anew: it counts from the beginning and has forgotten what it was told."""
+        self.slot, self.allowed, self.channel = 100, False, None
+        self.queue.clear()
+        self._pending.clear()
+        self._records.clear()
+
     def seconds(self, amount):
         self.run(int(round(amount / link.SLOT_SECONDS)))
