@@ -469,8 +469,8 @@
   "wiz.drop_here": "Module hierher ziehen oder über ihr Menü verschieben",
   "wiz.e_gateway_mode": "Die Anlage läuft über das Gateway. Dieser Schritt geht nur mit dem Funkstick – wählen Sie dafür „Bestehende Anlage auf den Funkstick übernehmen“.",
   "wiz.gq_btn": "Altes Gateway stumm schalten",
-  "wiz.gq_confirm": "Pharos weist das bisherige Gateway an, nicht mehr zu senden. Ist die Übernahme vorbereitet, führt der Funkstick das Netz danach weiter. Das ist die einzige Änderung, die Pharos an einem Gateway vornimmt; sie lässt sich hier wieder zurücknehmen.",
-  "wiz.gq_done": "Das bisherige Gateway sendet nicht mehr.",
+  "wiz.gq_confirm": "Pharos weist das bisherige Gateway an, nicht mehr zu senden. Ist die Übernahme vorbereitet, führt der Funkstick das Netz danach weiter. Das Gateway speichert das und bleibt auch nach einem Stromausfall stumm. Das ist die einzige Änderung, die Pharos an einem Gateway vornimmt; sie lässt sich hier wieder zurücknehmen.",
+  "wiz.gq_done": "Das bisherige Gateway sendet nicht mehr, auch nicht nach einem Stromausfall.",
   "wiz.gq_e_read": "Bitte zuerst im Schritt „Altes Gateway“ das Gateway auslesen.",
   "wiz.gq_hint": "Ohne Ausstecken: Pharos kann das bisherige Gateway über die RS485-Leitung anweisen, nicht mehr zu senden. Vorher „Übernahme vorbereiten“ wählen.",
   "wiz.gq_undo": "Gateway wieder senden lassen",
@@ -700,5 +700,6 @@
   "cmp.unknown": "Noch zu wenige Tage mit genug Licht",
   "cmp.none": "Noch keine Tage mit genug Licht zum Vergleichen.",
   "cmp.hours_line": "{label} je Stunde: {list}",
-  "cmp.hour": "{h} Uhr {p} %"
+  "cmp.hour": "{h} Uhr {p} %",
+  "wiz.gq_done_unkept": "Das bisherige Gateway sendet nicht mehr. Speichern konnte es das nicht: Nach einem Stromausfall sendet es wieder."
 }

@@ -108,8 +108,10 @@ def test_gateway_mode_survives_a_restart_and_can_be_handed_to_the_stick(plant):
         service.gateway_passive({"passive": True}, line_factory=lambda: gateway)
     assert refusal.value.body["needs_confirm"] and gateway.word == 22
     assert service.gateway_passive({"passive": True, "confirm": True}, line_factory=lambda: gateway) == \
-        {"ok": True, "passive": True, "channel": 22}
+        {"ok": True, "passive": True, "channel": 22, "kept": True}
+    assert gateway.kept == 0x8016                                          # and stays silent after a power cut
     assert service.gateway_passive({"passive": False, "confirm": True}, line_factory=lambda: gateway)["passive"] is False
+    assert gateway.kept == 22
     with service.radio.hold() as coordinator:
         assert coordinator.identity.key == KEY and sorted(coordinator.modules) == [2, 3, 4]
         assert not coordinator.active                                      # sending is a step of its own

@@ -322,7 +322,7 @@
     P.busy(btn, true);
     try {
       const r = await P.post("/api/setup/gateway/passive", { passive, confirm: true }, { timeout: 30000 });
-      W.msg.tx = ok(t(r.passive ? "wiz.gq_done" : "wiz.gq_undone"));
+      W.msg.tx = ok(t(r.passive ? (r.kept === false ? "wiz.gq_done_unkept" : "wiz.gq_done") : "wiz.gq_undone"));
     } catch (x) { W.msg.tx = srvErr(x); }
     stopPoll();
     await LOAD.send();

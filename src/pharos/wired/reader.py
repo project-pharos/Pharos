@@ -15,6 +15,8 @@ RELAY, RELAYED, REFUSED = 0xB0F, 0xB10, 0x146      # commands for the radio side
 ASK_CONFIG, CONFIG = 0x0D, 0x0E
 ASK_CHANNEL, CHANNEL = 0x0E, 0x0F                  # answers a word: the channel, and PASSIVE when it only listens
 SET_CHANNEL, CHANNEL_SET = 0x0C, 0x0D
+KEEP, KEPT = 0x12, 0x13                            # store the settings, the channel word included
+KEEP_WORD = (0x37249266).to_bytes(4, "big")        # the gateway takes the request only with this word
 PASSIVE = 0x8000
 ASK_TABLE, TABLE = 0x26, 0x27
 
@@ -146,13 +148,27 @@ def read_passive(conversation, address):
 def set_passive(conversation, address, passive):
     """Tell the gateway to stop running its network, or to run it again.
 
-    This is the only thing Pharos ever changes on a gateway.  It is meant for handing a plant to the
-    stick without unplugging the gateway, and it is undone by calling it with ``passive`` False.
+    This and `keep_settings` are the only things Pharos ever changes on a gateway.  It is meant for
+    handing a plant to the stick without unplugging the gateway, and it is undone by calling it with
+    ``passive`` False.
     """
     channel, _was = read_passive(conversation, address)
     conversation.ask(address, SET_CHANNEL, ((PASSIVE if passive else 0) | channel).to_bytes(2, "big"),
                      expect=CHANNEL_SET)
     return read_passive(conversation, address)
+
+
+def keep_settings(conversation, address):
+    """Make the gateway store its settings, so that a silent gateway stays silent after a power cut.
+
+    The channel word with the passive bit is part of the settings; a gateway reads it when it starts.
+    Returns False when the gateway does not take the request (an older firmware may not know it).
+    """
+    try:
+        conversation.ask(address, KEEP, KEEP_WORD, expect=KEPT, attempts=1, timeout=2.0)
+    except NoAnswer:
+        return False
+    return True
 
 
 def identity_from_block(block):

@@ -28,6 +28,9 @@ versioning.
   by the system, enabled or disabled. A table shows what every module reports.
   Without a choice Pharos only reads the setting and changes nothing.
   With one it writes only to modules whose setting differs.
+### Changed
+- Silencing the old gateway is stored in the gateway: it stays silent after a power cut
+  instead of running the network again and keeping the stick from sending.
 ### Fixed
 - The firmware of the radio stick was shown with the note "(Senden gesperrt bis Freigabe)",
   also while the stick was sending. The note only says how the firmware starts; whether
