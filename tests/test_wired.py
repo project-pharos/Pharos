@@ -21,6 +21,7 @@ class FakeGateway:
         self.entries, self.first, self.position, self.free, self.silent = [], 0x12F0, 30000, 8, False
         self.power, self.commands, self._last_header = [], [], None
         self.word = 22                                           # channel, plus 0x8000 while it only listens
+        self.kept, self.knows_keep = 22, True                    # the word it starts with after a power cut
 
     def write(self, data):
         for address, opcode, body in self._reader.feed(data):
@@ -57,6 +58,11 @@ class FakeGateway:
         if opcode == reader.SET_CHANNEL:
             self.word = int.from_bytes(body[:2], "big")
             return reader.CHANNEL_SET, b""
+        if opcode == reader.KEEP:
+            if not self.knows_keep or body[:4] != reader.KEEP_WORD:
+                return reader.REFUSED, b""
+            self.kept = self.word
+            return reader.KEPT, b""
         if opcode == session.SET_POWER:
             self.power.append(body[0])
             return session.POWER, body[:1]
@@ -133,6 +139,19 @@ def test_gateway_can_be_told_to_stop_and_to_run_its_network_again():
     assert reader.read_passive(talk, 0x1201) == (22, False)
     assert reader.set_passive(talk, 0x1201, True) == (22, True) and gateway.word == 0x8016
     assert reader.set_passive(talk, 0x1201, False) == (22, False) and gateway.word == 0x0016
+
+
+def test_a_silenced_gateway_can_keep_its_silence_over_a_power_cut():
+    gateway = FakeGateway()
+    talk = reader.Conversation(gateway, timeout=0.05)
+    reader.set_passive(talk, 0x1201, True)
+    assert gateway.kept == 22                                    # not stored yet: a power cut undoes it
+    assert reader.keep_settings(talk, 0x1201) and gateway.kept == 0x8016
+    gateway.word = gateway.kept                                  # power cut
+    assert reader.read_passive(talk, 0x1201) == (22, True)
+    old = FakeGateway()
+    old.knows_keep = False
+    assert reader.keep_settings(reader.Conversation(old, timeout=0.05), 0x1201) is False
 
 
 def test_silent_line():

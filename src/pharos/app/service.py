@@ -566,13 +566,15 @@ class Service:
         except (OSError, ValueError, ImportError) as reason:
             raise Refused("cannot open the line: %s" % reason)
         try:
-            channel, now = reader.set_passive(reader.Conversation(line), gateway.address, passive)
+            talk = reader.Conversation(line)
+            channel, now = reader.set_passive(talk, gateway.address, passive)
+            kept = reader.keep_settings(talk, gateway.address)     # survives a power cut, or says it does not
         except reader.NoAnswer as reason:
             raise Refused(str(reason))
         finally:
             if hasattr(line, "close"):
                 line.close()
-        return {"ok": True, "passive": now, "channel": channel}
+        return {"ok": True, "passive": now, "channel": channel, "kept": kept}
 
     def found_modules(self):
         """Registered modules for the assistant, with what is known about each."""

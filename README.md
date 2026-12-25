@@ -212,6 +212,7 @@ tried on a real plant with this version, and what only in tests:
 |---|---|
 | Reading a gateway over RS485: identity and module list | yes |
 | Handing a network from its gateway to the stick, also by silencing the gateway | yes, at night and in daylight |
+| A silenced gateway staying silent after a restart | yes, on a gateway with G8.65, restarted over RS485 |
 | Measurements over the stick and over the gateway | yes, 22 modules; the power values are not checked against an independent meter |
 | Switching the module outputs off and on, over the stick and through the gateway | yes |
 | Rapid shutdown on AC loss | read over the stick: 20 of 22 modules answered within seven minutes. Changing it: not yet on a plant; on the bench one module took both settings and behaved accordingly |

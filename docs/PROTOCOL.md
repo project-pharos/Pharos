@@ -314,12 +314,21 @@ Pharos sends only questions:
 | configuration | 36 bytes: channel, network id, fanout, contention slots, threshold, key, floor |
 | table, page n | 12 records of serial number and short id; bit 15 marks a module that is listed but has not joined |
 
-Reading changes nothing on the gateway. One function of `wired/reader.py`
-does: `set_passive`. A gateway reports a channel word (`0x0E` → `0x0F`); bit
+Reading changes nothing on the gateway. Two functions of `wired/reader.py`
+do: `set_passive` and `keep_settings`. A gateway reports a channel word (`0x0E` → `0x0F`); bit
 15 of it means that the gateway only listens and sends no beacons. Writing the
 word back with that bit set or cleared (`0x0C` → `0x0D`) stops the gateway's
 network or starts it again. Pharos uses it, after a confirmation, to hand a
 plant to the stick without unplugging the gateway.
+
+On its own this lasts until the gateway restarts. `0x12` with the word
+`37 24 92 66` makes the gateway store its settings, the channel word included
+(answer `0x13`), and a gateway reads that word when it starts. Pharos sends it
+right after changing the word, so that a silent gateway stays silent after a
+power cut, and one that runs its network again keeps doing so. Tried on a
+`G8.65`: silenced, stored, restarted (`0x10` with the same word; it was quiet
+for 2.2 s), still silent, while the stick kept running the network. A gateway
+that refuses `0x12` is told to the user; it is then silent until its next start.
 
 A gateway with `G8.59` that was started again this way kept the timing of its
 beacons but filled them with zeros (100 bytes, valid check sum), and no module

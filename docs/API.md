@@ -101,7 +101,7 @@ module gets the setting when it is awake; the table at
 | `/api/setup/gateway/read` | `device` or `host`, `port` | read identity and module list from a gateway |
 | `/api/setup/gateway/adopt` | `address`, `confirm` | the stick shall continue the network read before |
 | `/api/setup/gateway/use` | `address`, `confirm` | keep the plant on that gateway and work through it |
-| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`); afterwards disconnect the gateway from power for some seconds, older ones send empty beacons otherwise |
+| `/api/setup/gateway/passive` | `passive`, `confirm` | tell that gateway to stop running its network (`true`) or to run it again (`false`), stored in the gateway (`kept` says whether it took that); afterwards disconnect the gateway from power for some seconds, older ones send empty beacons otherwise |
 | `/api/setup/search/start` | `seconds`, `everything_in_range`, `confirm` | open the network for modules without one |
 | `/api/setup/search/accept` | `serials`, `confirm` | admit modules that asked for a network; `asking` in `/api/setup/modules` lists them |
 | `/api/setup/search/stop` | | close it again |

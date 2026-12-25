@@ -469,8 +469,8 @@
   "wiz.drop_here": "Drag modules here or move them with their menu",
   "wiz.e_gateway_mode": "The plant runs on its gateway. This step needs the radio stick – choose “Move an existing plant to the radio stick” for it.",
   "wiz.gq_btn": "Silence the old gateway",
-  "wiz.gq_confirm": "Pharos tells the previous gateway to stop sending. If the takeover is prepared, the radio stick carries the network on afterwards. This is the only thing Pharos changes on a gateway; it can be undone here.",
-  "wiz.gq_done": "The previous gateway no longer sends.",
+  "wiz.gq_confirm": "Pharos tells the previous gateway to stop sending. If the takeover is prepared, the radio stick carries the network on afterwards. The gateway stores this and stays silent after a power cut as well. This is the only thing Pharos changes on a gateway; it can be undone here.",
+  "wiz.gq_done": "The previous gateway no longer sends, also not after a power cut.",
   "wiz.gq_e_read": "Read the gateway in the “Old gateway” step first.",
   "wiz.gq_hint": "Without unplugging: Pharos can tell the previous gateway over the RS485 line to stop sending. Choose “Prepare takeover” first.",
   "wiz.gq_undo": "Let the gateway send again",
@@ -700,5 +700,6 @@
   "cmp.unknown": "Not enough days with enough light yet",
   "cmp.none": "No days with enough light to compare yet.",
   "cmp.hours_line": "{label} by hour: {list}",
-  "cmp.hour": "{h}:00 {p} %"
+  "cmp.hour": "{h}:00 {p} %",
+  "wiz.gq_done_unkept": "The previous gateway no longer sends. It could not store this: after a power cut it sends again."
 }

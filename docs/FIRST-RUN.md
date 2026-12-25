@@ -39,8 +39,9 @@ The network key is stored in the gateway and cannot be picked up over the air.
 4. **Sending** – choose *Prepare takeover* while the old gateway is still
    running. Then power the gateway off, or use *Silence the old gateway*:
    Pharos tells it over the RS485 line to stop sending (this can be undone in
-   the same place). The stick continues the same network as soon as the
-   gateway is silent; the modules do not have to search.
+   the same place). The gateway stores this and stays silent after a power cut.
+   The stick continues the same network as soon as the gateway is silent; the
+   modules do not have to search.
 
 The gateway keeps the network and its module list, so it can take over again
 later.
