@@ -355,7 +355,26 @@
     if ($("#sheet").open && sheetLabel) renderSheet(sheetLabel, true);
   }
 
+  /* Module, die seit Tagen weniger liefern als ihr Dachteil (/api/compare über P.dayview). */
+  let cmpSig = "";
+  function findings() {
+    const box = $("#mods-findings");
+    if (!box || !P.dayview || !P.dayview.compare) return;
+    P.dayview.compare().then(r => {
+      const list = (r && r.findings) || [];
+      const sig = JSON.stringify([P.i18n.lang, list]);
+      if (sig === cmpSig) return;
+      cmpSig = sig;
+      box.innerHTML = list.length
+        ? P.notice("caution", "<b>" + P.esc(window.t("cmp.title")) + '</b><ul class="cmp-list">' + list.map(f => "<li>" + P.dayview.sentence(f, r) +
+          ' <button type="button" class="link-btn" data-cmp="' + P.esc(f.key) + '" data-cmp-label="' + P.esc(f.label) + '">' + P.esc(window.t("cmp.look")) + "</button></li>").join("") +
+          '</ul><div class="cmp-hint">' + P.esc(window.t("cmp.hint")) + "</div>") + '<div style="height:16px"></div>'
+        : "";
+    }).catch(() => { /* ohne Verlauf kein Hinweis */ });
+  }
+
   M.render = function (force) {
+    findings();
     layout = buildLayout();
     const stale = isStale();
     const med = medians();
@@ -636,6 +655,10 @@
       if (dv && P.dayview) { P.dayview.open(dv.dataset.day); return; }
       const b = e.target.closest("[data-open]");
       if (b) M.open(b.dataset.open, b);
+    });
+    $("#mods-findings").addEventListener("click", e => {
+      const b = e.target.closest("[data-cmp]");
+      if (b && P.dayview) P.dayview.open(b.dataset.cmp, { tab: "weeks", sel: b.dataset.cmpLabel });
     });
     const d = $("#sheet");
     d.addEventListener("click", e => {
